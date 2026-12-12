@@ -1,0 +1,10 @@
+.git
+.env*
+.secrets
+data
+storage
+.venv
+**/__pycache__
+*.bundle
+*.dump
+review*.json

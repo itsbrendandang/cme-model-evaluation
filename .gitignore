@@ -25,3 +25,8 @@ __pycache__/
 .DS_Store
 data/public/metmap/*
 !data/public/metmap/README.md
+
+.secrets/
+storage/
+/review*.json
+/*.dump

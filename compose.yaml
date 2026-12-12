@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: evidence
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/init:/docker-entrypoint-initdb.d:ro
+    secrets: [db_admin, db_writer]
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "evidence"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  worker:
+    build: .
+    user: "${CME_UID:-10001}:${CME_GID:-10001}"
+    init: true
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      PGHOST: db
+      PGDATABASE: evidence
+      PGUSER: evidence_writer
+      OLLAMA_URL: http://ollama:11434
+    secrets: [db_writer]
+    networks: [database, retrieval]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    volumes:
+      - ${CME_DATA_DIR:-./storage/data}:/project/data
+      - ./docs:/project/docs
+      - ./open_data:/project/open_data
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [ai]
+    volumes: [models:/root/.ollama]
+    networks: [retrieval]
+secrets:
+  db_admin: {file: ./.secrets/admin}
+  db_writer: {file: ./.secrets/writer}
+networks:
+  database: {internal: true}
+  retrieval: {}
+volumes:
+  pgdata: {}
+  models: {}

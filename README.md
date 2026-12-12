@@ -1,4 +1,4 @@
-# CME - Model Evaluation
+# Cancer Model Evaluation
 
 Open tools and data for understanding how patient-derived cancer models are made,
 what they're grown in, and which drugs they respond to, so patients and families
@@ -40,6 +40,10 @@ scripts/
   metastasis_model.py       -> docs/METASTASIS.md (needs data/public/metmap/)
 data/               git-ignored: raw downloads, private notes, per-model outputs
 ```
+
+## Literature review backend
+
+Search Europe PMC for evidence about a cell model and target, optionally extract findings with local Ollama, and export a versioned JSON report from PostgreSQL. See [Docker setup and CLI](docs/LITERATURE.md).
 
 ## Run it
 
