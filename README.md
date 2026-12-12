@@ -75,6 +75,8 @@ results and public-source tables are committed.
 
 ## Local data explorer
 
+See the [developer handoff](HANDOFF.md) for entry points, outcome definitions, and the next data task.
+
 Run `python3 scripts/explore.py` and open <http://127.0.0.1:8765>. The browser
 can switch between the measured MetMap heatmap and its full table, download
 the published values, and explore the open media matrix. The drug screening
