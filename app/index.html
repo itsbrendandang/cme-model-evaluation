@@ -11,7 +11,8 @@
 <aside>
   <div class="brand"><span aria-hidden="true">C</span> Cancer Model<br> Evaluation</div>
   <nav aria-label="Research views">
-    <button data-view="metastasis" aria-current="page">Metastasis</button>
+    <button data-view="formats" aria-current="page">Patient-derived cultures</button>
+    <button data-view="metastasis">Metastasis</button>
     <button data-view="screening">Drug screening</button>
     <button data-view="media">Culture media</button>
     <button data-view="literature">Literature</button>
@@ -22,6 +23,7 @@
   <header><p class="eyebrow">Research explorer</p><h1 id="heading"></h1><p id="description"></p></header>
   <section id="report" class="panel" aria-labelledby="heading">
     <div class="toolbar" id="controls">
+      <label id="lineages" hidden>Lineage <select id="lineage"></select></label>
       <div id="modes" aria-label="Display mode"><button id="heat" aria-pressed="true">Heatmap</button><button id="table" aria-pressed="false">Data table</button></div>
       <label id="search-label"><span class="sr-only">Filter rows</span><input id="search" type="search" placeholder="Filter rows…"></label>
       <a id="download" download>Download CSV</a>

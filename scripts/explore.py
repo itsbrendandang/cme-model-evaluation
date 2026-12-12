@@ -10,6 +10,7 @@ ASSETS = {
     "/": ("app/index.html", "text/html"),
     "/explorer.css": ("app/explorer.css", "text/css"),
     "/explorer.js": ("app/explorer.js", "text/javascript"),
+    "/formats.csv": ("open_data/culture_outcomes.csv", "text/csv"),
     "/media.csv": ("open_data/media_matrix.csv", "text/csv"),
     "/screening.png": ("docs/screening/virtual_screen_heatmap.png", "image/png"),
 }

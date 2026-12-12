@@ -1,5 +1,10 @@
 const $ = (id) => document.getElementById(id);
 const views = {
+  formats: {
+    title: "Patient-derived culture formats", url: "/formats.csv",
+    description: "Which cultures reached long-term expansion after verification? Compare recorded formats within a tumor lineage.",
+    source: "Direct patient tissue only. Known outcomes = expansion complete or terminated. Each row of the source catalog describes a model in a culture format. A model can appear in multiple formats.",
+  },
   metastasis: {
     title: "Metastatic potential", url: "/metastasis.csv",
     description: "Compare measured metastatic potential in mice across cancer types and organs.",
@@ -82,10 +87,11 @@ function renderRows() {
 
   const [headers, ...body] = rows;
   const filter = $("search").value.trim().toLowerCase();
-  const filtered = body.filter((row) => row.some((value) => value.toLowerCase().includes(filter)));
+  const selected = active === "formats" ? body.filter((row) => row[0] === $("lineage").value) : body;
+  const filtered = selected.filter((row) => row.some((value) => value.toLowerCase().includes(filter)));
   const total = Math.max(1, Math.ceil(filtered.length / pageSize));
   page = Math.min(page, total - 1);
-  const columns = active === "metastasis" && mode === "heat" ? [0, 1, 2, 3, 4, 5, 6, headers.length - 1]
+  const columns = active === "formats" ? [1, 2, 3, 4, 5] : active === "metastasis" && mode === "heat" ? [0, 1, 2, 3, 4, 5, 6, headers.length - 1]
     : headers.map((_, i) => i);
   const table = element("table");
   table.setAttribute("aria-label", views[active].title);
@@ -100,8 +106,8 @@ function renderRows() {
     const tr = tbody.insertRow();
     for (const index of columns) {
       const value = row[index];
-      const cell = element(index === 0 ? "th" : "td", value || "—");
-      if (index === 0) cell.scope = "row";
+      const cell = element(index === columns[0] ? "th" : "td", value || "—");
+      if (index === columns[0]) cell.scope = "row";
       if (!value) cell.classList.add("missing");
       const number = Number(value);
       if (mode === "heat" && value && index && Number.isFinite(number) &&
@@ -195,7 +201,9 @@ async function select(view) {
   $("search").value = "";
   $("paging").hidden = true;
   $("local-file")?.remove();
-  $("modes").hidden = $("search-label").hidden = view === "literature";
+  $("lineages").hidden = view !== "formats";
+  $("modes").hidden = ["literature", "formats"].includes(view);
+  $("search-label").hidden = view === "literature";
   $("download").hidden = !config.url;
   if (view === "literature") {
     addPicker(true);
@@ -203,7 +211,7 @@ async function select(view) {
     return;
   }
   if (view === "screening") addPicker(false);
-  changeMode("heat");
+  changeMode(view === "formats" ? "table" : "heat");
   if (!config.url) return;
   $("download").href = config.url;
   $("status").textContent = "Loading data…";
@@ -213,6 +221,11 @@ async function select(view) {
     const data = parseCsv(await response.text());
     if (request !== generation) return;
     rows = data;
+    if (view === "formats") {
+      const names = new Set(rows.slice(1).map(row => row[0]));
+      $("lineage").replaceChildren(...Array.from(names, name => new Option(name, name)));
+      $("lineage").value = "All lineages";
+    }
     $("status").textContent = "";
     renderRows();
   } catch (error) {
@@ -227,4 +240,5 @@ $("table").addEventListener("click", () => changeMode("table"));
 $("search").addEventListener("input", () => { page = 0; renderRows(); });
 $("prev").addEventListener("click", () => { page--; renderRows(); });
 $("next").addEventListener("click", () => { page++; renderRows(); });
-select("metastasis");
+$("lineage").addEventListener("change", () => { page = 0; renderRows(); });
+select("formats");

@@ -1,0 +1,55 @@
+Lineage,Culture format,Verified records,Known outcomes,Expansion complete,Complete (%)
+Adipose Cell,Adherent,2,0,0,
+Adrenal Gland,Organoid,3,3,0,0.0
+All lineages,Adherent,286,222,197,88.7
+All lineages,Mixed,28,26,26,100.0
+All lineages,Organoid,266,240,196,81.7
+All lineages,Spheroid,62,57,35,61.4
+All lineages,Suspension,8,8,8,100.0
+Bone,Adherent,7,4,2,50.0
+Bone,Mixed,2,2,2,100.0
+Brain or Spinal Cord,Adherent,42,42,40,95.2
+Brain or Spinal Cord,Mixed,5,5,5,100.0
+Brain or Spinal Cord,Spheroid,33,33,26,78.8
+Breast,Organoid,13,11,10,90.9
+Colorectal,Adherent,3,0,0,
+Colorectal,Mixed,1,1,1,100.0
+Colorectal,Organoid,9,8,8,100.0
+Esophagus,Adherent,22,22,22,100.0
+Esophagus,Mixed,6,6,6,100.0
+Esophagus,Organoid,44,44,43,97.7
+Esophagus,Spheroid,2,1,1,100.0
+Esophagus,Suspension,3,3,3,100.0
+Eye,Adherent,6,3,1,33.3
+Gastric,Adherent,14,13,13,100.0
+Gastric,Mixed,5,5,5,100.0
+Gastric,Organoid,51,50,44,88.0
+Gastric,Spheroid,2,2,2,100.0
+Gastric,Suspension,5,5,5,100.0
+Germ Cell,Organoid,1,0,0,
+Head and Neck,Adherent,13,13,12,92.3
+Head and Neck,Organoid,2,1,0,0.0
+Kidney,Adherent,21,21,13,61.9
+Kidney,Mixed,1,1,1,100.0
+Kidney,Organoid,34,27,13,48.1
+Kidney,Spheroid,1,1,1,100.0
+Lung,Adherent,1,1,1,100.0
+Lung,Mixed,2,2,2,100.0
+Lung,Organoid,27,21,10,47.6
+Lung,Spheroid,3,3,1,33.3
+Lymphocyte,Spheroid,2,2,2,100.0
+Mucosa,Adherent,1,1,0,0.0
+Neuroblast,Adherent,3,3,3,100.0
+Neuroblast,Spheroid,7,3,1,33.3
+Neuroendocrine Cell,Adherent,2,2,1,50.0
+Neuroendocrine Cell,Organoid,2,2,0,0.0
+Neuroendocrine Cell,Spheroid,11,11,0,0.0
+Ovary,Organoid,14,10,7,70.0
+Ovary,Spheroid,1,1,1,100.0
+Pancreas,Adherent,23,10,10,100.0
+Pancreas,Organoid,64,62,60,96.8
+Skin,Adherent,62,59,56,94.9
+Skin,Mixed,1,1,1,100.0
+Soft Tissue,Adherent,64,28,23,82.1
+Soft Tissue,Mixed,5,3,3,100.0
+Uterus,Organoid,2,1,1,100.0
