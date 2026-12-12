@@ -30,3 +30,4 @@ data/public/metmap/*
 storage/
 /review*.json
 /*.dump
+/explorer.html

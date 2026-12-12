@@ -170,7 +170,7 @@ def catalog_features(X_train: pd.DataFrame, ctype_train: pd.Series, types: list[
     cmap = dict(zip(cmap["catalog_diagnosis"], cmap["screening_cancer_type"]))
     ct = cat["Diagnosis"].map(cmap).fillna("Other Solid Cancers")
     ct = ct.where(ct.isin(types), "Other Solid Cancers")
-    ids = cat["Internal Model ID"]
+    ids = pd.Series(cat.index, name="catalog_row")
 
     mut_cols = [c for c in X_train.columns if c.startswith("mut:") or c == "MSI-high"]
     # Expected mutation status given cancer type (used when no genomic data)
@@ -199,7 +199,7 @@ def catalog_features(X_train: pd.DataFrame, ctype_train: pd.Series, types: list[
     onehot = pd.get_dummies(pd.Series(ct.values, index=ids.values)).reindex(columns=types, fill_value=0)
     onehot.columns = [f"type:{c}" for c in onehot.columns]
     Xc = pd.concat([onehot.astype(float), feats], axis=1)[X_train.columns]
-    meta = pd.DataFrame({"model_id": ids.values, "diagnosis": cat["Diagnosis"].values,
+    meta = pd.DataFrame({"catalog_row": ids.values, "model_id": cat["Internal Model ID"].values, "diagnosis": cat["Diagnosis"].values,
                          "screening_cancer_type": ct.values, "feature_source": source.values,
                          "rare_common": cat["Rare or Common Cancer Model?"].values,
                          "pediatric": cat["Pediatric?"].values})
@@ -238,9 +238,9 @@ def main() -> None:
 
     Xc, meta = catalog_features(X, ctype, types)
     pred = pd.DataFrame({d: m.predict(Xc) for d, m in fitted.items()}, index=Xc.index)
-    long = (pred.reset_index(names="model_id").melt(id_vars="model_id", var_name="DRUG_ID",
+    long = (pred.reset_index(names="catalog_row").melt(id_vars="catalog_row", var_name="DRUG_ID",
                                                      value_name="predicted_z")
-            .merge(meta, on="model_id").join(drugs, on="DRUG_ID"))
+            .merge(meta, on="catalog_row", validate="many_to_one").join(drugs, on="DRUG_ID"))
     long["predicted_sensitive"] = long["predicted_z"] < SENSITIVE_Z
     long = long.merge(cv[["DRUG_ID", "spearman"]], on="DRUG_ID")
     long.to_csv(DERIVED / "catalog_virtual_screen.csv", index=False)
@@ -265,6 +265,7 @@ def main() -> None:
     top_drugs = heat.min().sort_values().head(25).index
     heat = heat[top_drugs]
     heat = heat.loc[long["screening_cancer_type"].value_counts().index.intersection(heat.index)]
+    heat.round(3).to_csv(ROOT / "open_data/screening.csv", index_label="Cancer type")
     fig, ax = plt.subplots(figsize=(11, 0.35 * len(heat) + 2.5))
     im = ax.imshow(heat.values, cmap="RdBu", vmin=-2, vmax=2, aspect="auto")
     ax.set_xticks(range(len(heat.columns)), heat.columns, rotation=60, ha="right", fontsize=7)
@@ -358,10 +359,10 @@ sanity check that the model learns real biology.
 
 ## Virtual screen of the verified model catalog
 
-All {n_models} catalog models screened in silico against {len(fitted)} drugs
-({n_models * len(fitted):,} predictions). {with_dm} models used DepMap mutation calls;
+All {n_models} catalog records screened in silico against {len(fitted)} drugs
+({n_models * len(fitted):,} predictions). {with_dm} records used DepMap mutation calls;
 the rest used cancer type with expected mutation rates.
-{int((hits > 0).sum())} models have at least one predicted hit among the well-predicted drugs.
+{int((hits > 0).sum())} distinct model IDs have at least one predicted hit among the well-predicted drugs.
 
 ![heatmap](screening/virtual_screen_heatmap.png)
 

@@ -6,6 +6,8 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 directory = root / ".secrets"
 directory.mkdir(mode=0o700, exist_ok=True)
+if directory.is_symlink() or directory.stat().st_uid != os.getuid() or directory.stat().st_mode & 0o077:
+    raise SystemExit("Use a private .secrets directory owned by your account (chmod 700)")
 for name in ("admin", "writer"):
     try:
         fd = os.open(directory / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)

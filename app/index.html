@@ -9,32 +9,39 @@
 </head>
 <body>
 <aside>
-  <div class="brand"><span aria-hidden="true">C</span> Cancer Model<br> Evaluation</div>
+  <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Cancer Model<br>Evaluation</div>
   <nav aria-label="Research views">
-    <button data-view="formats" aria-current="page">Patient-derived cultures</button>
-    <button data-view="metastasis">Metastasis</button>
-    <button data-view="screening">Drug screening</button>
-    <button data-view="media">Culture media</button>
-    <button data-view="literature">Literature</button>
+    <h2>Model explorer</h2>
+    <button data-view="formats" aria-current="page"><span>◉</span>Culture outcomes</button>
+    <button data-view="metastasis"><span>◎</span>Metastasis</button>
+    <button data-view="screening"><span>▦</span>Drug screening</button>
+    <button data-view="media"><span>◫</span>Culture media</button>
+    <h2>Research</h2>
+    <button data-view="literature"><span>≡</span>Literature</button>
   </nav>
-  <p class="aside-note">Local research workspace</p>
+  <div class="local"><i></i> Local workspace</div>
 </aside>
 <main>
-  <header><p class="eyebrow">Research explorer</p><h1 id="heading"></h1><p id="description"></p></header>
-  <section id="report" class="panel" aria-labelledby="heading">
-    <div class="toolbar" id="controls">
-      <label id="lineages" hidden>Lineage <select id="lineage"></select></label>
-      <div id="modes" aria-label="Display mode"><button id="heat" aria-pressed="true">Heatmap</button><button id="table" aria-pressed="false">Data table</button></div>
-      <label id="search-label"><span class="sr-only">Filter rows</span><input id="search" type="search" placeholder="Filter rows…"></label>
-      <a id="download" download>Download CSV</a>
+  <header><div class="eyebrow" id="kind"></div><h1 id="heading"></h1><p id="description"></p></header>
+  <section class="panel" aria-labelledby="heading">
+    <div class="toolbar">
+      <label id="lineages">Lineage <select id="lineage"></select></label>
+      <div id="modes"><button id="heat">Heatmap</button><button id="table">Data table</button></div>
+      <label id="search-label"><input id="search" type="search" aria-label="Filter rows" placeholder="Filter rows…"></label>
+      <button id="example" hidden>Load example</button>
+      <button id="import" hidden>Open file</button><input id="file" type="file" hidden>
+      <a id="download" download>Download CSV ↓</a>
     </div>
-    <div id="chart" class="chart" tabindex="0" aria-label="Scrollable data view"></div>
+    <div id="summary" hidden></div>
+    <div id="legend" hidden></div>
+    <div id="chart" tabindex="0" aria-label="Scrollable results"></div>
     <div class="footer">
-      <div id="paging"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
-      <p id="source"></p>
+      <span id="page" aria-live="polite"></span>
+      <div id="paging"><button id="prev">Previous</button><button id="next">Next</button></div>
     </div>
   </section>
   <p id="status" role="status"></p>
+  <details id="notes" open><summary>How to read these results</summary><p id="source"></p></details>
 </main>
 </body>
 </html>

@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
 
-from model_providers import PROVIDERS, api_key, generate
+from model_providers import PROVIDERS, api_key, generate, ollama_endpoint
 
 API = "https://www.ebi.ac.uk/europepmc/webservices/rest"
 LIMIT = 16 * 1024 * 1024
@@ -37,7 +37,7 @@ def phrase(value):
 def passages(paper, names, target):
     abstract = unescape(re.sub(r"<[^>]+>", " ", paper.get("abstractText") or ""))
     blocks = [("abstract", abstract)] if abstract else []
-    pmcid = paper.get("pmcid", "")
+    pmcid = paper.get("pmcid") or ""
     warning = None
     if paper.get("isOpenAccess") == "Y" and re.fullmatch(r"PMC\d+", pmcid):
         try:
@@ -54,7 +54,7 @@ def passages(paper, names, target):
             lower = segment.casefold()
             score = 2 * any(n.casefold() in lower for n in names) + (target.casefold() in lower)
             if score or location == "abstract":
-                snippets.append((score, {"location": location, "text": segment}))
+                snippets.append((score, {"location": location, "offset": start, "text": segment}))
     snippets.sort(key=lambda item: -item[0])
     return [item for _, item in snippets[:6]], warning
 
@@ -68,7 +68,9 @@ def extract(record, question, model, provider, profile):
               "cell_line, perturbation, comparison, readout, outcome and dataset_origin. "
               "Use null for unknowns. Direct requires the specified line, intervention and readout "
               "actually tested together. Preserve null and contradictory outcomes. Distinguish "
-              "reanalysis of DepMap from independent experiments. Use insufficient when unclear.")
+              "reanalysis of DepMap from independent experiments. Use insufficient when unclear. Return an additional support object keyed by each "
+              "non-null field, including outcome, with a verbatim source quotation as its value. "
+              "Use strings or null for fields. Include only claims supported by these excerpts.")
     raw = generate(provider, model, system, json.dumps({
         "question": question, "passages": passages}), profile).strip()
     fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", raw, flags=re.DOTALL)
@@ -80,9 +82,29 @@ def extract(record, question, model, provider, profile):
                   and quote in p["text"]), None)
     if not match:
         return {"status": "unverified", "reason": "No matching source quotation"}
-    fields = ("label", "quote", "cell_line", "perturbation", "comparison", "readout", "outcome", "dataset_origin")
-    return {"status": "needs_human_review", "location": match["location"],
-            **{key:result.get(key) for key in fields}}
+    fields = ("cell_line", "perturbation", "comparison", "readout", "outcome", "dataset_origin")
+    support = result.get("support")
+    if not isinstance(support, dict):
+        return {"status": "unverified", "reason": "Missing claim citations"}
+    claims = {}
+    citations = {}
+    for field in fields:
+        value = result.get(field)
+        if value is None:
+            continue
+        evidence = support.get(field)
+        if not isinstance(value, str) or not value.strip() or not isinstance(evidence, str) or not evidence.strip():
+            return {"status": "unverified", "reason": f"Invalid claim or quote for {field}"}
+        passage = next((p for p in passages if evidence in p["text"]), None)
+        if not passage:
+            return {"status": "unverified", "reason": f"Unmatched citation for {field}"}
+        claims[field] = value
+        citations[field] = {"quote": evidence, "location": passage["location"],
+                            "start": passage.get("offset", 0) + passage["text"].index(evidence)}
+    if result["label"] == "direct" and not {"cell_line", "perturbation", "readout", "outcome"} <= claims.keys():
+        return {"status": "unverified", "reason": "Direct evidence requires line, intervention, readout and outcome"}
+    return {"status": "needs_human_review", "label": result["label"], "quote": quote,
+            "location": match["location"], "support": citations, **claims}
 
 
 def connect():
@@ -104,57 +126,106 @@ def main():
     run.add_argument("--allow-cloud", action="store_true",
                      help="Allow sending the question and public passages to the selected cloud provider")
     run.add_argument("--limit", type=int, default=10, choices=range(1, 51), metavar="1..50")
+    resume = sub.add_parser("resume")
+    resume.add_argument("review_id", type=uuid.UUID)
+    resume.add_argument("--allow-cloud", action="store_true")
+    resume.add_argument("--chatgpt-profile", default="default")
     sub.add_parser("export").add_argument("review_id", type=uuid.UUID)
     args = parser.parse_args()
-    if args.command == "export":
-        with connect() as db:
+    with connect() as db:
+        db.autocommit = True
+        # Check the schema and privileges before any paid request.
+        if args.command != "export":
+            for table in ("research.review", "research.finding"):
+                if not db.execute("SELECT has_table_privilege(%s, 'INSERT')", (table,)).fetchone()[0]:
+                    parser.error(f"Missing insert permission on {table}")
+        if args.command == "review":
+            preflight(args.provider, args.model, args)
+            header = start_review(db, args)
+        else:
             row = db.execute("SELECT request FROM research.review WHERE id=%s", (args.review_id,)).fetchone()
             if not row:
                 parser.error("Unknown review ID")
-            records = db.execute("SELECT record FROM research.finding WHERE review_id=%s ORDER BY source,source_id",
-                                 (args.review_id,)).fetchall()
-            print(json.dumps({**row[0], "papers":[r[0] for r in records]}, indent=2))
+            header = row[0]
+            if args.command == "resume":
+                if "_queue" not in header:
+                    parser.error("Legacy review has no stored queue. Export it or start a new review.")
+                preflight(header["provider"], header["model"], args)
+        if args.command != "export":
+            process_review(db, header, args.chatgpt_profile)
+        records = db.execute("SELECT record FROM research.finding WHERE review_id=%s ORDER BY source,source_id",
+                             (header["review_id"],)).fetchall()
+        queue = header.pop("_queue", [])
+        print(json.dumps({**header, "pending": max(0, len(queue) - len(records)),
+                          "papers": [row[0] for row in records]}, indent=2))
+
+
+def preflight(provider, model, args):
+    if not model and provider in (None, "ollama"):
         return
-    if args.provider != "ollama":
-        if not args.model or not args.allow_cloud:
-            parser.error("Cloud extraction requires --model and --allow-cloud")
-        if args.provider == "chatgpt":
-            from chatgpt_auth import access_token
-            access_token(args.chatgpt_profile)
-        else:
-            api_key(args.provider)
+    if provider not in PROVIDERS or not model:
+        raise ValueError("Choose a supported provider and model")
+    if provider == "ollama":
+        ollama_endpoint(args.allow_cloud)
+    elif not args.allow_cloud:
+        raise ValueError("Cloud inference requires --allow-cloud on every run")
+    elif provider == "chatgpt":
+        from chatgpt_auth import access_token
+        access_token(args.chatgpt_profile)
+    else:
+        api_key(provider)
+
+
+def start_review(db, args):
+    from psycopg.types.json import Jsonb
+
     names = [args.cell_line, *args.alias]
     query = "(" + " OR ".join(map(phrase, names)) + ") AND " + phrase(args.target)
     params = {"query":query, "format":"json", "resultType":"core", "pageSize":args.limit}
     search = json.loads(read_url(API + "/search?" + urlencode(params)))
-    papers = search["resultList"]["result"]
+    unique = {}
+    for paper in search["resultList"].get("result", []):
+        if paper.get("source") and paper.get("id"):
+            unique.setdefault((paper["source"], paper["id"]), {key: paper.get(key) for key in
+                ("source", "id", "title", "doi", "pmid", "pmcid", "pubYear", "abstractText", "isOpenAccess")})
     header = {"schema_version":1, "review_id":str(uuid.uuid4()), "query":query,
               "retrieved_at":datetime.now(timezone.utc).isoformat(), "cell_line":args.cell_line,
               "aliases":args.alias, "target":args.target, "question":args.question,
               "model":args.model, "provider":args.provider if args.model else None, "hit_count":search["hitCount"], "limit":args.limit}
-    records = []
-    for paper in papers:
-        snippets, warning = passages(paper, names, args.target)
+    header["_queue"] = list(unique.values())
+    db.execute("INSERT INTO research.review(id,request,schema_version) VALUES (%s,%s,1)",
+               (header["review_id"], Jsonb(header)))
+    return header
+
+
+def process_review(db, header, profile):
+    from psycopg.types.json import Jsonb
+
+    rid = header["review_id"]
+    print(f"Review {rid}", file=sys.stderr, flush=True)
+    if not db.execute("SELECT pg_try_advisory_lock(hashtextextended(%s, 0))", (rid,)).fetchone()[0]:
+        raise ValueError("Review already running")
+    done = set(db.execute("SELECT source,source_id FROM research.finding WHERE review_id=%s", (rid,)).fetchall())
+    names = [header["cell_line"], *header["aliases"]]
+    for paper in header["_queue"]:
+        if (paper["source"], paper["id"]) in done:
+            continue
+        snippets, warning = passages(paper, names, header["target"])
         record = {key:paper.get(key) for key in ("source","id","title","doi","pmid","pmcid","pubYear")}
         record.update(passages=snippets, retrieval_warning=warning,
                       url=f"https://europepmc.org/article/{paper['source']}/{paper['id']}")
         record["assessment"] = {"status":"retrieved_only"}
-        if args.model:
+        if header["model"]:
             try:
                 record["assessment"] = extract(record, {k:header[k] for k in
-                    ("cell_line","aliases","target","question")}, args.model,
-                    args.provider, args.chatgpt_profile)
+                    ("cell_line","aliases","target","question")}, header["model"],
+                    header["provider"], profile)
             except (OSError, ValueError, KeyError, TypeError) as exc:
-                record["assessment"] = {"status":"extraction_failed", "error":type(exc).__name__}
-        records.append(record)
-    from psycopg.types.json import Jsonb
-    with connect() as db:
-        db.execute("INSERT INTO research.review(id,request,schema_version) VALUES (%s,%s,1)",
-                   (header["review_id"], Jsonb(header)))
-        for record in records:
-            db.execute("INSERT INTO research.finding(review_id,source,source_id,record) VALUES (%s,%s,%s,%s)",
-                       (header["review_id"], record["source"], record["id"], Jsonb(record)))
-    print(json.dumps({**header, "papers":records}, indent=2))
+                code = getattr(exc, "code", None)
+                record["assessment"] = {"status": "extraction_failed",
+                                        "error": f"HTTP {code}" if code else type(exc).__name__}
+        db.execute("INSERT INTO research.finding(review_id,source,source_id,record) VALUES (%s,%s,%s,%s)",
+                   (rid, record["source"], record["id"], Jsonb(record)))
 
 
 if __name__ == "__main__":

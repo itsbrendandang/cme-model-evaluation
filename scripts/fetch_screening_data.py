@@ -10,7 +10,10 @@ All saved under data/public/ (git-ignored). Sanger data are CC BY 4.0 / per site
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import pathlib
+import tempfile
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "data" / "public"
@@ -25,15 +28,20 @@ FILES = {
 
 
 def main() -> None:
+    manifest = ROOT.parents[1] / "config/screening_checksums.json"
+    expected = json.loads(manifest.read_text())
     for rel, url in FILES.items():
         dest = ROOT / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
-        if dest.exists() and dest.stat().st_size > 0:
-            print(f"have {rel}")
+        if dest.exists() and hashlib.sha256(dest.read_bytes()).hexdigest() == expected[rel]:
+            print(f"verified {rel}")
             continue
-        print(f"downloading {rel} ...")
-        urllib.request.urlretrieve(url, dest)
-        print(f"saved {rel} ({dest.stat().st_size:,} bytes)")
+        with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+            candidate = pathlib.Path(tmp) / dest.name
+            urllib.request.urlretrieve(url, candidate)
+            if hashlib.sha256(candidate.read_bytes()).hexdigest() != expected[rel]:
+                raise ValueError(f"Unexpected checksum for {rel}. Review the new source release before updating the manifest.")
+            candidate.replace(dest)
 
 
 if __name__ == "__main__":

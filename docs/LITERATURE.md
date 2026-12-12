@@ -11,7 +11,7 @@ docker compose run --rm worker scripts/literature.py review \
   --question 'Was ERBB2 dependency directly tested in this cell line?' \
   --limit 5 > review.json
 ```
-Use a separate output filename per run. The JSON contains a review_id; the database commits a complete review before printing it. A zero-hit search also gets a review ID. Searching sends cell-line names, aliases and the target to Europe PMC; the question and extraction stay local. Search covers the first page of up to 50 results. An empty search or missing full text is inconclusive.
+Use a separate output filename per run. The JSON contains a review_id; the worker writes the review ID to stderr, stores the queue, and commits each paper separately. Resume an interrupted run with `docker compose run --rm worker scripts/literature.py resume REVIEW_UUID`. Repeat the cloud consent and credential options when relevant. Resume skips saved records, including recorded extraction failures. The pending count indicates unfinished work. A zero-hit search also gets a review ID. Searching sends cell-line names, aliases and the target to Europe PMC; the question and excerpts stay local with the bundled Ollama service. Remote Ollama endpoints require explicit cloud consent. Search covers the first page of up to 50 results. An empty search or missing full text is inconclusive.
 
 ## Optional extraction
 
@@ -30,11 +30,11 @@ Both commands write JSON to stdout. Version 1 has a review header and a papers a
 
 ## Storage and running existing scripts
 
-The default data directory is storage/data. For an existing local data tree set CME_DATA_DIR to its absolute path. The worker mounts this as /project/data; datasets and derived files persist on the host. Host docs and open_data are also mounted so existing scripts can write their usual outputs. Run individual scripts with their existing prerequisites, for example:
+The default data directory is storage/data. For an existing local data tree set CME_DATA_DIR to its absolute path. The analysis service mounts this as /project/data; datasets and derived files persist on the host. Host docs and open_data are also mounted so existing scripts can write their usual outputs. Run individual scripts with their existing prerequisites, for example:
 ```sh
-docker compose run --rm worker scripts/metastasis_model.py
+docker compose run --rm analysis scripts/metastasis_model.py
 ```
-For fetch_catalog.py, mount your configured .env explicitly with `docker compose run --rm -v "$PWD/.env:/project/.env:ro" worker scripts/fetch_catalog.py`. Raw files never enter the image. Keep private inputs on a trusted workstation. On Linux use the UID/GID exports above for host write access.
+For fetch_catalog.py, mount your configured .env explicitly with `docker compose run --rm -v "$PWD/.env:/project/.env:ro" analysis scripts/fetch_catalog.py`. Raw files never enter the image. Keep private inputs on a trusted workstation. On Linux use the UID/GID exports above for host write access.
 
 Postgres stores metadata and evidence snapshots in the pgdata volume. Ollama weights use a separate models volume. Services publish no host ports. The worker gets a dedicated SELECT/INSERT database login, no admin password, and a read-only root filesystem. The default deployment assumes a trusted single-user Docker host; host and Docker administrators can access stored data. Use encrypted host storage for sensitive files. No public HTTP endpoint is provided.
 
@@ -75,15 +75,11 @@ python scripts/chatgpt_auth.py login --profile default
 python scripts/chatgpt_auth.py models --profile default
 # Set CHATGPT_MODEL to an ID from the list before running the review.
 
-docker compose run --rm \
-  -e CME_CHATGPT_DIR=/run/chatgpt \
-  -v "$HOME/.config/cme/chatgpt:/run/chatgpt" \
-  worker scripts/literature.py review \
-  --provider chatgpt --chatgpt-profile default --model "$CHATGPT_MODEL" --allow-cloud \
+python scripts/plan_review.py --profile default review --model "$CHATGPT_MODEL" --allow-cloud \
   --cell-line NCI-N87 --target ERBB2 --question 'Was dependency directly measured?'
 ```
 
-Run the container with the host UID and GID as shown above. The mount permits atomic credential renewal. Use an eligible model available to your ChatGPT account and set `CHATGPT_MODEL` to its ID. Manage plan access in ChatGPT settings. Local profiles contain OAuth tokens and belong in the owner-only profile directory outside the checkout. Use separate OS accounts or deployments for different users.
+Run the container with the host UID and GID as shown above. The host refreshes the selected session and passes a single short-lived access token through a read-only file. For an interrupted job use `python scripts/plan_review.py --profile default resume REVIEW_UUID --allow-cloud`. Use an eligible model available to your ChatGPT account and set `CHATGPT_MODEL` to its ID. Manage plan access in ChatGPT settings. Local profiles contain OAuth tokens and belong in the owner-only profile directory outside the checkout. Use separate OS accounts or deployments for different users.
 
 ### Claude subscriptions
 

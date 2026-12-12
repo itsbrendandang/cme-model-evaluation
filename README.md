@@ -56,6 +56,7 @@ cp .env.example .env               # fill in catalog source URLs
 python scripts/fetch_catalog.py
 python scripts/fetch_screening_data.py
 python scripts/progress_model.py
+# Supply recipe PDFs as data/public/catalog/media_pdfs/<SOP>_<medium>.pdf first.
 python scripts/media_composition.py
 python scripts/screening_model.py
 python scripts/metastasis_model.py   # after placing the MetMap table
@@ -77,10 +78,14 @@ results and public-source tables are committed.
 
 See the [developer handoff](HANDOFF.md) for entry points, outcome definitions, and the next data task.
 
-Run `python3 scripts/explore.py` and open <http://127.0.0.1:8765>. The browser
-can switch between the measured MetMap heatmap and its full table, download
-the published values, and explore the open media matrix. The drug screening
-view shows the published figure. To browse model-level predictions, open a
-local `catalog_virtual_screen.csv` in the screening view. The literature view
-accepts a version 1 review JSON export. Files selected in the browser stay in
-that tab.
+Run `python3 scripts/explore.py` and open <http://127.0.0.1:8765>. For a standalone
+copy run `python3 scripts/preview.py explorer.html`. Both use the public aggregates
+under `open_data/`. The progress, metastasis and screening scripts regenerate
+the corresponding CSVs alongside their reports. The media analysis needs recipe
+PDFs in addition to the catalog index. The bundled explorer needs no raw inputs.
+
+Choose a lineage in Culture outcomes. In Drug screening, switch between the
+predicted heatmap and its data table or open a local catalog_virtual_screen.csv.
+Large exports are parsed in a browser worker. In Literature, load the fictional
+example or a version 1 JSON export, review the cited passages and save decisions
+to a new JSON file. Imported files stay in the browser.

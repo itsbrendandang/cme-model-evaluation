@@ -88,6 +88,11 @@ def build(df: pd.DataFrame) -> pd.DataFrame:
     out["expansion_attempted"] = status.isin(["Expansion Complete", "Terminated"])
     out["expansion_success"] = status.eq("Expansion Complete")
 
+    # Keep the published terminal-status denominator until conflicts are adjudicated.
+    explicit = df["Pass Expansion?"].str.strip().str.lower()
+    out["outcome_flag"] = ((explicit.eq("yes") & ~out["expansion_success"]) |
+                           (explicit.eq("no") & ~status.eq("Terminated")))
+
     yq = df["Quarter model added to this list"].map(parse_quarter)
     out["year_added"] = yq.map(lambda t: t[0])
     out["quarter_added"] = yq.map(lambda t: t[1])
@@ -288,10 +293,13 @@ def main() -> None:
     m = build(df)
     DERIVED.mkdir(parents=True, exist_ok=True)
     m.to_csv(DERIVED / "model_progress.csv", index=False)
+    from culture_outcomes import export
     charts(m)
     meta_path = SRC.parent / "meta.json"
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
     (DOCS / "PROGRESS.md").write_text(report(m, meta))
+    export(DERIVED / "model_progress.csv", ROOT / "open_data/culture_outcomes.csv",
+           meta.get("catalog_updated", "Unknown"))
     print(f"{len(m)} models -> data/derived/model_progress.csv, docs/PROGRESS.md, docs/progress/*.png")
 
 

@@ -167,7 +167,7 @@ def main() -> None:
     # catalog predictions
     Xc, meta = catalog_features(X, ctype, types)
     pred = pd.DataFrame({o: fitted[o].predict(Xc) for o in ORGANS}, index=Xc.index)
-    out = meta.set_index("model_id").join(pred.add_prefix("pred_met_"))
+    out = meta.join(pred.add_prefix("pred_met_"), on="catalog_row", validate="one_to_one").set_index("model_id")
     out.to_csv(DERIVED / "catalog_metastasis.csv")
     cat_summary = (out.groupby("screening_cancer_type")[[f"pred_met_{o}" for o in ORGANS]].mean()
                    .join(out.groupby("screening_cancer_type").size().rename("catalog_models"))
@@ -195,6 +195,7 @@ def main() -> None:
     sig["direction"] = np.where(sig["difference"] > 0, "more metastatic", "less metastatic")
     corr = wide.corr(method="spearman").round(2)
     tbl = order[ORGANS].join(type_rate[ORGANS].add_suffix(" %met").mul(100).round(0).astype(int)).join(type_n)
+    tbl.round(2).to_csv(ROOT / "open_data/metastasis.csv", index_label="cancer type")
     lines = [
         "# CME - Model Evaluation: metastatic potential",
         "",

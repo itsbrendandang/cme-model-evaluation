@@ -67,6 +67,9 @@ def update_tokens(record, tokens):
 
 
 def access_token(name):
+    mounted = Path("/run/secrets/plan_access")
+    if mounted.is_file():
+        return mounted.read_text().strip()
     with profile(name) as (_, path):
         if not path.exists():
             raise ValueError("Run chatgpt_auth.py login on the host first")

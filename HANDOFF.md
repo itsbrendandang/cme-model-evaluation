@@ -13,4 +13,13 @@ Start with `python3 scripts/explore.py` and open <http://127.0.0.1:8765>. The ex
 
 **Next data task.** To answer which format works from fresh tissue, collect one record per specimen and format attempted, including failures before verification. Record the starting format, later format changes, lineage, and outcome at each stage. Compare formats within lineage and identify specimens tried in multiple formats. The verified catalog alone cannot supply that denominator.
 
-**Verification still open.** Exercise lineage filtering, CSV download, and literature JSON import in a browser. Run one review through Docker, export it from PostgreSQL, and verify a live provider sign-in before release. Keep raw data, private notes, and credentials outside Git.
+**Refresh the demo.** Run the progress, metastasis and screening scripts with their local inputs, then `python3 scripts/preview.py explorer.html`. The latter reads only public explorer assets. Screening and metastasis use the catalog row index within a snapshot because model IDs repeat. Preserve the snapshot when joining results. The culture table counts terminal statuses. One organoid record has an explicit negative expansion field alongside a nonterminal status and stays unresolved pending adjudication.
+
+**Verification still open.** Check layout and downloads in a real browser. Run one review through Docker, export it from PostgreSQL, and verify a live provider sign-in before release. Keep raw data, private notes, and credentials outside Git.
+
+## Release checks
+
+- Open the offline bundle and check the default totals (650 records, 486 IDs, 553 known outcomes and 97 unresolved). Switch to Esophagus, verify the low-count labels, and export the CSV.
+- Confirm one prediction per catalog row and drug ID. The July 2026 snapshot contains 765 rows and 295 drugs, giving 225,675 predictions. Rebuild older exports before analysis.
+- Run one review with the Compose worker, interrupt after a saved paper and resume via the printed UUID. Export it and check the literature view, including the source link and the saved decision JSON.
+- Input checksums for the screening snapshot are in config/screening_checksums.json. If a mutable upstream download changes, compare its release and schema before refreshing the checksum and derived outputs.

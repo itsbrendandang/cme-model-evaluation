@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 PROVIDERS = ("ollama", "openai", "anthropic", "chatgpt")
@@ -36,6 +37,18 @@ def response_text(response):
     return "".join(part["text"] for message in response["output"]
                    if message["type"] == "message"
                    for part in message["content"] if part["type"] == "output_text")
+
+
+def ollama_endpoint(allow_cloud):
+    endpoint = os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/")
+    parts = urlsplit(endpoint)
+    if parts.scheme not in {"http", "https"} or not parts.hostname or parts.username or parts.query or parts.fragment:
+        raise ValueError("Invalid Ollama endpoint")
+    local = parts.hostname in {"127.0.0.1", "::1", "localhost"} or (
+        endpoint == "http://ollama:11434" and os.getenv("CME_COMPOSE_OLLAMA") == "1")
+    if not local and not allow_cloud:
+        raise ValueError(f"Remote Ollama host {parts.hostname} requires --allow-cloud")
+    return endpoint
 
 
 def generate(provider, model, system, content, profile="default"):
@@ -85,7 +98,7 @@ def generate(provider, model, system, content, profile="default"):
                     raise ValueError("ChatGPT inference failed. Check model eligibility and plan limits.")
             raise ValueError("ChatGPT stream ended before completion")
     except HTTPError as exc:
-        raise ValueError(f"{provider} request failed (HTTP {exc.code})") from None
+        raise HTTPError("", exc.code, f"{provider} request failed", {}, None) from None
 
 
 def read_json(response):

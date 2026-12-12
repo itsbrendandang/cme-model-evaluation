@@ -11,7 +11,7 @@ services:
     secrets: [db_admin, db_writer]
     networks: [database]
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "evidence"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d evidence && psql -U postgres -d evidence -Atc \"SELECT has_table_privilege('evidence_writer','research.finding','INSERT')\" | grep -qx t"]
       interval: 5s
       timeout: 3s
       retries: 15
@@ -25,9 +25,17 @@ services:
       PGHOST: db
       PGDATABASE: evidence
       PGUSER: evidence_writer
+      CME_COMPOSE_OLLAMA: "1"
       OLLAMA_URL: http://ollama:11434
     secrets: [db_writer]
     networks: [database, retrieval]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+  analysis:
+    build: .
+    user: "${CME_UID:-10001}:${CME_GID:-10001}"
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
