@@ -47,3 +47,44 @@ On a newly initialized empty deployment restore with:
 docker compose exec -T db pg_restore -U postgres -d evidence --single-transaction < evidence.dump
 ```
 Back up the host dataset directories separately. Keep dumps and exports private. Compose down preserves volumes by default. Schema initialization runs on first creation of the database volume.
+
+## Bring your own model
+
+Choose the provider per review. Ollama remains the default when you pass a model. Cloud reviews require `--allow-cloud`, which authorizes sending the question and retrieved literature passages to the chosen provider. Use public research questions only. The selected provider and model are saved with the review. Billing follows that provider's account, and there is no automatic fallback to another provider.
+
+For API access, export the appropriate key from your password manager into the host environment and pass it only to the review container. Replace the model ID with one available to your account.
+
+```sh
+docker compose run --rm -e OPENAI_API_KEY worker scripts/literature.py review \
+  --provider openai --model "$OPENAI_MODEL" --allow-cloud \
+  --cell-line NCI-N87 --target ERBB2 --question 'Was dependency directly measured?'
+
+docker compose run --rm -e ANTHROPIC_API_KEY worker scripts/literature.py review \
+  --provider anthropic --model "$ANTHROPIC_MODEL" --allow-cloud \
+  --cell-line NCI-N87 --target ERBB2 --question 'Was dependency directly measured?'
+```
+
+For a secret file, mount it read-only and set `OPENAI_API_KEY_FILE` or `ANTHROPIC_API_KEY_FILE` to its container path. Keep API keys server-side when connecting the UI.
+
+### ChatGPT plan usage
+
+Eligible accounts can authorize Cancer Model Evaluation through [Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source). Install `PyJWT[crypto]>=2.10,<3` in your local Python environment and run the browser sign-in on the host. Use `--profile NAME` to keep separate account connections. Reuse the same name for reauthorization.
+
+```sh
+python scripts/chatgpt_auth.py login --profile default
+python scripts/chatgpt_auth.py models --profile default
+# Set CHATGPT_MODEL to an ID from the list before running the review.
+
+docker compose run --rm \
+  -e CME_CHATGPT_DIR=/run/chatgpt \
+  -v "$HOME/.config/cme/chatgpt:/run/chatgpt" \
+  worker scripts/literature.py review \
+  --provider chatgpt --chatgpt-profile default --model "$CHATGPT_MODEL" --allow-cloud \
+  --cell-line NCI-N87 --target ERBB2 --question 'Was dependency directly measured?'
+```
+
+Run the container with the host UID and GID as shown above. The mount permits atomic credential renewal. Use an eligible model available to your ChatGPT account and set `CHATGPT_MODEL` to its ID. Manage plan access in ChatGPT settings. Local profiles contain OAuth tokens and belong in the owner-only profile directory outside the checkout. Use separate OS accounts or deployments for different users.
+
+### Claude subscriptions
+
+The review worker integrates through the Anthropic API. Anthropic supports subscription sign-in in its own applications, including eligible use of Claude Code. Review through those applications separately if you prefer to use your subscription. [Anthropic authentication terms](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)

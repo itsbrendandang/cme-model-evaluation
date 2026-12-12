@@ -3,7 +3,6 @@ import argparse
 from datetime import datetime, timezone
 from html import unescape
 import json
-import os
 from pathlib import Path
 import re
 import sys
@@ -11,6 +10,8 @@ import uuid
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
+
+from model_providers import PROVIDERS, api_key, generate
 
 API = "https://www.ebi.ac.uk/europepmc/webservices/rest"
 LIMIT = 16 * 1024 * 1024
@@ -58,7 +59,7 @@ def passages(paper, names, target):
     return [item for _, item in snippets[:6]], warning
 
 
-def extract(record, question, model):
+def extract(record, question, model, provider, profile):
     passages = record["passages"]
     if not passages:
         return {"status": "no_passage"}
@@ -68,11 +69,10 @@ def extract(record, question, model):
               "Use null for unknowns. Direct requires the specified line, intervention and readout "
               "actually tested together. Preserve null and contradictory outcomes. Distinguish "
               "reanalysis of DepMap from independent experiments. Use insufficient when unclear.")
-    response = json.loads(read_url(os.getenv("OLLAMA_URL", "http://localhost:11434") + "/api/chat", {
-        "model": model, "stream": False, "format": "json", "options": {"temperature": 0},
-        "messages": [{"role": "system", "content": system}, {"role": "user", "content":
-                     json.dumps({"question": question, "passages": passages})}]}))
-    result = json.loads(response["message"]["content"])
+    raw = generate(provider, model, system, json.dumps({
+        "question": question, "passages": passages}), profile).strip()
+    fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", raw, flags=re.DOTALL)
+    result = json.loads(fenced.group(1) if fenced else raw)
     if not isinstance(result, dict) or result.get("label") not in ("direct", "related", "insufficient"):
         raise ValueError("Unexpected model label")
     quote = result.get("quote")
@@ -98,7 +98,11 @@ def main():
     for key in ("cell-line", "target", "question"):
         run.add_argument("--" + key, required=True)
     run.add_argument("--alias", action="append", default=[])
-    run.add_argument("--model", help="Installed Ollama model name")
+    run.add_argument("--model", help="Model ID for the chosen provider")
+    run.add_argument("--provider", choices=PROVIDERS, default="ollama")
+    run.add_argument("--chatgpt-profile", default="default")
+    run.add_argument("--allow-cloud", action="store_true",
+                     help="Allow sending the question and public passages to the selected cloud provider")
     run.add_argument("--limit", type=int, default=10, choices=range(1, 51), metavar="1..50")
     sub.add_parser("export").add_argument("review_id", type=uuid.UUID)
     args = parser.parse_args()
@@ -111,6 +115,14 @@ def main():
                                  (args.review_id,)).fetchall()
             print(json.dumps({**row[0], "papers":[r[0] for r in records]}, indent=2))
         return
+    if args.provider != "ollama":
+        if not args.model or not args.allow_cloud:
+            parser.error("Cloud extraction requires --model and --allow-cloud")
+        if args.provider == "chatgpt":
+            from chatgpt_auth import access_token
+            access_token(args.chatgpt_profile)
+        else:
+            api_key(args.provider)
     names = [args.cell_line, *args.alias]
     query = "(" + " OR ".join(map(phrase, names)) + ") AND " + phrase(args.target)
     params = {"query":query, "format":"json", "resultType":"core", "pageSize":args.limit}
@@ -119,7 +131,7 @@ def main():
     header = {"schema_version":1, "review_id":str(uuid.uuid4()), "query":query,
               "retrieved_at":datetime.now(timezone.utc).isoformat(), "cell_line":args.cell_line,
               "aliases":args.alias, "target":args.target, "question":args.question,
-              "model":args.model, "hit_count":search["hitCount"], "limit":args.limit}
+              "model":args.model, "provider":args.provider if args.model else None, "hit_count":search["hitCount"], "limit":args.limit}
     records = []
     for paper in papers:
         snippets, warning = passages(paper, names, args.target)
@@ -130,9 +142,10 @@ def main():
         if args.model:
             try:
                 record["assessment"] = extract(record, {k:header[k] for k in
-                    ("cell_line","aliases","target","question")}, args.model)
+                    ("cell_line","aliases","target","question")}, args.model,
+                    args.provider, args.chatgpt_profile)
             except (OSError, ValueError, KeyError, TypeError) as exc:
-                record["assessment"] = {"status":"extraction_failed", "error":str(exc)}
+                record["assessment"] = {"status":"extraction_failed", "error":type(exc).__name__}
         records.append(record)
     from psycopg.types.json import Jsonb
     with connect() as db:
