@@ -72,3 +72,13 @@ questions and evidence to that conversation.
 Code: MIT. GDSC and Cell Model Passports (Wellcome Sanger Institute) and DepMap are
 used under their published terms; cite them when you use the outputs. Only aggregate
 results and public-source tables are committed.
+
+## Local data explorer
+
+Run `python3 scripts/explore.py` and open <http://127.0.0.1:8765>. The browser
+can switch between the measured MetMap heatmap and its full table, download
+the published values, and explore the open media matrix. The drug screening
+view shows the published figure. To browse model-level predictions, open a
+local `catalog_virtual_screen.csv` in the screening view. The literature view
+accepts a version 1 review JSON export. Files selected in the browser stay in
+that tab.

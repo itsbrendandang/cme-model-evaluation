@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cancer Model Evaluation</title>
+<link rel="stylesheet" href="/explorer.css">
+<script type="module" src="/explorer.js"></script>
+</head>
+<body>
+<aside>
+  <div class="brand"><span aria-hidden="true">C</span> Cancer Model<br> Evaluation</div>
+  <nav aria-label="Research views">
+    <button data-view="metastasis" aria-current="page">Metastasis</button>
+    <button data-view="screening">Drug screening</button>
+    <button data-view="media">Culture media</button>
+    <button data-view="literature">Literature</button>
+  </nav>
+  <p class="aside-note">Local research workspace</p>
+</aside>
+<main>
+  <header><p class="eyebrow">Research explorer</p><h1 id="heading"></h1><p id="description"></p></header>
+  <section id="report" class="panel" aria-labelledby="heading">
+    <div class="toolbar" id="controls">
+      <div id="modes" aria-label="Display mode"><button id="heat" aria-pressed="true">Heatmap</button><button id="table" aria-pressed="false">Data table</button></div>
+      <label id="search-label"><span class="sr-only">Filter rows</span><input id="search" type="search" placeholder="Filter rows…"></label>
+      <a id="download" download>Download CSV</a>
+    </div>
+    <div id="chart" class="chart" tabindex="0" aria-label="Scrollable data view"></div>
+    <div class="footer">
+      <div id="paging"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+      <p id="source"></p>
+    </div>
+  </section>
+  <p id="status" role="status"></p>
+</main>
+</body>
+</html>
