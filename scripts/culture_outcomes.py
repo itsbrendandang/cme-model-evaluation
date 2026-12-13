@@ -2,7 +2,6 @@
 import argparse
 from collections import defaultdict
 import csv
-import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
