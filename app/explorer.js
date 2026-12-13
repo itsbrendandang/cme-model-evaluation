@@ -187,6 +187,8 @@ function lineageColor(name) {
   return "hsl(" + hash % 360 + ",56%,42%)";
 }
 
+let peddepIds = new Set();
+
 function renderEmbedding(filter) {
   if (!rows.length) return;
   $("search").placeholder = "Find cell line, lineage or disease…";
@@ -194,11 +196,15 @@ function renderEmbedding(filter) {
   $("download").hidden = false;
   $("legend").hidden = $("paging").hidden = true;
   const lineage = $("lineage").value;
-  const data = rows.slice(1);
+  const allModels = rows.slice(1);
+  const studySelected = $("cohort").value === "peddep";
+  const data = studySelected ? allModels.filter(row => peddepIds.has(row[0])) : allModels;
   const match = (row) => (lineage === "All lineages" || row[2] === lineage) &&
     (!filter || (row[1] + " " + row[2] + " " + row[3]).toLowerCase().includes(filter));
   const shown = data.filter(match).length;
-  $("page").textContent = shown.toLocaleString() + " of " + data.length.toLocaleString() + " screened models";
+  $("page").textContent = studySelected
+    ? shown + " highlighted · " + data.length + " of " + peddepIds.size + " study models mapped"
+    : shown.toLocaleString() + " of " + data.length.toLocaleString() + " screened models";
   const chart = $("chart");
   chart.replaceChildren();
   const ns = "http://www.w3.org/2000/svg";
@@ -208,7 +214,7 @@ function renderEmbedding(filter) {
   svg.setAttribute("class", "embedding");
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", "Two-dimensional embedding of CRISPR gene dependencies");
-  const xs = data.map(row => Number(row[5])), ys = data.map(row => Number(row[6]));
+  const xs = allModels.map(row => Number(row[5])), ys = allModels.map(row => Number(row[6]));
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const sx = v => pad + (v - x0) / (x1 - x0 || 1) * (width - 2 * pad);
   const sy = v => height - pad - (v - y0) / (y1 - y0 || 1) * (height - 2 * pad);
@@ -434,6 +440,8 @@ async function select(view) {
     if (button.dataset.view === view) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   }
+  $("cohort-label").hidden = true;
+  $("peddep-note").hidden = view !== "embedding";
   $("heading").textContent = config.title;
   $("kind").textContent = kinds[view];
   $("description").textContent = config.description;
@@ -453,8 +461,16 @@ async function select(view) {
       $("chart").append(element("p","Load a fictional example or open a local review. Save decisions before leaving this view."));
       return;
     }
-    const csv = await loadAsset(config.url);
+    const [csv, cohort] = await Promise.all([
+      loadAsset(config.url),
+      view === "embedding" ? loadAsset("/peddep_2021_ids.json") : null,
+    ]);
     if (request !== generation) return;
+    if (view === "embedding") {
+      peddepIds = new Set(JSON.parse(cohort));
+      $("cohort-label").hidden = false;
+      $("download").textContent = "Download all models ↓";
+    }
     rows = parseCsv(csv);
     download(csv, view + ".csv");
     if (view === "formats" || view === "embedding") {
@@ -505,6 +521,7 @@ $("file").onchange = () => {
   if (file) active === "literature" ? loadReview(file) : importScreen(file);
 };
 $("example").onclick = () => loadReview(null);
+$("cohort").onchange = () => render();
 $("search").oninput = () => { page = 0; render(); };
 $("prev").onclick = () => { page--; render(); };
 $("next").onclick = () => { page++; render(); };

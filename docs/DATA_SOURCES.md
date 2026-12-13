@@ -49,6 +49,12 @@ Omics note: to identify which sequencing output represents each Model, filter by
 `IsDefaultEntryForMC == Yes`. The complete set of omics metadata and ID mappings
 is in `OmicsProfiles.csv`.
 
+### Pediatric dependency evidence
+
+Dharia et al. (2021) compared CRISPR screens of 82 pediatric cell lines from 13 solid and brain tumor types with 573 adult solid tumor lines. The groups had similar numbers of selective dependencies per line, although the genes involved often differed. This gives CME a reason to examine pediatric models separately when interpreting a dependency profile. [Study, Figures 2 and 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC8049517/)
+
+The Embedding view matches the published pediatric screen to CME by exact DepMap model ID. To reproduce the cohort, select rows with `Dependency` equal to `DepMap` in the authors’ pediatric annotation table and take their distinct `DepMap_ID` values. The explorer stores these 82 public identifiers in `open_data/peddep_2021_ids.json`. It reports how many have coordinates in the loaded embedding. Selecting the cohort preserves the axes of CME’s full Chronos PCA. The original study analyzed DepMap 20Q1. [Authors’ pediatric annotation table](https://github.com/ndharia-broad/peddep/blob/a8ad7fb15d6ed0abc1ffae3a8b770efec18c7e3d/figures/cell_line_features/ExtendedDataTable1_peds.txt)
+
 ## 3. Historical archive (private, local only)
 
 Internal documents are kept in `data/private/` and are never committed.

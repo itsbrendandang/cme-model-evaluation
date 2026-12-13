@@ -27,6 +27,10 @@
   <section class="panel" aria-labelledby="heading">
     <div class="toolbar">
       <label id="lineages">Lineage <select id="lineage"></select></label>
+      <label id="cohort-label" hidden>Cohort <select id="cohort">
+        <option value="all">All screened models</option>
+        <option value="peddep">PedDep 2021 pediatric screen</option>
+      </select></label>
       <div id="modes"><button id="heat">Heatmap</button><button id="table">Data table</button></div>
       <label id="search-label"><input id="search" type="search" aria-label="Filter rows" placeholder="Filter rows…"></label>
       <button id="example" hidden>Load example</button>
@@ -42,7 +46,10 @@
     </div>
   </section>
   <p id="status" role="status"></p>
-  <details id="notes" open><summary>How to read these results</summary><p id="source"></p></details>
+  <details id="notes" open><summary>How to read these results</summary><p id="source"></p>
+    <p id="peddep-note" hidden>Dharia et al. screened 82 pediatric cell lines across 13 solid and brain tumor types.
+      Select the study cohort to locate its models in CME’s projection. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8049517/">Read the 2021 study</a>.</p>
+  </details>
 </main>
 </body>
 </html>

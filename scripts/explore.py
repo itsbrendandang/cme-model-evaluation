@@ -13,6 +13,7 @@ ASSETS = {
     "/screening.csv": ("open_data/screening.csv", "text/csv"),
     "/metastasis.csv": ("open_data/metastasis.csv", "text/csv"),
     "/embedding.csv": ("open_data/embedding.csv", "text/csv"),
+    "/peddep_2021_ids.json": ("open_data/peddep_2021_ids.json", "application/json"),
     "/example.json": ("open_data/example.json", "application/json"),
 }
 
