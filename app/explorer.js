@@ -526,4 +526,24 @@ $("search").oninput = () => { page = 0; render(); };
 $("prev").onclick = () => { page--; render(); };
 $("next").onclick = () => { page++; render(); };
 $("lineage").onchange = () => { lastLineage = $("lineage").value; page = 0; render(); };
+$("peddep-references").ontoggle = async () => {
+  const list = $("reference-list");
+  if (!$("peddep-references").open || list.childElementCount) return;
+  $("reference-status").textContent = "Loading references…";
+  try {
+    const csv = await loadAsset("/peddep_2021_references.csv");
+    const items = parseCsv(csv).slice(1).map(([number, pmc, citation, url]) => {
+      const item = element("li");
+      item.value = Number(number);
+      const link = element("a", citation);
+      link.href = url;
+      item.append(link, " (PMC " + pmc + ")");
+      return item;
+    });
+    list.replaceChildren(...items);
+    $("reference-status").textContent = "";
+  } catch {
+    $("reference-status").textContent = "References unavailable. Close and reopen this list to retry.";
+  }
+};
 select("formats");

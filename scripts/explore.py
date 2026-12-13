@@ -14,6 +14,7 @@ ASSETS = {
     "/metastasis.csv": ("open_data/metastasis.csv", "text/csv"),
     "/embedding.csv": ("open_data/embedding.csv", "text/csv"),
     "/peddep_2021_ids.json": ("open_data/peddep_2021_ids.json", "application/json"),
+    "/peddep_2021_references.csv": ("open_data/peddep_2021_references.csv", "text/csv"),
     "/example.json": ("open_data/example.json", "application/json"),
 }
 

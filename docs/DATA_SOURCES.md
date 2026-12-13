@@ -55,6 +55,10 @@ Dharia et al. (2021) compared CRISPR screens of 82 pediatric cell lines from 13 
 
 The Embedding view matches the published pediatric screen to CME by exact DepMap model ID. To reproduce the cohort, select rows with `Dependency` equal to `DepMap` in the authors’ pediatric annotation table and take their distinct `DepMap_ID` values. The explorer stores these 82 public identifiers in `open_data/peddep_2021_ids.json`. It reports how many have coordinates in the loaded embedding. Selecting the cohort preserves the axes of CME’s full Chronos PCA. The original study analyzed DepMap 20Q1. [Authors’ pediatric annotation table](https://github.com/ndharia-broad/peddep/blob/a8ad7fb15d6ed0abc1ffae3a8b770efec18c7e3d/figures/cell_line_features/ExtendedDataTable1_peds.txt)
 
+The [complete study bibliography](../open_data/peddep_2021_references.csv) gives the journal and PMC reference numbers, citation and DOI for each work. The journal has 77 references. PMC entries 24 and 27 both correspond to journal entry 24. [Journal reference list](https://www.nature.com/articles/s41588-021-00819-w#references) · [PMC manuscript](https://pmc.ncbi.nlm.nih.gov/articles/PMC8049517/) · [Crossref DOI metadata](https://api.crossref.org/works/10.1038/s41588-021-00819-w)
+
+The study used [DepMap 20Q1](https://doi.org/10.6084/m9.figshare.11791698.v3). For the bundled CME coordinates, the [projection script](../scripts/embedding_model.py) applies PCA to Chronos gene effects from DepMap Public 26Q1 and labels the points with model metadata. [DepMap data downloads](https://depmap.org/portal/data_page/?tab=allData) · [Chronos method](https://doi.org/10.1186/s13059-021-02540-7)
+
 ## 3. Historical archive (private, local only)
 
 Internal documents are kept in `data/private/` and are never committed.
