@@ -1,0 +1,90 @@
+{
+  "DepMap Public 26Q1/AchillesCommonEssentialControls.csv": {
+    "sha256": "08a4ee569ff8ccccc173d45f069644e08ff93b9f409577367a3e33f247bd9d5b",
+    "bytes": 17004
+  },
+  "DepMap Public 26Q1/AchillesHighVarianceGeneControls.csv": {
+    "sha256": "922ba115503b8fd2f7228cb9a7824a6736b2ff3ef92e24b2b7fcaab3d40ecaf4",
+    "bytes": 7067
+  },
+  "DepMap Public 26Q1/AchillesNonessentialControls.csv": {
+    "sha256": "661117d7ee959be8ae653d20312160ca6a21cc96756b2585875c26f27d10231f",
+    "bytes": 11473
+  },
+  "DepMap Public 26Q1/AchillesScreenQCReport.csv": {
+    "sha256": "1b373830a2567e7423853dfde650a9eb4c206d868cccc12349c49f51bf2a0931",
+    "bytes": 337379
+  },
+  "DepMap Public 26Q1/AchillesSequenceQCReport.csv": {
+    "sha256": "fb5255830d97bbeaf287b407bf7d5db83dab7b2b428a6becec1ef6cf7773380c",
+    "bytes": 488506
+  },
+  "DepMap Public 26Q1/AvanaGuideMap.csv": {
+    "sha256": "6680edf0ba335d866190fc76eec3fa8160abc46f14424f1faff8e3680bb4f08a",
+    "bytes": 15971917
+  },
+  "DepMap Public 26Q1/BrunelloGuideMap.csv": {
+    "sha256": "a50eb424ebca09043b1f6ae764256d99714518cc1a0b10d3acf78c9c97e4a85d",
+    "bytes": 12558344
+  },
+  "DepMap Public 26Q1/CRISPRConfounders.csv": {
+    "sha256": "dcc48ca7bc0584a931cea86a4fc840acf20917ac4b5f3efccf631da70ea6f0e7",
+    "bytes": 280452
+  },
+  "DepMap Public 26Q1/CRISPRGeneEffect.csv": {
+    "sha256": "e610a4cefb13a82b5b256b47eb08b63ff14843f8dbd0fb164bc0a32688e5b89e",
+    "bytes": 440646050
+  },
+  "DepMap Public 26Q1/CRISPRInferredCommonEssentials.csv": {
+    "sha256": "c21c92c52579182a7c25bcab1f7e9ec0a54cd09d10677f7e0f1e42558303e6c8",
+    "bytes": 25021
+  },
+  "DepMap Public 26Q1/CRISPRInferredGuideEfficacy.csv": {
+    "sha256": "b5774b3ace5ad26778d299cc02feacf69373813c7921398fd843565b0ece0118",
+    "bytes": 12312190
+  },
+  "DepMap Public 26Q1/CRISPRInferredLibraryEffect.csv": {
+    "sha256": "5f45e8374523d57e221772d751e2bf173831af84017fa948a601928070e00756",
+    "bytes": 2534272
+  },
+  "DepMap Public 26Q1/CRISPRInferredModelEfficacy.csv": {
+    "sha256": "11131cac0e4f68c0315e488644617b2ad49f4b02e75f160298a72dd9dd20efee",
+    "bytes": 221219
+  },
+  "DepMap Public 26Q1/CRISPRInferredModelGrowthRate.csv": {
+    "sha256": "3ecb6a3e3899936e90d2cb677d7c3803e431cdba039dcdd0a4dbaca6d5defe60",
+    "bytes": 220941
+  },
+  "DepMap Public 26Q1/CRISPRInferredSequenceOverdispersion.csv": {
+    "sha256": "ea7cfff829b5460bb0bf0b45302d37f288874113c3a68a04ce172cd1e84028b8",
+    "bytes": 163452
+  },
+  "DepMap Public 26Q1/CRISPRInitialOffset.csv": {
+    "sha256": "2c9e2073002579a0431735263687e85466539b939361d0ca888ee3f14065d0b2",
+    "bytes": 15154832
+  },
+  "DepMap Public 26Q1/CRISPRScreenMap.csv": {
+    "sha256": "9bec9f1fcc7ce5219c41c5f4d91be054f0828e8c289fca9f7b7d79337bc21a97",
+    "bytes": 37743
+  },
+  "DepMap Public 26Q1/Gene.csv": {
+    "sha256": "0f668e0fb4356a82b791a4a4f037b223b266a589177f7b1c173cc241e33422ea",
+    "bytes": 17440425
+  },
+  "DepMap Public 26Q1/HumagneGuideMap.csv": {
+    "sha256": "aea584ee6425ac19107b37f144e032101f32a3eeda3900ae642785e61b371261",
+    "bytes": 5595729
+  },
+  "DepMap Public 26Q1/KYGuideMap.csv": {
+    "sha256": "d4ff58ab06b976a73d0fbfad23e205e5e0463f6bef1ed0a04b4693fa87224c8b",
+    "bytes": 5939720
+  },
+  "DepMap Public 26Q1/Model.csv": {
+    "sha256": "ea4e0b2a3bc806f81df62689a5ae75f1a100135727a3d7b8a4c7ccc8815183f8",
+    "bytes": 697455
+  },
+  "DepMap Public 26Q1/ModelCondition.csv": {
+    "sha256": "8060accf252366d165618d80808e4e903ce5142de22fbd400a785ed195c1eb60",
+    "bytes": 223524
+  }
+}
