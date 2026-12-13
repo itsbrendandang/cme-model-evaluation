@@ -32,6 +32,7 @@ p{margin:8px 0;color:var(--muted);max-width:85ch}
 select{margin-left:8px;max-width:100%;min-width:175px}
 a{color:var(--purple)}
 a[download]{margin-left:auto;text-decoration:none}
+a[download].dirty{border-color:#c2410c;color:#8a3b00;font-weight:600}
 #modes{background:#f1f0f5;padding:3px;border-radius:9px;gap:2px}
 #modes button{background:transparent;border:0;padding:6px 10px}
 #modes button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #2222}
@@ -55,8 +56,8 @@ svg.embedding{display:block;width:100%;height:auto;margin-top:14px;background:#f
 .swatches i{width:10px;height:10px;border-radius:50%;flex:none}
 #chart>p{padding:14px 0}
 #legend{margin:14px 20px;color:var(--muted);font-size:12px;flex-wrap:wrap}
-#legend i{height:11px;width:105px;border-radius:3px;background:linear-gradient(90deg,#f1effb,#5233ab)}
-#legend i.signed{background:linear-gradient(90deg,#285890,#fafafa,#a83c18)}
+#legend .steps{display:flex;flex-wrap:wrap;gap:2px}
+#legend .steps span{padding:2px 8px;border-radius:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 th,td{padding:12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 th{font-weight:550}
@@ -76,7 +77,9 @@ button:disabled{opacity:.45;cursor:default}
 summary{font-weight:600}
 #chart details{padding:16px 0;border-bottom:1px solid var(--line)}
 blockquote{border-left:3px solid #8c78dc;padding:4px 14px;margin:14px 0;white-space:pre-wrap}
-#status{color:#91420c}
+#status{color:var(--muted)}
+#error:not(:empty){color:#a3201b;background:#fdecea;border:1px solid #f3b8b3;border-radius:8px;padding:8px 12px}
+#error:not(:empty)::before{content:"Error: ";font-weight:650}
 :focus-visible{outline:2px solid var(--purple);outline-offset:1px}
 @media(max-width:860px){body{display:block}aside{padding:14px;gap:12px}nav{display:flex;overflow:auto;gap:5px}nav button{white-space:nowrap;width:auto}nav h2,.local{display:none}main{padding:22px 14px}#summary{grid-template-columns:1fr 1fr;gap:12px 0}#summary div:nth-child(3){border:0}.toolbar{padding:12px}a[download]{margin-left:0}#chart{padding:0 8px}select{min-width:120px;margin:0}tbody th{max-width:145px;white-space:normal}}
 #chart details summary{padding:5px 0}

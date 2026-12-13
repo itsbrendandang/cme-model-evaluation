@@ -78,6 +78,7 @@ function parseCsv(text) {
 let imported = null;
 let worker = null;
 let review = null;
+let dirty = false;
 let revision = 0;
 let lastLineage = "All lineages";
 const kinds = {formats:"Verified catalog", screening:"Predicted response", metastasis:"Measured in mice", media:"Recorded ingredients", embedding:"Dependency map", literature:"Evidence review"};
@@ -95,6 +96,20 @@ function download(text, name, type = "text/csv") {
   link.href = URL.createObjectURL(new Blob([text], {type}));
   link.download = name;
   link.hidden = false;
+}
+
+function setDirty(value) {
+  dirty = value;
+  $("download").classList.toggle("dirty", value);
+  $("download").textContent = "Save review ↓" + (value ? " · unsaved changes" : "");
+}
+
+const discard = () => !dirty || confirm("Discard unsaved review decisions? Choose Cancel, then Save review to keep them.");
+
+// Loading progress and errors use separate live regions so they are never confused.
+function report(loading = "", error = "") {
+  $("status").textContent = loading;
+  $("error").textContent = error;
 }
 
 function pagination(count, unit) {
@@ -135,13 +150,37 @@ function rateCell(cell, row) {
   if (known < 5) cell.append(element("small", "Fewer than 5"));
 }
 
+// Quantized heatmap steps: [fill, text]. Each text color passes WCAG AA (≥ 4.5:1) on its fill.
+// WCAG 2 relative-luminance contrast, text white or ink #24232c:
+//   signed  #285890/white 7.27 · #c5d8ee/ink 10.68 · #f3f3f6/ink 14.03 · #f6cfbf/ink 10.80 · #a83c18/white 6.32
+//   purple  #f1effb/ink 13.67 · #d6cef3/ink 10.34 · #b3a4e8/ink 6.95 · #6a50c4/white 5.90 · #3f2590/white 11.18
+// The legend is built from these same steps.
+const ink = "#24232c";
+const ramps = {
+  signed: [["#285890","white"], ["#c5d8ee",ink], ["#f3f3f6",ink], ["#f6cfbf",ink], ["#a83c18","white"]],
+  purple: [["#f1effb",ink], ["#d6cef3",ink], ["#b3a4e8",ink], ["#6a50c4","white"], ["#3f2590","white"]],
+};
+// Step i covers values from breaks[i - 1] (inclusive) up to breaks[i].
+const scales = {
+  screening: {ramp: ramps.signed, breaks: [-1,-.5,.5,1], unit: "Mean predicted z (lower = more sensitive)"},
+  metastasis: {ramp: ramps.purple, breaks: [-3.5,-3,-2.5,-2], unit: "Mean log₁₀ potential"},
+  media: {ramp: [ramps.purple[0], ramps.purple[4]], breaks: [.5], unit: "Ingredient", labels: ["0 · Not recorded", "1 · Present"]},
+};
+
+const number = (value) => String(value).replace("-", "−");
+
+function stepLabel(scale, i) {
+  const b = scale.breaks;
+  if (scale.labels) return scale.labels[i];
+  if (i === 0) return "Below " + number(b[0]);
+  if (i === b.length) return number(b[i - 1]) + " or above";
+  return number(b[i - 1]) + " to " + number(b[i]);
+}
+
 function shade(cell, value) {
-  const signed = active === "screening";
-  const strength = signed ? Math.abs(value) / 2 : active === "media" ? value : (value + 4) / 4.5;
-  const alpha = Math.max(.06, Math.min(1, strength));
-  const rgb = signed ? (value < 0 ? "40,88,144" : "168,60,24") : "82,51,171";
-  cell.style.backgroundColor = "rgba(" + rgb + "," + alpha + ")";
-  if (alpha > .65) cell.style.color = "white";
+  const scale = scales[active];
+  if (!scale || !Number.isFinite(value)) return;
+  [cell.style.backgroundColor, cell.style.color] = scale.ramp[scale.breaks.filter(b => value >= b).length];
 }
 
 function draw(headers, data, count) {
@@ -269,13 +308,18 @@ function render() {
   $("search").placeholder = local ? "Find model or drug…" : active === "media" ? "Find medium…" : "Find cancer type…";
   $("source").textContent = local ? "Local screening predictions · " + imported : views[active].source;
   $("download").hidden = Boolean(local) || !rows.length;
-  $("legend").hidden = mode !== "heat";
-  if (mode === "heat") {
-    const labels = {metastasis:["−4 or below", "0.5 or above · mean log₁₀ potential"],
-      screening:["−2 or below", "+2 or above · mean predicted z"], media:["0 · Unlisted", "1 · Present"]};
-    const gradient = element("i");
-    if (active === "screening") gradient.className = "signed";
-    $("legend").replaceChildren(labels[active][0], gradient, labels[active][1], " · — Missing");
+  const scale = mode === "heat" && scales[active];
+  $("legend").hidden = !scale;
+  if (scale) {
+    const steps = element("span");
+    steps.className = "steps";
+    scale.ramp.forEach(([background, color], i) => {
+      const block = element("span", stepLabel(scale, i));
+      block.style.backgroundColor = background;
+      block.style.color = color;
+      steps.append(block);
+    });
+    $("legend").replaceChildren(scale.unit, steps, "— Missing");
   }
   if (local) {
     worker.postMessage({filter, offset, pageSize, revision: ++revision});
@@ -340,19 +384,19 @@ function importScreen(file) {
   imported = null;
   $("table").textContent = "Data table";
   changeMode("heat");
-  $("status").textContent = "Reading local screening records…";
+  report("Reading local screening records…");
   const code = parseCsv.toString() + "\n(" + screeningReader.toString() + ")()";
   const url = URL.createObjectURL(new Blob([code], {type:"text/javascript"}));
   worker = new Worker(url);
   URL.revokeObjectURL(url);
-  worker.onerror = () => { $("status").textContent = "Could not read this screening file."; };
+  worker.onerror = () => report("", "Could not read this screening file.");
   worker.onmessage = ({data}) => {
     if (data.error) {
-      $("status").textContent = data.error;
+      report("", data.error);
       render();
     } else if (data.ready) {
       imported = file.name + (data.legacy ? " · Legacy export. Repeated IDs may inflate counts." : "");
-      $("status").textContent = "";
+      report();
       $("table").textContent = "Model records";
       $("search").value = "";
       changeMode("table");
@@ -371,6 +415,7 @@ function openReview(data) {
   }
   review = data;
   page = 0;
+  setDirty(false);
   renderReview();
 }
 
@@ -411,6 +456,7 @@ function renderReview() {
     const save = () => {
       paper.decision = {value:choice.value, notes:notes.value};
       download(JSON.stringify(review,null,2), "review-decisions.json", "application/json");
+      setDirty(true);
     };
     choice.onchange = notes.oninput = save;
     box.append(choice, notes);
@@ -429,6 +475,8 @@ function changeMode(value) {
 }
 
 async function select(view) {
+  if (!discard()) return;
+  setDirty(false);
   const request = ++generation;
   worker?.terminate();
   worker = imported = review = null;
@@ -452,12 +500,12 @@ async function select(view) {
   for (const id of ["lineages","summary","modes","search-label","paging","download","legend","import","example"]) $(id).hidden = true;
   $("table").textContent = "Data table";
   $("download").textContent = view === "literature" ? "Save review ↓" : "Download CSV ↓";
-  $("status").textContent = "Loading…";
+  report("Loading…");
   try {
     if (view === "literature") {
       $("import").hidden = $("example").hidden = false;
       $("import").textContent = "Open review JSON";
-      $("status").textContent = "";
+      report();
       $("chart").append(element("p","Load a fictional example or open a local review. Save decisions before leaving this view."));
       return;
     }
@@ -487,10 +535,10 @@ async function select(view) {
       $("import").hidden = false;
       $("import").textContent = "Open model CSV";
     }
-    $("status").textContent = "";
+    report();
     changeMode(view === "formats" ? "table" : "heat");
   } catch (error) {
-    if (request === generation) $("status").textContent = error.message;
+    if (request === generation) report("", error.message);
   }
 }
 
@@ -499,28 +547,36 @@ document.querySelectorAll("[data-view]").forEach(button =>
 $("heat").onclick = () => changeMode("heat");
 $("table").onclick = () => changeMode("table");
 $("import").onclick = () => {
+  if (!discard()) return;
   $("file").accept = active === "literature" ? ".json" : ".csv";
   $("file").value = "";
   $("file").click();
 };
 async function loadReview(file) {
   const request = ++generation;
+  report("Loading review…");
   try {
     if (file?.size > 12 * 1024 * 1024) throw new Error("Choose a review smaller than 12 MiB.");
     const text = file ? await file.text() : await loadAsset("/example.json");
     if (request === generation) {
       openReview(JSON.parse(text));
-      $("status").textContent = "";
+      report();
     }
   } catch (error) {
-    if (request === generation) $("status").textContent = error.message;
+    if (request === generation) report("", error.message);
   }
 }
 $("file").onchange = () => {
   const file = $("file").files[0];
   if (file) active === "literature" ? loadReview(file) : importScreen(file);
 };
-$("example").onclick = () => loadReview(null);
+$("example").onclick = () => discard() && loadReview(null);
+$("download").onclick = () => { if (dirty) setDirty(false); };
+addEventListener("beforeunload", (event) => {
+  if (!dirty) return;
+  event.preventDefault();
+  event.returnValue = "";
+});
 $("cohort").onchange = () => render();
 $("search").oninput = () => { page = 0; render(); };
 $("prev").onclick = () => { page--; render(); };
