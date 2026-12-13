@@ -6,6 +6,7 @@ Start with `python3 scripts/explore.py` and open <http://127.0.0.1:8765>. The ex
 |---|---|
 | Explorer navigation, tables, and heatmaps | [app/index.html](app/index.html), [app/explorer.js](app/explorer.js), [app/explorer.css](app/explorer.css) |
 | Files the local server exposes | [scripts/explore.py](scripts/explore.py) |
+| Model embedding view | [scripts/embedding_model.py](scripts/embedding_model.py) projects CRISPRGeneEffect into [open_data/embedding.csv](open_data/embedding.csv) (needs numpy + the local DepMap release); `renderEmbedding` in [app/explorer.js](app/explorer.js) draws it. |
 | Patient culture outcomes | [scripts/progress_model.py](scripts/progress_model.py) builds the local model records. [scripts/culture_outcomes.py](scripts/culture_outcomes.py) aggregates them into [open_data/culture_outcomes.csv](open_data/culture_outcomes.csv). |
 | Literature review and storage | [docs/LITERATURE.md](docs/LITERATURE.md) covers the CLI, PostgreSQL, Docker, model providers, and the version 1 JSON export consumed by the UI. |
 

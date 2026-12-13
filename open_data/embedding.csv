@@ -1,0 +1,1209 @@
+model_id,cell_line,lineage,disease,in_catalog,x,y
+ACH-000029,HCC-827-GR5,Lung,Non-Small Cell Lung Cancer,no,2.071,-0.979
+ACH-000030,PC-14,Lung,Non-Small Cell Lung Cancer,no,2.476,-0.653
+ACH-000074,KU812,Myeloid,Myeloproliferative Neoplasms,no,3.547,-1.147
+ACH-000090,PC-3,Prostate,Prostate Adenocarcinoma,no,-4.539,-6.750
+ACH-000093,Panc 05.04,Pancreas,Pancreatic Adenocarcinoma,no,-2.717,9.974
+ACH-000103,Caov-4,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-4.091,6.492
+ACH-000118,HUP-T3,Pancreas,Pancreatic Adenocarcinoma,no,1.194,-3.032
+ACH-000133,Hs 729,Fibroblast,Non-Cancerous,no,-3.174,-4.640
+ACH-000155,SW 1990,Pancreas,Pancreatic Adenocarcinoma,no,-3.731,2.674
+ACH-000164,PANC-1,Pancreas,Pancreatic Adenocarcinoma,no,1.236,-0.046
+ACH-000200,NMC-G1,CNS/Brain,Adult-Type Diffuse Glioma,no,-6.748,-9.244
+ACH-000247,OCUM-1,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,3.588,2.610
+ACH-000261,RERF-LC-AI,Lung,Non-Small Cell Lung Cancer,no,-3.303,-2.160
+ACH-000262,UOK101,Kidney,Renal Cell Carcinoma,no,-1.091,-2.066
+ACH-000307,PK-1,Pancreas,Pancreatic Adenocarcinoma,no,1.061,1.016
+ACH-000332,YAPC,Pancreas,Pancreatic Adenocarcinoma,no,-1.112,-0.023
+ACH-000352,HCC1428,Breast,Invasive Breast Carcinoma,no,-1.261,0.269
+ACH-000383,OE33,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,-1.998,2.438
+ACH-000424,TC-71,Bone,Ewing Sarcoma,no,6.933,-8.361
+ACH-000476,JHH-4,Liver,Hepatocellular Carcinoma,no,-4.502,-2.062
+ACH-000480,HuH-7,Liver,Hepatocellular Carcinoma,no,2.676,1.621
+ACH-000493,SNU-423,Liver,Hepatocellular Carcinoma,no,-1.954,-0.997
+ACH-000507,KE-39,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,4.658,-4.750
+ACH-000518,CAL-33,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,2.079,-8.828
+ACH-000524,KURAMOCHI,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-7.629,0.230
+ACH-000525,NCI-H2171,Lung,Lung Neuroendocrine Tumor,no,1.778,0.354
+ACH-000545,VM-CUB1,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,0.793,-3.606
+ACH-000552,HT-29,Bowel,Colorectal Adenocarcinoma,no,1.440,-0.170
+ACH-000563,EBC-1,Lung,Non-Small Cell Lung Cancer,no,2.770,6.906
+ACH-000579,UACC-257,Skin,Melanoma,no,-0.843,3.109
+ACH-000595,LN-229,CNS/Brain,Adult-Type Diffuse Glioma,no,-0.123,1.627
+ACH-000618,SNU-1041,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,5.261,-1.343
+ACH-000639,NCI-H211,Lung,Lung Neuroendocrine Tumor,no,6.327,-2.145
+ACH-000648,NCI-H28,Pleura,Pleural Mesothelioma,no,-1.378,0.912
+ACH-000652,SUIT-2,Pancreas,Pancreatic Adenocarcinoma,no,-0.055,2.712
+ACH-000694,TE-9,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,2.011,1.473
+ACH-000697,A3/KAW,Lymphoid,Mature B-Cell Neoplasms,no,4.857,-2.847
+ACH-000698,DMS 53,Lung,Lung Neuroendocrine Tumor,no,3.701,3.838
+ACH-000702,L-1236,Lymphoid,Hodgkin Lymphoma,no,-1.661,0.851
+ACH-000706,EKVX,Lung,Non-Small Cell Lung Cancer,no,1.938,-0.952
+ACH-000717,COLO-680N,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,-2.681,0.083
+ACH-000739,Hep G2,Liver,Hepatoblastoma,no,-1.916,1.264
+ACH-000791,RERF-LC-Ad1,Lung,Non-Small Cell Lung Cancer,no,-8.204,-0.911
+ACH-000834,UM-UC-1,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,3.063,-3.981
+ACH-000876,MDA-MB-415,Breast,Invasive Breast Carcinoma,no,-5.438,9.168
+ACH-000884,MDA-MB-435S,Skin,Melanoma,no,3.932,-1.343
+ACH-000894,NCI-H1869,Lung,Non-Small Cell Lung Cancer,no,-4.396,4.633
+ACH-000928,JHUEM-1,Uterus,Endometrial Carcinoma,no,3.266,10.049
+ACH-000936,EFO-27,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,1.035,4.333
+ACH-000944,NAMALWA,Lymphoid,Mature B-Cell Neoplasms,no,7.852,-0.242
+ACH-000946,HEC-265,Uterus,Endometrial Carcinoma,no,1.960,2.944
+ACH-000953,SUP-T1,Lymphoid,T-Lymphoblastic Leukemia/Lymphoma,no,3.177,4.743
+ACH-000958,SW48,Bowel,Colorectal Adenocarcinoma,no,1.172,2.956
+ACH-000981,DND-41,Lymphoid,T-Lymphoblastic Leukemia/Lymphoma,no,-0.789,2.011
+ACH-001050,CW9019,Soft Tissue,Rhabdomyosarcoma,no,-3.656,-0.049
+ACH-001061,DLD-1,Bowel,Colorectal Adenocarcinoma,no,7.389,0.106
+ACH-001099,KD,Soft Tissue,Rhabdoid Cancer,no,7.200,6.548
+ACH-001119,Mac-2A,Lymphoid,Mature T and NK Neoplasms,no,-5.777,0.927
+ACH-001164,CCLF_PEDS_0003_T,Soft Tissue,Undifferentiated Pleomorphic Sarcoma/Malignant Fibrous Histiocytoma/High-Grade Spindle Cell Sarcoma,yes,1.806,-3.490
+ACH-001193,SK-PN-DW,Bone,Ewing Sarcoma,no,-2.738,-9.631
+ACH-001211,TTC-549,Soft Tissue,Rhabdoid Cancer,no,1.625,1.785
+ACH-001275,SYO-1,Bone,Osteosarcoma,no,4.091,-3.873
+ACH-001349,HD-MB03,CNS/Brain,Embryonal Tumor,no,2.433,-0.854
+ACH-001353,JOPACA-1,Pancreas,Pancreatic Adenocarcinoma,no,-3.471,0.610
+ACH-001354,LAN-2,Peripheral Nervous System,Neuroblastoma,no,0.704,1.907
+ACH-001374,PA-1 [PA1],Ovary/Fallopian Tube,Ovarian Germ Cell Tumor,no,-5.796,-8.624
+ACH-001386,SCLC-22H,Lung,Lung Neuroendocrine Tumor,no,-1.950,-1.000
+ACH-001392,SUM-185PE,Breast,Invasive Breast Carcinoma,no,-5.860,-7.124
+ACH-001393,SUM-190PT,Breast,Invasive Breast Carcinoma,no,0.899,3.371
+ACH-001396,SUM-52PE,Breast,Invasive Breast Carcinoma,no,-12.377,2.336
+ACH-001539,KML-1,Lymphoid,Mature B-Cell Neoplasms,no,0.155,-3.755
+ACH-001551,MCC14/2,Skin,Merkel Cell Carcinoma,no,4.725,-3.718
+ACH-001566,MM370,Skin,Melanoma,no,-0.874,0.915
+ACH-001607,NOZ,Biliary Tract,Intracholecystic Papillary Neoplasm,no,3.670,0.860
+ACH-001610,NP 5,CNS/Brain,Adult-Type Diffuse Glioma,no,-2.465,2.276
+ACH-001642,SCC-3,Lymphoid,Non-Hodgkin Lymphoma,no,0.839,-2.035
+ACH-001676,Ty-82,Head and Neck,"Head and Neck Carcinoma, Other",no,4.505,-1.603
+ACH-001719,OCI-C4P,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-4.587,3.042
+ACH-001862,TGBC52TKB,Ampulla of Vater,Ampullary Carcinoma,no,-3.627,2.006
+ACH-001992,ONE58,Pleura,Pleural Mesothelioma,no,3.959,-1.165
+ACH-002021,T3M-3,Uterus,Gestational Trophoblastic Disease,no,-0.134,6.297
+ACH-002059,P30/OHK,Lymphoid,B-Cell Acute Lymphoblastic Leukemia,no,5.750,-0.317
+ACH-002105,ES4,Bone,Ewing Sarcoma,no,-0.715,1.292
+ACH-002202,TMK-1,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,0.010,-11.133
+ACH-002249,JHU-011,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,2.873,-6.397
+ACH-002282,NB17,Peripheral Nervous System,Neuroblastoma,no,5.176,4.913
+ACH-002470,OS186,Bone,Osteosarcoma,no,5.240,-2.514
+ACH-002471,OS052,Bone,Osteosarcoma,no,-4.134,-2.740
+ACH-002528,SNU-267,Kidney,Renal Cell Carcinoma,no,1.967,-1.516
+ACH-002647,CCC-5,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,1.311,4.043
+ACH-002669,KP-363T,Bowel,Colorectal Adenocarcinoma,no,3.893,0.325
+ACH-002778,NCC-OS1-X2-C1,Bone,Osteosarcoma,no,-11.193,0.576
+ACH-003590,YCUB-2,Lymphoid,B-Cell Acute Lymphoblastic Leukemia,no,13.063,-2.150
+ACH-000019,MCF-7,Breast,Invasive Breast Carcinoma,no,5.016,2.365
+ACH-000095,D341 Med,CNS/Brain,Embryonal Tumor,no,3.227,2.044
+ACH-000100,RH-41,Soft Tissue,Rhabdomyosarcoma,no,2.248,-1.734
+ACH-000108,KP-3,Pancreas,Adenosquamous Carcinoma of the Pancreas,no,-7.328,1.656
+ACH-000143,HCC2429,Lung,Non-Small Cell Lung Cancer,no,2.469,-1.468
+ACH-000148,Hs 578T,Breast,Invasive Breast Carcinoma,no,-1.304,3.159
+ACH-000159,OS-RC-2,Kidney,Renal Cell Carcinoma,no,-5.393,0.897
+ACH-000176,LOU-NH91,Lung,Non-Small Cell Lung Cancer,no,-8.870,3.929
+ACH-000190,HD-MY-Z,Myeloid,Acute Myeloid Leukemia,no,2.280,0.916
+ACH-000228,BICR 31,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-7.741,3.078
+ACH-000234,Caki-2,Kidney,Renal Cell Carcinoma,no,-9.124,-1.206
+ACH-000250,KMRC-20,Kidney,Renal Cell Carcinoma,no,0.123,-0.882
+ACH-000279,EWS502,Bone,Ewing Sarcoma,no,5.573,-0.074
+ACH-000281,KP-2,Pancreas,Pancreatic Adenocarcinoma,no,-3.126,7.073
+ACH-000295,EM-2,Myeloid,Myeloproliferative Neoplasms,no,-1.824,-6.605
+ACH-000304,WM-115,Skin,Melanoma,no,-3.600,-3.131
+ACH-000322,HT-144,Skin,Melanoma,no,3.817,4.850
+ACH-000354,Capan-1,Pancreas,Pancreatic Adenocarcinoma,no,-0.937,3.858
+ACH-000366,SK-N-DZ,Peripheral Nervous System,Neuroblastoma,no,2.100,3.747
+ACH-000390,LUDLU-1,Lung,Non-Small Cell Lung Cancer,no,-2.959,4.056
+ACH-000395,NCI-H520,Lung,Non-Small Cell Lung Cancer,no,0.019,3.431
+ACH-000401,COLO-800,Skin,Melanoma,no,1.879,-2.561
+ACH-000402,BL-70,Lymphoid,Mature B-Cell Neoplasms,no,2.409,-2.318
+ACH-000403,NCI-H747,Bowel,Colorectal Adenocarcinoma,no,-4.969,5.465
+ACH-000448,NCI-H1666,Lung,Non-Small Cell Lung Cancer,no,-3.961,1.966
+ACH-000454,HCC-95,Lung,Non-Small Cell Lung Cancer,no,3.350,6.058
+ACH-000460,SNU-8,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,2.409,-3.514
+ACH-000461,SNU-1196,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,3.315,1.052
+ACH-000485,GSU,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,2.635,3.252
+ACH-000488,TE-11,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,7.450,-0.984
+ACH-000569,IST-MES1,Pleura,Pleural Mesothelioma,no,-1.831,-2.653
+ACH-000580,C32,Skin,Melanoma,no,-3.297,0.772
+ACH-000583,MC116,Lymphoid,Non-Hodgkin Lymphoma,no,10.358,-4.592
+ACH-000584,JHOS-4,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,1.523,3.824
+ACH-000591,LN-235,CNS/Brain,Adult-Type Diffuse Glioma,no,-2.382,-3.365
+ACH-000596,LCLC-97TM1,Lung,Non-Small Cell Lung Cancer,no,-0.912,-3.177
+ACH-000602,M-07e,Myeloid,Acute Myeloid Leukemia,no,2.535,1.763
+ACH-000604,KYO-1,Myeloid,Myeloproliferative Neoplasms,no,2.319,3.148
+ACH-000608,COV644,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-12.232,6.740
+ACH-000616,Hs 746T,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,-3.033,0.572
+ACH-000630,YD-8,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,1.884,-2.665
+ACH-000660,SU-DHL-5,Lymphoid,Mature B-Cell Neoplasms,no,13.534,-4.449
+ACH-000666,NCI-H1355,Lung,Non-Small Cell Lung Cancer,no,-4.548,-4.872
+ACH-000693,KYSE-180,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,7.273,-1.815
+ACH-000719,RMG-I,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-3.359,4.359
+ACH-000732,PE/CA-PJ41 (clone D2),Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-0.813,-4.152
+ACH-000749,DMS 273,Lung,Lung Neuroendocrine Tumor,no,3.244,-2.307
+ACH-000763,MM1-S,Lymphoid,Mature B-Cell Neoplasms,no,-0.774,3.963
+ACH-000767,NCI-H526,Lung,Lung Neuroendocrine Tumor,no,-3.779,4.049
+ACH-000841,NCI-H2087,Lung,Non-Small Cell Lung Cancer,no,-2.160,-1.283
+ACH-000910,MDA-MB-453,Breast,Invasive Breast Carcinoma,no,4.684,9.057
+ACH-000959,SNU-C4,Bowel,Colorectal Adenocarcinoma,no,1.881,0.964
+ACH-000965,RL95-2,Uterus,Endometrial Carcinoma,no,7.909,-1.620
+ACH-000978,EN,Uterus,Endometrial Carcinoma,no,-4.172,-5.425
+ACH-000986,HT115,Bowel,Colorectal Adenocarcinoma,no,1.355,-4.660
+ACH-000993,JHUEM-7,Uterus,Endometrial Carcinoma,no,-2.644,4.063
+ACH-001020,BT-16,CNS/Brain,Embryonal Tumor,no,0.419,1.401
+ACH-001128,MON,Soft Tissue,Rhabdoid Cancer,no,1.676,3.131
+ACH-001310,HA1E,Kidney,Non-Cancerous,no,2.264,0.560
+ACH-001318,PLC/PRF/5,Liver,Hepatocellular Carcinoma,no,1.183,1.478
+ACH-001376,PACADD-135,Pancreas,Pancreatic Adenocarcinoma,no,-2.968,-8.207
+ACH-001415,UM-UC7,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,-12.260,-0.476
+ACH-001431,TC-205,Bone,Ewing Sarcoma,no,0.814,1.034
+ACH-001511,H413,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-4.829,0.241
+ACH-001530,JEG-3,Uterus,Gestational Trophoblastic Disease,no,-0.188,2.857
+ACH-001543,KOSC-2,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,1.962,0.797
+ACH-001549,Lu-135,Lung,Lung Neuroendocrine Tumor,no,0.228,-0.763
+ACH-001624,Onda 9,CNS/Brain,Adult-Type Diffuse Glioma,no,-3.735,2.786
+ACH-001630,PEO1,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,2.829,-2.094
+ACH-001690,UPCI-SCC-026,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,4.814,-1.632
+ACH-001694,UPCI-SCC-074,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,2.955,-0.483
+ACH-001707,WA-OSEL,Lymphoid,Mature B-Cell Neoplasms,no,5.807,3.984
+ACH-001750,TTC442,Soft Tissue,Rhabdomyosarcoma,no,1.652,-4.274
+ACH-001850,G415,Biliary Tract,Intracholecystic Papillary Neoplasm,no,3.231,2.233
+ACH-001853,KMCH-1,Liver,Hepatocellular Carcinoma plus Intrahepatic Cholangiocarcinoma,no,1.893,1.597
+ACH-001857,SG231,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,0.538,1.011
+ACH-001863,TKKK,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,-8.053,1.935
+ACH-001960,CC-SW-1,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,1.707,-2.307
+ACH-002035,LCAM1,Lung,Non-Small Cell Lung Cancer,no,3.667,-1.363
+ACH-002040,HMV-II,Vulva/Vagina,Mucosal Melanoma of the Vulva/Vagina,no,-2.229,4.155
+ACH-002052,Lu-139,Lung,Lung Neuroendocrine Tumor,no,-2.288,3.931
+ACH-002109,ES8,Bone,Ewing Sarcoma,no,2.145,1.550
+ACH-002110,EW-1,Bone,Ewing Sarcoma,no,8.579,-7.296
+ACH-002160,MC-IXC,Bone,Ewing Sarcoma,no,7.598,0.131
+ACH-002215,BC-3,Lymphoid,Mature B-Cell Neoplasms,no,5.186,-3.399
+ACH-002234,DOK,Head and Neck,"Head and Neck Carcinoma, Other",no,-5.117,-9.860
+ACH-002280,NB13,Peripheral Nervous System,Neuroblastoma,no,6.421,5.119
+ACH-002284,NB6,Peripheral Nervous System,Neuroblastoma,no,3.799,2.775
+ACH-002295,PCI-30,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-3.498,-2.644
+ACH-002523,SNU-739,Liver,Hepatocellular Carcinoma,no,0.926,-0.635
+ACH-002681,538-MG-BA,CNS/Brain,Adult-Type Diffuse Glioma,no,0.948,-2.216
+ACH-002706,IS076A,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,5.824,-0.842
+ACH-002847,YUHOIN,Skin,Melanoma,no,-2.135,1.615
+ACH-000028,KPL-1,Breast,Invasive Breast Carcinoma,no,5.428,4.170
+ACH-000106,JVM-2,Lymphoid,Mature B-Cell Neoplasms,no,1.084,0.748
+ACH-000123,COV434,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,5.521,-1.808
+ACH-000124,OCI-LY-19,Lymphoid,Mature B-Cell Neoplasms,no,12.502,5.840
+ACH-000146,THP-1,Myeloid,Acute Myeloid Leukemia,no,-1.736,-0.176
+ACH-000152,M059K,CNS/Brain,Adult-Type Diffuse Glioma,no,-6.109,-4.213
+ACH-000160,BT-12,CNS/Brain,Embryonal Tumor,no,6.974,1.696
+ACH-000204,LP-1,Lymphoid,Mature B-Cell Neoplasms,no,6.658,2.788
+ACH-000208,U-178,CNS/Brain,Adult-Type Diffuse Glioma,no,-5.187,-10.372
+ACH-000217,JHH-6,Liver,Hepatocellular Carcinoma,no,0.363,-0.772
+ACH-000232,U-251 MG,CNS/Brain,Adult-Type Diffuse Glioma,no,6.177,-1.064
+ACH-000242,RT4,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,-0.264,-2.181
+ACH-000243,DAN-G,Pancreas,Pancreatic Adenocarcinoma,no,-0.739,-3.870
+ACH-000273,SF539,CNS/Brain,Diffuse Glioma,no,1.093,-3.728
+ACH-000310,IMR-32,Peripheral Nervous System,Neuroblastoma,no,-9.002,0.412
+ACH-000337,NCI-H3122,Lung,Non-Small Cell Lung Cancer,no,-3.044,-3.318
+ACH-000359,MG-63,Bone,Osteosarcoma,no,-7.870,2.583
+ACH-000376,SF-295,CNS/Brain,Adult-Type Diffuse Glioma,no,7.073,-5.004
+ACH-000396,J82,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,-7.543,-8.821
+ACH-000404,K029AX,Skin,Melanoma,no,2.672,-2.103
+ACH-000421,SW837,Bowel,Colorectal Adenocarcinoma,no,-4.725,3.329
+ACH-000430,TYK-nu,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,6.271,-1.263
+ACH-000437,SW 1088,CNS/Brain,Adult-Type Diffuse Glioma,no,0.117,-1.347
+ACH-000475,huH-1,Liver,Hepatocellular Carcinoma,no,3.317,-1.221
+ACH-000484,VMRC-RCW,Kidney,Renal Cell Carcinoma,no,-11.041,1.524
+ACH-000495,TUHR4TKB,Kidney,Renal Cell Carcinoma,no,-6.247,-0.133
+ACH-000499,EW8,Bone,Ewing Sarcoma,no,2.255,-4.312
+ACH-000514,NCI-H1092,Lung,Lung Neuroendocrine Tumor,no,-6.143,-0.091
+ACH-000515,HCC-33,Lung,Lung Neuroendocrine Tumor,no,1.873,2.967
+ACH-000537,SNU-761,Liver,Hepatocellular Carcinoma,no,-0.505,-2.231
+ACH-000562,HCC-78,Lung,Non-Small Cell Lung Cancer,no,2.041,8.306
+ACH-000567,ST486,Lymphoid,Mature B-Cell Neoplasms,no,8.212,0.476
+ACH-000570,YKG1,CNS/Brain,Adult-Type Diffuse Glioma,no,1.056,-3.841
+ACH-000573,MDA-MB-436,Breast,Invasive Breast Carcinoma,no,0.311,3.639
+ACH-000638,NCI-H441,Lung,Non-Small Cell Lung Cancer,no,1.457,-0.490
+ACH-000673,LN-443,CNS/Brain,Adult-Type Diffuse Glioma,no,-3.985,-0.626
+ACH-000738,GB-1,CNS/Brain,Adult-Type Diffuse Glioma,no,4.378,-2.434
+ACH-000747,NCI-H1703,Lung,Non-Small Cell Lung Cancer,no,4.706,-2.801
+ACH-000766,NCI-H1648,Lung,Non-Small Cell Lung Cancer,no,-2.572,1.268
+ACH-000802,BFTC-905,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,3.702,-0.797
+ACH-000809,KYSE-410,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,4.844,-3.555
+ACH-000811,SK-OV-3,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-9.807,3.051
+ACH-000849,MDA-MB-468,Breast,Invasive Breast Carcinoma,no,4.182,1.212
+ACH-000911,NUGC-3,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,4.638,-3.111
+ACH-000915,IPC-298,Skin,Melanoma,no,5.631,-2.868
+ACH-000932,SNU-1,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,4.789,2.223
+ACH-000934,MDA-MB-361,Breast,Invasive Breast Carcinoma,no,-12.698,9.326
+ACH-000939,SK-UT-1,Uterus,Uterine Sarcoma/Mesenchymal,no,0.422,2.102
+ACH-000943,RKO,Bowel,Colorectal Adenocarcinoma,no,9.613,-0.087
+ACH-000963,CCK-81,Bowel,Colorectal Adenocarcinoma,no,-9.072,8.261
+ACH-000973,639-V,Bladder/Urinary Tract,Urethral Cancer,no,4.256,-2.450
+ACH-000980,NCI-H1155,Lung,Non-Small Cell Lung Cancer,no,4.802,-2.398
+ACH-000988,MFE-319,Uterus,Endometrial Carcinoma,no,-5.041,-0.263
+ACH-001001,143B,Bone,Osteosarcoma,no,7.309,-2.206
+ACH-001111,L82,Lymphoid,Mature T and NK Neoplasms,no,-0.174,-5.696
+ACH-001183,RT112/84,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,0.570,-0.626
+ACH-001239,WM-266-4,Skin,Melanoma,no,4.190,0.281
+ACH-001385,RPMI 2650,Head and Neck,"Head and Neck Carcinoma, Other",no,8.062,1.956
+ACH-001398,SW 156,Kidney,Renal Cell Carcinoma,no,-4.522,-0.482
+ACH-001399,SW 626,Bowel,Colorectal Adenocarcinoma,no,0.265,4.199
+ACH-001403,TO14,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-11.738,2.372
+ACH-001413,UM-UC-11,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,-1.744,2.538
+ACH-001433,CCLF_PEDS_0008_T,Soft Tissue,Epithelioid Sarcoma,yes,-1.644,0.201
+ACH-001443,ASH-3,Thyroid,Anaplastic Thyroid Cancer,no,-1.992,-2.424
+ACH-001460,C84,Bowel,Colorectal Adenocarcinoma,no,4.972,1.640
+ACH-001496,ESO26,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,0.003,0.802
+ACH-001498,Farage,Lymphoid,Mature B-Cell Neoplasms,no,7.981,1.640
+ACH-001515,HCS-2,Cervix,Cervical Squamous Cell Carcinoma,no,-1.417,-0.329
+ACH-001522,HMY-1,Skin,Melanoma,no,0.098,4.569
+ACH-001547,LO68,Pleura,Pleural Mesothelioma,no,-2.936,3.688
+ACH-001556,Mero-25,Pleura,Pleural Mesothelioma,no,1.446,1.160
+ACH-001613,OCI-AML4,Myeloid,Acute Myeloid Leukemia,no,5.900,-0.676
+ACH-001616,OCI-LY18,Lymphoid,Mature B-Cell Neoplasms,no,9.273,-1.681
+ACH-001641,SAT,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,1.821,0.956
+ACH-001643,SCCH-196,Bone,Ewing Sarcoma,no,2.637,4.869
+ACH-001711,PFSK-1,CNS/Brain,Embryonal Tumor,no,1.787,1.606
+ACH-001786,SNU-1544,Bowel,Colorectal Adenocarcinoma,no,-4.229,7.914
+ACH-001836,MGH-ICC10-8,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,-2.583,1.175
+ACH-002001,A-375_DAB_TRAM_R,Skin,Melanoma,no,5.332,0.119
+ACH-002019,HOKUG,Cervix,Glassy Cell Carcinoma of the Cervix,no,-4.544,2.628
+ACH-002186,PL4,Pancreas,Pancreatic Adenocarcinoma,no,0.799,1.783
+ACH-002269,LNZTA3WT4,CNS/Brain,Adult-Type Diffuse Glioma,no,3.654,-2.356
+ACH-002285,NB7,Peripheral Nervous System,Neuroblastoma,no,13.296,-3.546
+ACH-002294,PCI-15A,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-0.030,-1.741
+ACH-002458,HT-144_DAB_R,Skin,Melanoma,no,2.092,7.780
+ACH-002478,BC-2,Lymphoid,Mature B-Cell Neoplasms,no,4.529,3.930
+ACH-002485,MAVER-1,Lymphoid,Mature B-Cell Neoplasms,no,3.975,6.728
+ACH-002510,M040416,Skin,Melanoma,no,4.260,3.333
+ACH-002544,SNU-1750,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,5.241,-0.268
+ACH-002680,170-MG-BA,CNS/Brain,Adult-Type Diffuse Glioma,no,-1.719,-1.125
+ACH-002801,NCC-MPNST3-C1,Peripheral Nervous System,Nerve Sheath Tumor,no,-10.595,1.616
+ACH-002834,OS384,Bone,Osteosarcoma,no,-5.210,1.283
+ACH-003185,NRH-OS4,Bone,Osteosarcoma,no,-2.161,-0.384
+ACH-000024,OPM-2,Lymphoid,Mature B-Cell Neoplasms,no,4.711,2.617
+ACH-000025,CH-157MN,CNS/Brain,Meningothelial Tumor,no,1.550,-1.899
+ACH-000026,253J-BV,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,0.123,-0.359
+ACH-000048,TOV-112D,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,6.530,-0.339
+ACH-000053,KARPAS-299,Lymphoid,Mature T and NK Neoplasms,no,0.470,-2.620
+ACH-000054,HT-1080,Soft Tissue,Fibrosarcoma,no,-0.292,1.195
+ACH-000092,NCI-H2452,Pleura,Pleural Mesothelioma,no,-6.123,-1.009
+ACH-000141,SNU-308,Biliary Tract,Intracholecystic Papillary Neoplasm,no,-6.781,1.533
+ACH-000144,RERF-GC-1B,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,-10.370,2.852
+ACH-000163,SW579,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-2.986,-2.921
+ACH-000188,SCC-25,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,0.685,-0.727
+ACH-000203,NH-6,Peripheral Nervous System,Neuroblastoma,no,-4.194,-5.335
+ACH-000213,HUP-T4,Pancreas,Pancreatic Adenocarcinoma,no,1.672,5.299
+ACH-000216,JH-EsoAd1,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,1.859,-1.285
+ACH-000231,KALS-1,CNS/Brain,Adult-Type Diffuse Glioma,no,-0.620,-3.039
+ACH-000251,NCI-H2887,Lung,Non-Small Cell Lung Cancer,no,-3.784,5.828
+ACH-000252,LS1034,Bowel,Colorectal Adenocarcinoma,no,-2.283,3.392
+ACH-000256,COV318,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-3.742,4.234
+ACH-000259,KELLY,Peripheral Nervous System,Neuroblastoma,no,7.190,-4.065
+ACH-000320,PSN1,Pancreas,Pancreatic Adenocarcinoma,no,1.451,-5.160
+ACH-000334,DB,Lymphoid,Mature B-Cell Neoplasms,no,-6.755,-2.312
+ACH-000370,SNU-626,CNS/Brain,Adult-Type Diffuse Glioma,no,-6.183,-4.031
+ACH-000391,MHH-ES-1,Bone,Ewing Sarcoma,no,5.106,-4.149
+ACH-000398,RI-1,Lymphoid,Mature B-Cell Neoplasms,no,4.792,3.935
+ACH-000416,NCI-H838,Lung,Non-Small Cell Lung Cancer,no,-2.108,-0.534
+ACH-000426,KMS-20,Lymphoid,Mature B-Cell Neoplasms,no,-2.645,2.262
+ACH-000441,SH-4,Skin,Melanoma,no,5.503,3.574
+ACH-000455,LN-428,CNS/Brain,Adult-Type Diffuse Glioma,no,6.076,-2.575
+ACH-000470,SW1463,Bowel,Colorectal Adenocarcinoma,no,-3.748,6.030
+ACH-000472,HSC-2,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-0.430,-1.639
+ACH-000490,SF767,Cervix,Cervical Squamous Cell Carcinoma,no,0.714,-2.795
+ACH-000512,INA6,Lymphoid,Mature B-Cell Neoplasms,no,4.770,4.610
+ACH-000528,ABC-1,Lung,Non-Small Cell Lung Cancer,no,2.342,-1.611
+ACH-000621,MDA-MB-157,Breast,Invasive Breast Carcinoma,no,-8.876,4.932
+ACH-000637,KYSE-520,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,-2.076,0.766
+ACH-000653,JJN-3,Lymphoid,Mature B-Cell Neoplasms,no,3.255,1.849
+ACH-000683,SNU-503,Bowel,Colorectal Adenocarcinoma,no,-3.568,6.423
+ACH-000696,OVCAR-8,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,4.406,-3.703
+ACH-000718,NCI-H2291,Lung,Non-Small Cell Lung Cancer,no,-5.029,1.064
+ACH-000753,JMSU-1,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,4.894,-0.318
+ACH-000760,LNZ308,CNS/Brain,Adult-Type Diffuse Glioma,no,-0.799,-1.840
+ACH-000771,BICR 56,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,0.739,-4.514
+ACH-000796,MCAS,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-3.561,2.623
+ACH-000827,WM793,Skin,Melanoma,no,0.236,1.635
+ACH-000843,HARA,Lung,Non-Small Cell Lung Cancer,no,3.197,-1.468
+ACH-000848,JHH-7,Liver,Hepatocellular Carcinoma,no,4.771,-3.689
+ACH-000853,NCI-H661,Lung,Non-Small Cell Lung Cancer,no,2.758,-5.047
+ACH-000865,KYSE-450,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,3.435,-3.119
+ACH-000900,NCI-H23,Lung,Non-Small Cell Lung Cancer,no,4.723,2.714
+ACH-000907,SNU-349,Kidney,Renal Cell Carcinoma,no,-10.012,4.415
+ACH-000920,CML-T1,Myeloid,Myeloproliferative Neoplasms,no,-1.838,-9.471
+ACH-000926,HT-55,Bowel,Colorectal Adenocarcinoma,no,-1.379,5.798
+ACH-000929,NCI-H2110,Lung,Non-Small Cell Lung Cancer,no,-5.976,-7.297
+ACH-000979,DU 145,Prostate,Prostate Adenocarcinoma,no,-1.350,-0.344
+ACH-001028,CHLA-06-ATRT,CNS/Brain,Embryonal Tumor,no,6.008,-1.600
+ACH-001038,COG-E-352,Bone,Ewing Sarcoma,no,3.595,-0.448
+ACH-001075,NCI-H292,Lung,Non-Small Cell Lung Cancer,no,0.862,1.537
+ACH-001172,U-251 MG DM,CNS/Brain,Adult-Type Diffuse Glioma,no,6.035,-1.617
+ACH-001190,SK-MEL-2,Skin,Melanoma,no,-6.158,-4.562
+ACH-001331,BICR 10,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,3.785,-5.317
+ACH-001332,BICR 78,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-1.223,-3.038
+ACH-001344,GI-ME-N,Peripheral Nervous System,Neuroblastoma,no,-2.028,-3.847
+ACH-001370,OCI-P5x,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-1.974,-3.232
+ACH-001379,PACADD-161,Pancreas,Pancreatic Adenocarcinoma,no,0.786,0.890
+ACH-001481,CHLA-90,Peripheral Nervous System,Neuroblastoma,no,-2.668,-3.146
+ACH-001484,CI,Lymphoid,Mature B-Cell Neoplasms,no,4.833,1.133
+ACH-001495,EMTOKA,Uterus,Endometrial Carcinoma,no,-5.586,1.511
+ACH-001502,GCT-27,Testis,Non-Seminomatous Germ Cell Tumor,no,-0.601,0.654
+ACH-001513,HCA-1,Cervix,Cervical Adenocarcinoma,no,-9.101,1.403
+ACH-001517,HEC-1,Uterus,Endometrial Carcinoma,no,-10.532,3.659
+ACH-001525,HT-3,Cervix,Cervical Adenocarcinoma,no,-0.280,1.692
+ACH-001528,IHH-4,Thyroid,Well-Differentiated Thyroid Cancer,no,7.277,2.568
+ACH-001533,KARPAS 1718,Lymphoid,Mature B-Cell Neoplasms,no,4.543,0.003
+ACH-001559,Mero-82,Pleura,Pleural Mesothelioma,no,1.175,-0.809
+ACH-001577,MUTZ-8,Myeloid,Acute Myeloid Leukemia,no,2.400,1.477
+ACH-001608,NP 2,CNS/Brain,Adult-Type Diffuse Glioma,no,1.953,1.184
+ACH-001650,SISO,Cervix,Cervical Adenocarcinoma,no,1.014,-1.666
+ACH-001653,SK-GT-2,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,1.412,-1.580
+ACH-001841,MGH-ECC3,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,0.827,-3.170
+ACH-001861,TGBC1TKB,Biliary Tract,Intracholecystic Papillary Neoplasm,no,6.489,0.950
+ACH-002069,HS-Os-1,Bone,Osteosarcoma,no,-3.096,-2.049
+ACH-002156,LC-1-sq,Lung,Non-Small Cell Lung Cancer,no,0.636,2.597
+ACH-002198,SCH,Other,Extra Gonadal Germ Cell Tumor,no,-4.975,-8.537
+ACH-002212,BB30-HNC,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-1.766,-0.999
+ACH-002305,SKN-3,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-2.391,-11.127
+ACH-002499,UACC-3199,Breast,Invasive Breast Carcinoma,no,-8.914,2.718
+ACH-002664,JVE-253,Bowel,Colorectal Adenocarcinoma,no,2.264,-0.645
+ACH-002677,U-2946,Lymphoid,Mature B-Cell Neoplasms,no,9.033,-0.351
+ACH-002705,IS076P,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,3.811,-1.038
+ACH-002709,CMS,Myeloid,Acute Myeloid Leukemia,no,1.095,1.300
+ACH-002922,SK-N-MM,Peripheral Nervous System,Neuroblastoma,no,4.230,0.657
+ACH-002923,LAI-5S,Peripheral Nervous System,Neuroblastoma,no,1.426,-1.492
+ACH-003065,CHLA-02-ATRT,CNS/Brain,Embryonal Tumor,no,1.533,0.332
+ACH-000004,HEL,Myeloid,Acute Myeloid Leukemia,no,0.528,0.217
+ACH-000039,SK-N-MC,Bone,Ewing Sarcoma,no,-5.593,-8.117
+ACH-000086,ACC-MESO-1,Pleura,Pleural Mesothelioma,no,1.747,-2.826
+ACH-000096,G-401,Kidney,Rhabdoid Cancer,no,2.496,4.092
+ACH-000111,HCC1187,Breast,Invasive Breast Carcinoma,no,3.591,4.746
+ACH-000128,LN-319,CNS/Brain,Adult-Type Diffuse Glioma,no,0.280,-1.010
+ACH-000137,8-MG-BA,CNS/Brain,Adult-Type Diffuse Glioma,no,-2.366,-6.338
+ACH-000197,TALL-1,Lymphoid,T-Lymphoblastic Leukemia/Lymphoma,no,3.723,0.404
+ACH-000219,A-375,Skin,Melanoma,no,11.028,1.385
+ACH-000248,AU565,Breast,Invasive Breast Carcinoma,no,0.495,1.997
+ACH-000249,CL-11,Bowel,Colorectal Adenocarcinoma,no,1.205,1.321
+ACH-000266,SNU-213,Pancreas,Pancreatic Adenocarcinoma,no,-8.877,-1.325
+ACH-000286,SNU-1033,Bowel,Colorectal Adenocarcinoma,no,-1.335,1.448
+ACH-000299,HNT-34,Myeloid,Acute Myeloid Leukemia,no,5.396,-0.904
+ACH-000318,TE-10,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,0.393,-2.869
+ACH-000339,HCC-461,Lung,Non-Small Cell Lung Cancer,no,0.654,-0.089
+ACH-000355,NCI-H82,Lung,Lung Neuroendocrine Tumor,no,5.540,0.474
+ACH-000361,SK-HEP-1,Liver,Hepatocellular Carcinoma,no,-0.644,2.113
+ACH-000364,U-2 OS,Bone,Osteosarcoma,no,0.806,-3.395
+ACH-000368,SNU-1105,CNS/Brain,Adult-Type Diffuse Glioma,no,-5.370,-5.127
+ACH-000408,TE-5,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,0.247,-3.264
+ACH-000410,Saos-2,Bone,Osteosarcoma,no,-1.469,-2.311
+ACH-000420,SNU-449,Liver,Hepatocellular Carcinoma,no,-5.848,-5.364
+ACH-000444,LU99,Lung,Non-Small Cell Lung Cancer,no,0.890,-0.090
+ACH-000446,KP-N-SI9s,Peripheral Nervous System,Neuroblastoma,no,4.508,-2.133
+ACH-000456,B-CPAP,Thyroid,Poorly Differentiated Thyroid Cancer,no,5.443,-2.634
+ACH-000479,KNS-81,CNS/Brain,Adult-Type Diffuse Glioma,no,-3.093,-1.767
+ACH-000501,LS123,Bowel,Colorectal Adenocarcinoma,no,-5.564,-9.234
+ACH-000502,TCC-PAN2,Pancreas,Pancreatic Adenocarcinoma,no,-0.490,-1.339
+ACH-000546,HSC-4,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,8.113,-5.291
+ACH-000599,PA-TU-8902,Pancreas,Pancreatic Adenocarcinoma,no,-0.225,5.376
+ACH-000622,KNS-42,CNS/Brain,Adult-Type Diffuse Glioma,no,-9.704,2.154
+ACH-000624,HCC1806,Breast,Breast Ductal Carcinoma In Situ,no,0.346,-1.072
+ACH-000633,FU97,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,2.962,3.429
+ACH-000682,SNU-1066,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,3.020,0.973
+ACH-000770,P31/FUJ,Myeloid,Acute Myeloid Leukemia,no,7.001,-1.437
+ACH-000774,RERF-LC-Ad2,Lung,Non-Small Cell Lung Cancer,no,-9.179,3.114
+ACH-000790,SHP-77,Lung,Lung Neuroendocrine Tumor,no,1.658,-6.511
+ACH-000793,KATO III,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,5.441,-1.293
+ACH-000832,CAL 27,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,7.492,-6.244
+ACH-000837,NCI-H322,Lung,Non-Small Cell Lung Cancer,no,2.172,-3.737
+ACH-000847,HGC-27,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,7.054,-6.134
+ACH-000859,HCC1954,Breast,Invasive Breast Carcinoma,no,-2.552,4.337
+ACH-000862,KMBC-2,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,-2.434,1.942
+ACH-000922,RCH-ACV,Lymphoid,B-Cell Acute Lymphoblastic Leukemia,no,9.654,-1.434
+ACH-000937,PF-382,Lymphoid,T-Lymphoblastic Leukemia/Lymphoma,no,9.685,-0.158
+ACH-000957,LS 180,Bowel,Colorectal Adenocarcinoma,no,4.896,2.764
+ACH-000960,Reh,Lymphoid,B-Cell Acute Lymphoblastic Leukemia,no,6.620,-3.934
+ACH-001126,MOG-G-UVW,CNS/Brain,Adult-Type Diffuse Glioma,no,-0.604,-11.926
+ACH-001196,SMS-CTR,Soft Tissue,Rhabdomyosarcoma,no,2.101,-0.518
+ACH-001205,TC-32,Bone,Ewing Sarcoma,no,-1.421,-6.208
+ACH-001301,COG-N-278,Peripheral Nervous System,Neuroblastoma,no,-4.396,0.757
+ACH-001322,CME-1,Soft Tissue,Synovial Sarcoma,no,1.648,-4.244
+ACH-001335,C-4 II,Cervix,Cervical Squamous Cell Carcinoma,no,0.839,-0.895
+ACH-001360,MS751,Cervix,Cervical Squamous Cell Carcinoma,no,-15.085,5.743
+ACH-001367,NMB,Peripheral Nervous System,Neuroblastoma,no,2.453,-3.183
+ACH-001377,PACADD-137,Pancreas,Pancreatic Adenocarcinoma,no,2.163,2.784
+ACH-001382,PACADD-188,Pancreas,Pancreatic Adenocarcinoma,no,-7.270,-10.221
+ACH-001390,SUM-149PT,Breast,Invasive Breast Carcinoma,no,0.519,-0.424
+ACH-001402,SW756,Cervix,Cervical Squamous Cell Carcinoma,no,5.022,2.591
+ACH-001408,UM-UC-14,Bladder/Urinary Tract,Urethral Cancer,no,1.005,-2.480
+ACH-001461,C99,Bowel,Colorectal Adenocarcinoma,no,-10.441,1.054
+ACH-001510,H376,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,1.588,-2.235
+ACH-001542,KON,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,4.706,-3.578
+ACH-001557,Mero-41,Pleura,Pleural Mesothelioma,no,0.118,3.908
+ACH-001568,MM386,Skin,Melanoma,no,-1.228,-2.881
+ACH-001574,MOLM-14,Myeloid,Acute Myeloid Leukemia,no,9.517,2.692
+ACH-001634,PGA-1,Lymphoid,Mature B-Cell Neoplasms,no,4.262,0.576
+ACH-001645,SEKI,Skin,Melanoma,no,-2.223,4.752
+ACH-001651,SKG-I,Cervix,Cervical Squamous Cell Carcinoma,no,-12.636,2.953
+ACH-001669,TANOUE,Lymphoid,B-Cell Acute Lymphoblastic Leukemia,no,10.126,0.335
+ACH-001670,TASK1,CNS/Brain,Embryonal Tumor,no,3.152,1.658
+ACH-001673,TFK-1,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,5.224,-1.083
+ACH-001715,CAL-72,Bone,Osteosarcoma,no,-9.309,-8.318
+ACH-001740,RH28,Soft Tissue,Rhabdomyosarcoma,no,-1.548,-2.609
+ACH-001793,LPS27,Soft Tissue,Liposarcoma,no,-6.076,-0.688
+ACH-001802,LPS853,Soft Tissue,Liposarcoma,no,1.847,-0.407
+ACH-001839,MGH-ICC13-7,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,-2.017,4.106
+ACH-001842,MGH-ICC2,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,-5.071,-5.843
+ACH-001856,RBE,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,-0.505,2.638
+ACH-001986,NZM42,Skin,Melanoma,no,4.625,3.360
+ACH-002005,SK-MEL-19,Skin,Melanoma,no,3.595,-0.005
+ACH-002023,TGBC18TKB,Ampulla of Vater,Ampullary Carcinoma,no,2.322,-0.435
+ACH-002026,HHUA,Uterus,Endometrial Carcinoma,no,3.648,1.788
+ACH-002029,SAS,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,9.241,-2.449
+ACH-002116,EW-22,Bone,Ewing Sarcoma,no,-2.688,-0.361
+ACH-002143,IST-MEL1,Skin,Melanoma,no,-8.603,4.540
+ACH-002283,NB5,Peripheral Nervous System,Neuroblastoma,no,1.809,-1.648
+ACH-002524,SNU-251,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,0.424,0.013
+ACH-002785,NCC-LMS1-C1,Soft Tissue,Leiomyosarcoma,no,-4.828,0.774
+ACH-002792,NCC-CCS1B-C1,Soft Tissue,Clear Cell Sarcoma,no,0.676,-0.710
+ACH-002799,NCC-MPNST1-C1,Peripheral Nervous System,Nerve Sheath Tumor,no,0.769,-0.428
+ACH-002928,MM100511,Skin,Melanoma,no,-5.672,3.212
+ACH-000005,HEL 92.1.7,Myeloid,Acute Myeloid Leukemia,no,-4.060,-6.401
+ACH-000041,RD-ES,Bone,Ewing Sarcoma,no,-1.714,3.060
+ACH-000075,U-87 MG,CNS/Brain,Adult-Type Diffuse Glioma,no,-6.810,-3.275
+ACH-000078,MHH-NB-11,Peripheral Nervous System,Neuroblastoma,no,-0.474,2.989
+ACH-000101,KE-37,Lymphoid,T-Lymphoblastic Leukemia/Lymphoma,no,9.182,4.723
+ACH-000113,OCI-AML2,Myeloid,Acute Myeloid Leukemia,no,13.621,-1.137
+ACH-000127,SLR 20,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,6.385,-2.202
+ACH-000147,T-47D,Breast,Invasive Breast Carcinoma,no,3.283,4.024
+ACH-000182,SNU-869,Ampulla of Vater,Ampullary Carcinoma,no,3.208,-0.610
+ACH-000210,CADO-ES1,Bone,Ewing Sarcoma,no,-2.516,-9.536
+ACH-000215,LN382,CNS/Brain,Adult-Type Diffuse Glioma,no,2.115,-2.561
+ACH-000221,SNU-398,Liver,Hepatocellular Carcinoma,no,5.815,-1.510
+ACH-000223,HCC1937,Breast,Invasive Breast Carcinoma,no,-6.060,3.106
+ACH-000233,DEL,Lymphoid,Mature T and NK Neoplasms,no,4.100,0.259
+ACH-000255,LMSU,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,-0.011,-1.876
+ACH-000258,Du4475,Breast,Invasive Breast Carcinoma,no,-5.175,7.297
+ACH-000288,BT-549,Breast,Invasive Breast Carcinoma,no,1.729,0.770
+ACH-000290,NCI-H209,Lung,Lung Neuroendocrine Tumor,no,0.799,0.418
+ACH-000311,NCI-H2122,Lung,Non-Small Cell Lung Cancer,no,-3.052,-4.362
+ACH-000356,MKN-45,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,-1.193,-4.870
+ACH-000365,SU-DHL-4,Lymphoid,Mature B-Cell Neoplasms,no,9.424,1.931
+ACH-000371,RL,Lymphoid,Mature B-Cell Neoplasms,no,5.534,-1.450
+ACH-000377,SNU-478,Ampulla of Vater,Ampullary Carcinoma,no,2.812,0.634
+ACH-000389,H4,CNS/Brain,Adult-Type Diffuse Glioma,no,-2.738,-0.039
+ACH-000405,MEC-1,Lymphoid,Mature B-Cell Neoplasms,no,7.476,3.468
+ACH-000406,U-937,Myeloid,Acute Myeloid Leukemia,no,9.185,-0.988
+ACH-000427,NCI-N87,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,-6.564,-11.037
+ACH-000434,NCI-H1915,Lung,Non-Small Cell Lung Cancer,no,-6.536,5.207
+ACH-000436,OCI-My7,Lymphoid,Mature B-Cell Neoplasms,no,0.194,1.851
+ACH-000445,KNS-60,CNS/Brain,Adult-Type Diffuse Glioma,no,-4.099,-2.069
+ACH-000463,NCI-H460,Lung,Non-Small Cell Lung Cancer,no,-0.127,5.135
+ACH-000481,NCI-H2170,Lung,Non-Small Cell Lung Cancer,no,-4.999,6.164
+ACH-000496,NCI-H1792,Lung,Non-Small Cell Lung Cancer,no,-2.646,-2.821
+ACH-000541,KMS-34,Lymphoid,Mature B-Cell Neoplasms,no,1.681,1.236
+ACH-000565,RCM-1,Bowel,Colorectal Adenocarcinoma,no,-0.036,3.196
+ACH-000587,NCI-H1975,Lung,Non-Small Cell Lung Cancer,no,-0.228,-1.480
+ACH-000651,SW 620,Bowel,Colorectal Adenocarcinoma,no,4.996,5.047
+ACH-000672,IA-LM,Lung,Non-Small Cell Lung Cancer,no,-5.033,-4.979
+ACH-000676,LN-464,Skin,Melanoma,no,4.883,-0.121
+ACH-000681,A549,Lung,Non-Small Cell Lung Cancer,no,2.959,1.962
+ACH-000709,KMRC-2,Kidney,Renal Cell Carcinoma,no,-6.741,2.040
+ACH-000724,HT-1376,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,-9.608,-3.294
+ACH-000735,PE/CA-PJ49,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-0.182,-1.022
+ACH-000741,U-BLC1,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,0.148,2.644
+ACH-000768,MDA-MB-231,Breast,Invasive Breast Carcinoma,no,-0.054,2.466
+ACH-000794,BICR 22,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,1.336,-1.063
+ACH-000800,NCI-H446,Lung,Lung Neuroendocrine Tumor,no,-1.064,-1.262
+ACH-000820,SW403,Bowel,Colorectal Adenocarcinoma,no,-1.389,1.178
+ACH-000824,KYSE-510,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,0.227,-1.407
+ACH-000831,HEC-50B,Uterus,Endometrial Carcinoma,no,7.686,0.240
+ACH-000840,HCC-366,Lung,Non-Small Cell Lung Cancer,no,-6.045,1.766
+ACH-000874,RS4;11,Lymphoid,B-Cell Acute Lymphoblastic Leukemia,no,2.765,-0.635
+ACH-000887,SF-172,CNS/Brain,Adult-Type Diffuse Glioma,no,0.899,-2.153
+ACH-000890,SW 1271,Lung,SMARCA4-deficient undifferentiated tumor,no,-4.089,2.821
+ACH-000947,OVK18,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,10.404,4.324
+ACH-000972,HEC-151,Uterus,Endometrial Carcinoma,no,-5.979,-4.237
+ACH-000996,HEC-251,Uterus,Endometrial Carcinoma,no,-2.779,2.594
+ACH-001033,CHLA-57,CNS/Brain,Embryonal Tumor,no,-0.609,0.729
+ACH-001053,D425,CNS/Brain,Embryonal Tumor,no,0.487,3.038
+ACH-001098,KCI-MOH1,Pancreas,Pancreatic Adenocarcinoma,no,1.516,-0.078
+ACH-001283,TC-106,Bone,Ewing Sarcoma,no,1.622,-2.205
+ACH-001380,PACADD-165,Pancreas,Pancreatic Adenocarcinoma,no,3.576,-1.036
+ACH-001391,SUM-159PT,Breast,Invasive Breast Carcinoma,no,-7.687,0.374
+ACH-001500,FLO-1,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,3.184,0.063
+ACH-001508,H314,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-4.461,1.117
+ACH-001520,HG-3,Lymphoid,Non-Cancerous,no,6.650,0.821
+ACH-001536,KKU-100,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,-1.561,4.057
+ACH-001605,no.10,CNS/Brain,Adult-Type Diffuse Glioma,no,-3.018,-1.043
+ACH-001619,OCUG-1,Biliary Tract,Intracholecystic Papillary Neoplasm,no,-4.067,3.301
+ACH-001623,Onda 8,CNS/Brain,Adult-Type Diffuse Glioma,no,-8.247,-2.221
+ACH-001625,OSC-19,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-10.180,-8.324
+ACH-001639,ROS-50,Lymphoid,Mature B-Cell Neoplasms,no,3.055,8.907
+ACH-001647,SHI-1,Myeloid,Acute Myeloid Leukemia,no,7.036,0.235
+ACH-001668,SUSA,Testis,Non-Seminomatous Germ Cell Tumor,no,1.308,1.847
+ACH-001685,U-HO1,Lymphoid,Hodgkin Lymphoma,no,-4.341,2.509
+ACH-001814,OS252,Bone,Osteosarcoma,no,-9.397,-9.994
+ACH-001864,YSCCC,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,-2.491,0.246
+ACH-001999,950-5-BIK,Pancreas,Pancreatic Adenocarcinoma,no,1.336,-1.418
+ACH-002048,RMS-YM,Soft Tissue,Rhabdomyosarcoma,no,6.760,0.063
+ACH-002051,Lu-134-A,Lung,Lung Neuroendocrine Tumor,no,-6.974,6.335
+ACH-002055,TL-1,Lymphoid,Mature B-Cell Neoplasms,no,4.655,-1.492
+ACH-002070,HKBMM,CNS/Brain,Meningothelial Tumor,no,0.142,2.371
+ACH-002080,TN-2,Peripheral Nervous System,Neuroblastoma,no,3.482,0.387
+ACH-002140,Hey,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,3.868,0.368
+ACH-002142,HuO-3N1,Bone,Osteosarcoma,no,-7.517,-0.672
+ACH-002161,MKN28,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,0.595,-3.070
+ACH-002183,OVMIU,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,2.222,4.820
+ACH-002189,RCC-FG2,Kidney,Renal Cell Carcinoma,no,-11.386,-0.517
+ACH-002247,IM-9,Myeloid,Non-Cancerous,no,3.519,-0.650
+ACH-002296,PCI-38,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,6.686,-3.891
+ACH-002687,WM3772F,Eye,Ocular Melanoma,no,2.179,4.195
+ACH-002800,NCC-MPNST2-C1,Peripheral Nervous System,Nerve Sheath Tumor,no,-5.841,0.133
+ACH-003410,U-CHCF365,Bone,Chordoma,no,-1.071,1.327
+ACH-000022,PA-TU-8988S,Pancreas,Pancreatic Adenocarcinoma,no,0.923,-0.891
+ACH-000023,PA-TU-8988T,Pancreas,Pancreatic Adenocarcinoma,no,7.492,-3.848
+ACH-000037,S-117,Soft Tissue,"Sarcoma, NOS",no,-6.622,-1.113
+ACH-000077,MJ,Lymphoid,Non-Hodgkin Lymphoma,no,5.286,3.060
+ACH-000094,HPAF-II,Pancreas,Pancreatic Adenocarcinoma,no,-4.429,5.668
+ACH-000098,GAMG,CNS/Brain,Adult-Type Diffuse Glioma,no,-1.449,-4.314
+ACH-000114,SU.86.86,Pancreas,Pancreatic Adenocarcinoma,no,-5.369,1.818
+ACH-000120,CHP-212,Peripheral Nervous System,Neuroblastoma,no,-0.267,0.696
+ACH-000168,NOMO-1,Myeloid,Acute Myeloid Leukemia,no,-0.354,5.256
+ACH-000174,CAL-62,Thyroid,Anaplastic Thyroid Cancer,no,-0.060,-2.052
+ACH-000181,SCC-9,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-1.402,-3.664
+ACH-000195,Set-2,Myeloid,Acute Myeloid Leukemia,no,-1.213,0.264
+ACH-000202,COLO-320,Bowel,Colorectal Adenocarcinoma,no,-3.241,-12.530
+ACH-000235,Panc 04.03,Pancreas,Pancreatic Adenocarcinoma,no,-0.866,1.438
+ACH-000253,COLO 201,Bowel,Colorectal Adenocarcinoma,no,-0.031,-0.427
+ACH-000268,SNU-245,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,0.883,0.580
+ACH-000294,NB-4,Myeloid,Acute Myeloid Leukemia,no,3.884,-1.312
+ACH-000317,TUHR14TKB,Kidney,Renal Cell Carcinoma,no,1.418,4.614
+ACH-000363,SK-MM-2,Lymphoid,Mature B-Cell Neoplasms,no,-2.247,1.050
+ACH-000373,SKM-1,Myeloid,Acute Myeloid Leukemia,no,1.769,0.464
+ACH-000393,HLF,Liver,Hepatocellular Carcinoma,no,-8.522,1.022
+ACH-000415,BICR 6,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,0.430,2.747
+ACH-000452,TE-8,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,-3.035,-2.092
+ACH-000458,CJM,Skin,Melanoma,no,1.758,-3.949
+ACH-000468,PK-45H,Pancreas,Pancreatic Adenocarcinoma,no,-8.707,2.940
+ACH-000477,Malme-3M,Skin,Melanoma,no,-3.395,0.661
+ACH-000486,KU-19-19,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,2.430,0.346
+ACH-000510,NCI-H1299,Lung,Non-Small Cell Lung Cancer,no,1.058,-3.244
+ACH-000527,OVISE,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,1.321,1.959
+ACH-000532,SNU-61,Bowel,Colorectal Adenocarcinoma,no,-0.933,4.230
+ACH-000533,NCI-H2004 RT,Kidney,Rhabdoid Cancer,no,7.008,4.269
+ACH-000549,SNU-1076,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,0.690,-0.526
+ACH-000557,AML-193,Myeloid,Acute Myeloid Leukemia,no,-5.152,5.593
+ACH-000614,RVH-421,Skin,Melanoma,no,3.986,4.862
+ACH-000623,SNU-201,CNS/Brain,Adult-Type Diffuse Glioma,no,-5.446,2.674
+ACH-000646,OVMANA,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-9.113,6.187
+ACH-000647,TE-1,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,-3.122,0.493
+ACH-000654,Raji,Lymphoid,Non-Hodgkin Lymphoma,no,3.525,-0.949
+ACH-000663,OVTOKO,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-2.321,9.482
+ACH-000668,HCC70,Breast,Invasive Breast Carcinoma,no,-3.502,7.686
+ACH-000711,JIMT-1,Breast,Invasive Breast Carcinoma,no,3.411,-0.948
+ACH-000773,Ki-JK,Lymphoid,Mature T and NK Neoplasms,no,2.423,0.628
+ACH-000783,CAMA-1,Breast,Invasive Breast Carcinoma,no,-7.644,10.749
+ACH-000785,NCI-H2126,Lung,Non-Small Cell Lung Cancer,no,-8.086,4.070
+ACH-000801,Hs 936.T,Skin,Melanoma,no,1.790,-1.636
+ACH-000805,COLO-679,Skin,Melanoma,no,-1.249,-5.759
+ACH-000839,SCaBER,Bladder/Urinary Tract,Bladder Squamous Cell Carcinoma,no,-2.404,-3.591
+ACH-000846,FaDu,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,4.820,-2.991
+ACH-000855,KYSE-150,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,3.604,1.128
+ACH-000880,AGS,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,5.439,-1.926
+ACH-000969,KM12,Bowel,Colorectal Adenocarcinoma,no,-1.366,0.224
+ACH-001054,D458,CNS/Brain,Embryonal Tumor,no,6.333,3.632
+ACH-001096,JR,Soft Tissue,Rhabdomyosarcoma,no,5.242,-1.490
+ACH-001134,MYLA,Lymphoid,Non-Hodgkin Lymphoma,no,2.977,3.080
+ACH-001163,CCLF_PEDS_0001_T,Kidney,Renal Cell Carcinoma,yes,0.691,4.516
+ACH-001192,SK-NEP-1,Bone,Ewing Sarcoma,no,0.314,-0.532
+ACH-001300,CHLA-15,Peripheral Nervous System,Neuroblastoma,no,4.723,2.992
+ACH-001347,H157,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,1.819,1.041
+ACH-001411,UM-UC-5,Bladder/Urinary Tract,Bladder Squamous Cell Carcinoma,no,-0.678,-4.005
+ACH-001418,UWB1.289,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-0.666,-0.020
+ACH-001428,CCLF_PEDS_0010_T,Bone,Ewing Sarcoma,yes,6.015,-1.768
+ACH-001453,BPH-1,Prostate,Non-Cancerous,no,-0.094,1.048
+ACH-001494,EGI-1,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,-0.008,1.618
+ACH-001538,KKU-213,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,-1.279,-1.441
+ACH-001567,MM383,Skin,Melanoma,no,1.328,-0.169
+ACH-001609,NP 3,CNS/Brain,Adult-Type Diffuse Glioma,no,-0.436,-4.052
+ACH-001654,SK-GT-4,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,1.774,0.830
+ACH-001664,SNU-638,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,8.179,-1.386
+ACH-001674,TGW,Peripheral Nervous System,Neuroblastoma,no,3.241,4.262
+ACH-001675,TR146,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,0.315,2.585
+ACH-001683,ACC-3133,Breast,Invasive Breast Carcinoma,no,-3.055,3.403
+ACH-001702,VA-ES-BJ,Soft Tissue,Epithelioid Sarcoma,no,-0.036,3.730
+ACH-001795,94T778,Soft Tissue,Liposarcoma,no,-0.438,-1.250
+ACH-001804,LPS510,Soft Tissue,Liposarcoma,no,-7.245,1.168
+ACH-001820,COLO 824,Breast,"Breast Neoplasm, NOS",no,-2.158,1.267
+ACH-001843,MGH-ECC4,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,-0.198,2.748
+ACH-001961,MGH-GB2,Biliary Tract,Intracholecystic Papillary Neoplasm,no,2.888,1.967
+ACH-001973,MM485,Skin,Melanoma,no,0.041,-3.887
+ACH-001975,MM576,Skin,Melanoma,no,6.197,-0.553
+ACH-001977,NO36,Pleura,Pleural Mesothelioma,no,5.177,1.179
+ACH-002002,A-375_SCH772984_R,Skin,Melanoma,no,10.134,-1.378
+ACH-002018,Omm2.5,Eye,Ocular Melanoma,no,2.033,0.394
+ACH-002061,P2UR/K-562,Myeloid,Myeloproliferative Neoplasms,no,6.377,3.214
+ACH-002263,KYSE-220,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,1.262,-5.702
+ACH-002298,PCI-6A,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,4.251,-7.477
+ACH-002460,HT-144_DAB_ROX_R,Skin,Melanoma,no,2.087,5.705
+ACH-002486,MES-OV,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,4.624,-0.380
+ACH-002662,JVE-207,Bowel,Colorectal Adenocarcinoma,no,5.111,0.421
+ACH-002678,WILL-1,Lymphoid,Mature B-Cell Neoplasms,no,2.809,-3.204
+ACH-002690,OS526,Bone,Osteosarcoma,no,-6.352,1.475
+ACH-002711,UM-HACC-2A,Head and Neck,Salivary Carcinoma,no,-3.911,-1.626
+ACH-002806,TB096,CNS/Brain,Adult-Type Diffuse Glioma,no,-10.498,0.635
+ACH-003191,NRH-GCT2,Bone,Giant Cell Tumor of Bone,no,-4.689,-3.497
+ACH-000007,LS513,Bowel,Colorectal Adenocarcinoma,no,4.497,4.833
+ACH-000017,SK-BR-3,Breast,Invasive Breast Carcinoma,no,-3.080,0.559
+ACH-000021,NCI-H1693,Lung,Non-Small Cell Lung Cancer,no,-4.820,2.469
+ACH-000085,T3M-4,Pancreas,Pancreatic Adenocarcinoma,no,-2.850,-3.763
+ACH-000239,HuG1-N,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,-5.461,-13.296
+ACH-000257,COR-L279,Lung,Lung Neuroendocrine Tumor,no,-1.246,5.869
+ACH-000271,SU-DHL-10,Lymphoid,Mature B-Cell Neoplasms,no,16.220,2.504
+ACH-000276,HCC38,Breast,Invasive Breast Carcinoma,no,-4.583,1.557
+ACH-000278,COV362,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-7.604,5.788
+ACH-000291,OV-90,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-1.308,-0.401
+ACH-000292,NCI-H841,Lung,SMARCA4-deficient undifferentiated tumor,no,5.759,-2.575
+ACH-000313,KMRC-3,Kidney,Renal Cell Carcinoma,no,-7.097,-1.448
+ACH-000344,SNU-668,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,-2.275,-0.823
+ACH-000367,NCI-H226,Pleura,Pleural Mesothelioma,no,-10.279,-3.971
+ACH-000375,G-402,Kidney,Rhabdoid Cancer,no,5.040,3.149
+ACH-000425,UACC-62,Skin,Melanoma,no,-2.412,1.685
+ACH-000483,SNU-182,Liver,Hepatocellular Carcinoma,no,-8.916,-3.166
+ACH-000503,BICR 16,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-2.465,-5.004
+ACH-000511,Calu-1,Lung,Non-Small Cell Lung Cancer,no,-5.142,-6.397
+ACH-000516,CAL-78,Bone,Chondrosarcoma,no,-8.728,-3.217
+ACH-000519,PEER,Lymphoid,T-Lymphoblastic Leukemia/Lymphoma,no,1.393,-1.877
+ACH-000520,59M,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-1.734,-0.678
+ACH-000522,UM-UC-3,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,2.342,-2.828
+ACH-000535,BxPC-3,Pancreas,Pancreatic Adenocarcinoma,no,-1.627,-2.323
+ACH-000548,BHY,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-5.651,-1.770
+ACH-000558,A-172,CNS/Brain,Adult-Type Diffuse Glioma,no,0.755,3.212
+ACH-000607,KYM-1,Kidney,Rhabdoid Cancer,no,0.461,0.759
+ACH-000609,SF126,CNS/Brain,Adult-Type Diffuse Glioma,no,-3.578,-8.184
+ACH-000661,WM1799,Skin,Melanoma,no,2.310,0.269
+ACH-000664,SU-DHL-1,Lymphoid,Mature T and NK Neoplasms,no,11.492,-0.579
+ACH-000685,L3.3,Pancreas,Adenosquamous Carcinoma of the Pancreas,no,1.785,-2.290
+ACH-000736,SNU-601,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,4.513,0.031
+ACH-000748,SJSA-1,Bone,Osteosarcoma,no,1.084,-6.531
+ACH-000754,L-428,Lymphoid,Hodgkin Lymphoma,no,1.622,3.915
+ACH-000758,MKN74,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,2.763,-2.026
+ACH-000787,LXF-289,Lung,Non-Small Cell Lung Cancer,no,3.972,-3.682
+ACH-000821,EJM,Lymphoid,Mature B-Cell Neoplasms,no,0.656,1.939
+ACH-000856,CAL-51,Breast,Invasive Breast Carcinoma,no,10.285,-1.445
+ACH-000860,NCI-H358,Lung,Non-Small Cell Lung Cancer,no,1.238,4.916
+ACH-000869,NCI-H1568,Lung,Non-Small Cell Lung Cancer,no,-7.564,3.075
+ACH-000899,WM88,Skin,Melanoma,no,3.850,3.418
+ACH-000901,HCC-1359,Lung,Non-Small Cell Lung Cancer,no,-6.030,-0.313
+ACH-000906,ES-2,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,6.132,-3.825
+ACH-000912,NCI-H2286,Lung,Lung Neuroendocrine Tumor,no,2.772,-1.893
+ACH-000914,HT,Lymphoid,Mature B-Cell Neoplasms,no,11.473,2.135
+ACH-000919,IM95,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,-0.203,-0.417
+ACH-000970,SNU-C5,Bowel,Colorectal Adenocarcinoma,no,-0.336,0.784
+ACH-000971,HCT 116,Bowel,Colorectal Adenocarcinoma,no,-0.575,1.217
+ACH-000991,SNU-81,Bowel,Colorectal Adenocarcinoma,no,-1.196,2.148
+ACH-000995,JURKAT,Lymphoid,T-Lymphoblastic Leukemia/Lymphoma,no,4.910,4.976
+ACH-001016,Becker,CNS/Brain,Adult-Type Diffuse Glioma,no,-0.122,-8.408
+ACH-001029,CHLA-10,Bone,Ewing Sarcoma,no,7.549,-1.567
+ACH-001137,NCI-H1993,Lung,Non-Small Cell Lung Cancer,no,-6.655,6.205
+ACH-001188,SH-SY5Y,Peripheral Nervous System,Neuroblastoma,no,1.901,5.302
+ACH-001197,SMZ-1,Lymphoid,Non-Hodgkin Lymphoma,no,4.277,-1.515
+ACH-001280,SCS-214,Soft Tissue,Synovial Sarcoma,no,-7.309,1.513
+ACH-001295,Y-79,Eye,Retinoblastoma,no,2.873,2.250
+ACH-001302,COG-N-305,Peripheral Nervous System,Neuroblastoma,no,-2.108,-3.284
+ACH-001388,SUM-102PT,Breast,Invasive Breast Carcinoma,no,-5.865,3.397
+ACH-001389,SUM-1315MO2,Breast,Invasive Breast Carcinoma,no,1.912,-0.560
+ACH-001416,UM-UC9,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,-2.041,2.245
+ACH-001430,TC-138,Bone,Ewing Sarcoma,no,-2.997,-10.299
+ACH-001465,CHLA-136,Peripheral Nervous System,Neuroblastoma,no,-1.516,2.102
+ACH-001509,H357,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-3.847,-1.529
+ACH-001523,HSC-1,Skin,Cutaneous Squamous Cell Carcinoma,no,3.002,-0.286
+ACH-001606,no.11,CNS/Brain,Adult-Type Diffuse Glioma,no,-7.470,-0.410
+ACH-001626,OSC-20,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-8.668,0.554
+ACH-001627,P4E6,Prostate,Non-Cancerous,no,7.332,-2.052
+ACH-001655,SKN,Uterus,Uterine Sarcoma/Mesenchymal,no,-6.287,-11.678
+ACH-001677,U-2904,Lymphoid,Mature B-Cell Neoplasms,no,-0.887,-8.406
+ACH-001695,UPCI-SCC-099,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,2.331,0.528
+ACH-001858,SSP-25,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,1.640,-2.378
+ACH-001991,NZOV9,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,7.143,0.378
+ACH-002024,ECC4,Bowel,Colorectal Adenocarcinoma,no,-1.893,-3.174
+ACH-002027,HOUA-I,Uterus,Endometrial Carcinoma,no,0.617,4.028
+ACH-002060,MY,Myeloid,Acute Leukemias of Ambiguous Lineage,no,0.516,-4.316
+ACH-002062,SLVL,Lymphoid,Mature B-Cell Neoplasms,no,3.642,6.021
+ACH-002067,NOS-1,Bone,Osteosarcoma,no,-0.378,-0.905
+ACH-002141,HSC-39,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,8.114,-4.026
+ACH-002229,D-502MG,CNS/Brain,Adult-Type Diffuse Glioma,no,0.009,2.797
+ACH-002251,JHU-029,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,1.714,-3.051
+ACH-002265,LB771-HNC,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-4.720,-2.447
+ACH-002291,NTERA-2 cl.D1,Testis,Non-Seminomatous Germ Cell Tumor,no,2.172,5.509
+ACH-002297,PCI-4B,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,2.909,-3.855
+ACH-002401,21MT-2,Breast,Invasive Breast Carcinoma,no,2.857,0.760
+ACH-002461,RVH421_DAB_R,Skin,Melanoma,no,-1.318,0.075
+ACH-002538,SNU-1235,Bowel,Colorectal Adenocarcinoma,no,3.084,2.157
+ACH-002708,DL-221,Soft Tissue,Liposarcoma,no,-2.426,-3.974
+ACH-002710,MPNST-724,Peripheral Nervous System,Nerve Sheath Tumor,no,-0.359,-2.635
+ACH-002784,NCC-UPS2-C1,Soft Tissue,Undifferentiated Pleomorphic Sarcoma/Malignant Fibrous Histiocytoma/High-Grade Spindle Cell Sarcoma,no,-1.258,-1.604
+ACH-003012,A549_CRAF_KD,Lung,Non-Small Cell Lung Cancer,no,0.409,4.500
+ACH-003177,NRH-UPS1,Soft Tissue,Undifferentiated Pleomorphic Sarcoma/Malignant Fibrous Histiocytoma/High-Grade Spindle Cell Sarcoma,no,1.403,-3.760
+ACH-003189,NRH-LS3,Soft Tissue,Liposarcoma,no,0.519,-1.650
+ACH-000015,NCI-H1581,Lung,Non-Small Cell Lung Cancer,no,4.639,1.722
+ACH-000018,T24,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,-1.868,-5.923
+ACH-000035,NCI-H1650,Lung,Non-Small Cell Lung Cancer,no,-2.845,3.580
+ACH-000036,U343,CNS/Brain,Adult-Type Diffuse Glioma,no,-1.707,-1.719
+ACH-000055,D283 Med,CNS/Brain,Embryonal Tumor,no,3.605,1.497
+ACH-000067,Hs 683,CNS/Brain,Adult-Type Diffuse Glioma,no,-4.872,-1.513
+ACH-000076,NCO2,Myeloid,Myeloproliferative Neoplasms,no,4.852,0.340
+ACH-000082,"G-292, clone A141B1",Bone,Osteosarcoma,no,-9.668,-1.655
+ACH-000087,SK-ES-1,Bone,Ewing Sarcoma,no,3.352,-2.981
+ACH-000142,CAL-29,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,0.923,2.429
+ACH-000178,Hs 766T,Pancreas,Pancreatic Adenocarcinoma,no,1.925,2.802
+ACH-000183,L-363,Lymphoid,Mature B-Cell Neoplasms,no,8.339,0.172
+ACH-000192,MFE-280,Uterus,Endometrial Carcinoma,no,-10.798,-6.384
+ACH-000207,Detroit 562,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-5.048,1.677
+ACH-000209,SNU-1079,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,-2.491,-0.973
+ACH-000227,KP-N-YN,Peripheral Nervous System,Neuroblastoma,no,-8.916,3.464
+ACH-000244,DK-MG,CNS/Brain,Adult-Type Diffuse Glioma,no,-10.814,-4.073
+ACH-000265,KP-4,Pancreas,Pancreatic Adenocarcinoma,no,9.470,-3.317
+ACH-000274,Hs 852.T,Skin,Melanoma,no,-6.565,2.754
+ACH-000305,EC-GI-10,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,-1.104,1.566
+ACH-000315,KARPAS-422,Lymphoid,Mature B-Cell Neoplasms,no,2.498,2.727
+ACH-000316,SNU-886,Liver,Hepatocellular Carcinoma,no,-1.545,-1.530
+ACH-000323,42-MG-BA,CNS/Brain,Adult-Type Diffuse Glioma,no,-2.486,-5.388
+ACH-000329,CCF-STTG1,CNS/Brain,Adult-Type Diffuse Glioma,no,-3.176,-0.443
+ACH-000336,OCI-AML3,Myeloid,Acute Myeloid Leukemia,no,11.263,-0.745
+ACH-000341,SK-N-FI,Peripheral Nervous System,Neuroblastoma,no,-3.925,-1.022
+ACH-000346,JVM-3,Lymphoid,Mature B-Cell Neoplasms,no,6.693,0.844
+ACH-000350,COLO-678,Bowel,Colorectal Adenocarcinoma,no,-7.458,9.096
+ACH-000387,TF-1,Myeloid,Acute Myeloid Leukemia,no,1.725,2.831
+ACH-000397,TEN,Uterus,Endometrial Carcinoma,no,-3.688,-0.516
+ACH-000414,NCI-H1944,Lung,Non-Small Cell Lung Cancer,no,0.120,0.857
+ACH-000433,Caki-1,Kidney,Renal Cell Carcinoma,no,-4.743,6.137
+ACH-000467,HCC-56,Bowel,Colorectal Adenocarcinoma,no,3.314,4.100
+ACH-000478,SNU-387,Liver,Hepatocellular Carcinoma,no,-4.700,-1.173
+ACH-000487,F-36P,Myeloid,Acute Myeloid Leukemia,no,9.402,0.952
+ACH-000489,SW1116,Bowel,Colorectal Adenocarcinoma,no,0.153,1.658
+ACH-000571,T98G,CNS/Brain,Adult-Type Diffuse Glioma,no,-7.964,-2.185
+ACH-000577,JHH-2,Liver,Hepatocellular Carcinoma,no,-10.875,-2.935
+ACH-000592,TM-31,CNS/Brain,Adult-Type Diffuse Glioma,no,-7.537,-1.349
+ACH-000631,KS-1,CNS/Brain,Adult-Type Diffuse Glioma,no,-5.259,-5.941
+ACH-000656,SU-DHL-8,Lymphoid,Mature B-Cell Neoplasms,no,13.013,-0.750
+ACH-000657,A2780,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,7.395,3.556
+ACH-000688,OV7,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-15.805,1.889
+ACH-000720,TCCSUP,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,1.102,-2.200
+ACH-000764,SH-10-TC,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,-4.209,-7.986
+ACH-000782,SEM,Lymphoid,B-Cell Acute Lymphoblastic Leukemia,no,4.762,-2.208
+ACH-000792,BFTC-909,Kidney,Renal Cell Carcinoma,no,-2.194,-3.669
+ACH-000799,Hs 695T,Skin,Melanoma,no,-4.301,5.676
+ACH-000817,RPMI 8226,Lymphoid,Mature B-Cell Neoplasms,no,4.958,-1.942
+ACH-000826,CAL-12T,Lung,Non-Small Cell Lung Cancer,no,-4.336,-11.380
+ACH-000829,HuNS1,Lymphoid,Mature B-Cell Neoplasms,no,7.992,1.744
+ACH-000836,YD-15,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,2.233,1.037
+ACH-000867,ChaGo-K-1,Lung,Non-Small Cell Lung Cancer,no,-2.707,-0.786
+ACH-000872,HCC515,Lung,Non-Small Cell Lung Cancer,no,-3.201,3.736
+ACH-000886,NCI-H2009,Lung,Non-Small Cell Lung Cancer,no,3.286,0.631
+ACH-000924,NCI-H2172,Lung,Non-Small Cell Lung Cancer,no,3.623,-2.717
+ACH-000938,NALM-6,Lymphoid,B-Cell Acute Lymphoblastic Leukemia,no,7.313,-4.779
+ACH-001041,CHL-1-DM,Skin,Melanoma,no,1.632,-1.523
+ACH-001065,Evsa-T,Breast,Invasive Breast Carcinoma,no,7.927,1.032
+ACH-001194,SK-RC-31,Kidney,Renal Cell Carcinoma,no,-6.940,1.565
+ACH-001229,UPCI-SCC-154,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,2.008,-0.078
+ACH-001277,Yamato,Soft Tissue,Synovial Sarcoma,no,-3.074,-4.687
+ACH-001289,COG-AR-359,CNS/Brain,Embryonal Tumor,no,0.729,1.496
+ACH-001303,NB-1643,Peripheral Nervous System,Neuroblastoma,no,-2.287,0.500
+ACH-001329,ANGM-CSS,CNS/Brain,Adult-Type Diffuse Glioma,no,-6.621,-1.814
+ACH-001334,C-4 I,Cervix,Cervical Squamous Cell Carcinoma,no,7.618,-0.417
+ACH-001336,Ca Ski,Cervix,Cervical Squamous Cell Carcinoma,no,0.177,-2.970
+ACH-001338,CHP-134,Peripheral Nervous System,Neuroblastoma,no,5.188,-1.164
+ACH-001366,NGP,Peripheral Nervous System,Neuroblastoma,no,2.018,2.423
+ACH-001368,OAC-M5.1,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,3.187,0.715
+ACH-001407,UM-UC-13,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,2.506,-1.173
+ACH-001409,UM-UC-16,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,-5.336,-1.561
+ACH-001412,UM-UC-10,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,-5.618,0.246
+ACH-001419,VP229,Breast,Invasive Breast Carcinoma,no,-2.425,2.397
+ACH-001618,OCI-M2,Myeloid,Acute Myeloid Leukemia,no,3.960,-1.730
+ACH-001649,Shmac 5,Prostate,Non-Cancerous,no,-1.292,0.955
+ACH-001698,UPCI-SCC-116,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,0.436,-1.397
+ACH-001745,RhJT,Soft Tissue,Rhabdomyosarcoma,no,0.721,-1.756
+ACH-001794,93T449,Soft Tissue,Liposarcoma,no,-7.299,-0.003
+ACH-001799,LPS141,Soft Tissue,Liposarcoma,no,-5.672,1.174
+ACH-001834,MGH-ICC10,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,-3.710,1.485
+ACH-002033,HMMME,Pleura,Pleural Mesothelioma,no,-6.919,3.659
+ACH-002044,HSQ-89,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,8.840,0.227
+ACH-002119,EW-7,Bone,Ewing Sarcoma,no,7.418,0.998
+ACH-002463,RPE1-ss77,Eye,Non-Cancerous,no,-4.339,1.097
+ACH-002500,Z-138,Lymphoid,Mature B-Cell Neoplasms,no,9.477,3.331
+ACH-002512,MM160113,Skin,Melanoma,no,-2.422,-1.426
+ACH-002522,SNU-2292,Lung,Non-Small Cell Lung Cancer,no,0.867,-0.985
+ACH-002533,SNU-482,Kidney,Renal Cell Carcinoma,no,3.768,0.825
+ACH-002926,UPMD1,Eye,Ocular Melanoma,no,2.559,0.663
+ACH-003171,NRH-OS1,Bone,Osteosarcoma,no,-4.908,-0.716
+ACH-003186,NRH-UPS3,Soft Tissue,Undifferentiated Pleomorphic Sarcoma/Malignant Fibrous Histiocytoma/High-Grade Spindle Cell Sarcoma,no,-4.714,-0.673
+ACH-003587,531MII,Bone,Osteosarcoma,no,0.404,-1.445
+ACH-000047,GCIY,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,5.751,-0.305
+ACH-000115,VCaP,Prostate,Prostate Adenocarcinoma,no,-10.299,6.035
+ACH-000138,CFPAC-1,Pancreas,Pancreatic Adenocarcinoma,no,0.109,-1.123
+ACH-000145,SK-LMS-1,Soft Tissue,Leiomyosarcoma,no,-6.528,-0.736
+ACH-000149,SK-N-SH,Peripheral Nervous System,Neuroblastoma,no,3.083,2.052
+ACH-000161,COR-L105,Lung,Non-Small Cell Lung Cancer,no,-1.498,-0.560
+ACH-000169,RD,Soft Tissue,Rhabdomyosarcoma,no,2.348,-4.912
+ACH-000187,COR-L311,Lung,Lung Neuroendocrine Tumor,no,0.937,1.620
+ACH-000189,RCC10RGB,Kidney,Renal Cell Carcinoma,no,-7.620,-6.475
+ACH-000212,CAL-120,Breast,Invasive Breast Carcinoma,no,0.677,0.538
+ACH-000222,AsPC-1,Pancreas,Pancreatic Adenocarcinoma,no,-9.759,1.855
+ACH-000238,SCC-4,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-0.961,1.882
+ACH-000263,KASUMI-1,Myeloid,Acute Myeloid Leukemia,no,-4.424,-2.874
+ACH-000280,SNU-840,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,0.591,11.387
+ACH-000302,SNU-1077,Uterus,Endometrial Carcinoma,no,-3.935,-2.963
+ACH-000308,EFO-21,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-5.914,4.043
+ACH-000312,SK-N-BE(2),Peripheral Nervous System,Neuroblastoma,no,-0.768,-6.327
+ACH-000331,IST-MES2,Pleura,Pleural Mesothelioma,no,-1.057,-4.004
+ACH-000335,MSTO-211H,Pleura,Pleural Mesothelioma,no,2.105,2.890
+ACH-000343,NCI-H522,Lung,Non-Small Cell Lung Cancer,no,-1.277,3.150
+ACH-000381,T84,Bowel,Colorectal Adenocarcinoma,no,2.203,-1.016
+ACH-000385,SK-RC-52,Kidney,Renal Cell Carcinoma,no,-2.664,2.662
+ACH-000407,SNU-685,Uterus,Endometrial Carcinoma,no,-2.361,-4.319
+ACH-000435,EFE-184,Uterus,Endometrial Carcinoma,no,-5.775,-2.268
+ACH-000459,TUHR10TKB,Kidney,Renal Cell Carcinoma,no,-19.428,-1.334
+ACH-000464,CAS-1,CNS/Brain,Adult-Type Diffuse Glioma,no,-10.313,-6.363
+ACH-000469,YH-13,CNS/Brain,Adult-Type Diffuse Glioma,no,-0.187,-3.834
+ACH-000542,Hey-A8,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,2.472,3.780
+ACH-000547,HT-1197,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,-0.610,-4.208
+ACH-000550,IGR-39,Skin,Melanoma,no,-6.768,2.997
+ACH-000576,KMS-27,Lymphoid,Mature B-Cell Neoplasms,no,-0.989,0.420
+ACH-000585,EPLC-272H,Lung,Non-Small Cell Lung Cancer,no,-3.704,5.399
+ACH-000597,TTC-709,Soft Tissue,Rhabdoid Cancer,no,1.846,3.158
+ACH-000601,MIA PaCa-2,Pancreas,Pancreatic Adenocarcinoma,no,6.694,-1.080
+ACH-000620,JHH-1,Liver,Hepatocellular Carcinoma,no,0.361,1.299
+ACH-000632,Hs 944.T,Skin,Melanoma,no,1.929,-3.077
+ACH-000667,HCC-44,Lung,Non-Small Cell Lung Cancer,no,2.284,-0.193
+ACH-000776,ONS-76,CNS/Brain,Embryonal Tumor,no,0.575,-1.557
+ACH-000784,KYSE-70,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,4.340,-0.241
+ACH-000804,NB-1,Peripheral Nervous System,Neuroblastoma,no,3.639,-1.543
+ACH-000807,SNU-738,CNS/Brain,Adult-Type Diffuse Glioma,no,0.635,1.397
+ACH-000819,LN-18,CNS/Brain,Adult-Type Diffuse Glioma,no,-1.528,-3.573
+ACH-000823,KYSE-140,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,3.034,-1.902
+ACH-000845,NCI-H1373,Lung,Non-Small Cell Lung Cancer,no,0.970,3.920
+ACH-000858,KNS-62,Lung,Non-Small Cell Lung Cancer,no,1.062,-1.608
+ACH-000863,DBTRG-05MG,CNS/Brain,Adult-Type Diffuse Glioma,no,2.368,1.677
+ACH-000889,KMM-1,Lymphoid,Mature B-Cell Neoplasms,no,9.713,3.678
+ACH-000903,FTC-133,Thyroid,Well-Differentiated Thyroid Cancer,no,1.718,-0.918
+ACH-000921,NCI-H157-DM,Lung,Non-Small Cell Lung Cancer,no,2.532,-3.796
+ACH-000962,OC 314,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,2.910,3.132
+ACH-000966,IGROV1,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,0.653,5.934
+ACH-000994,HEC-59,Uterus,Endometrial Carcinoma,no,4.365,2.360
+ACH-001039,COLO 205,Bowel,Colorectal Adenocarcinoma,no,4.480,2.513
+ACH-001081,HCC2998,Bowel,Colorectal Adenocarcinoma,no,-1.439,5.069
+ACH-001184,SCMC-RM2,Soft Tissue,Rhabdomyosarcoma,no,3.978,4.563
+ACH-001270,1273/99,Soft Tissue,Synovial Sarcoma,no,-4.264,-11.195
+ACH-001307,8505C,Thyroid,Anaplastic Thyroid Cancer,no,-6.225,2.230
+ACH-001345,GP5d,Bowel,Colorectal Adenocarcinoma,no,2.809,1.832
+ACH-001394,SUM-229PE,Breast,Invasive Breast Carcinoma,no,-2.478,0.541
+ACH-001401,SW-13,Adrenal Gland,Adrenocortical Carcinoma,no,-1.693,-2.714
+ACH-001414,UM-UC-6,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,1.898,-0.273
+ACH-001436,1411H,Testis,Non-Seminomatous Germ Cell Tumor,no,1.096,1.556
+ACH-001458,C75,Bowel,Colorectal Adenocarcinoma,no,-0.609,1.668
+ACH-001524,HSC-5,Skin,Cutaneous Squamous Cell Carcinoma,no,-1.820,1.231
+ACH-001526,HuO9,Bone,Osteosarcoma,no,-8.440,-5.034
+ACH-001532,JMU-RTK-2,Kidney,Rhabdoid Cancer,no,6.343,1.568
+ACH-001544,KYAE-1,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,-6.070,-9.877
+ACH-001550,MCC13,Skin,Merkel Cell Carcinoma,no,-5.175,0.776
+ACH-001555,Mero-14,Pleura,Pleural Mesothelioma,no,-1.669,3.060
+ACH-001562,Mero-95,Pleura,Pleural Mesothelioma,no,3.032,-1.226
+ACH-001611,NP 8,CNS/Brain,Adult-Type Diffuse Glioma,no,-0.974,-2.546
+ACH-001622,Onda 7,CNS/Brain,Adult-Type Diffuse Glioma,no,-3.480,-1.481
+ACH-001662,SNU-2372,Breast,Invasive Breast Carcinoma,no,-3.242,4.239
+ACH-001709,WSU-NHL,Lymphoid,Mature B-Cell Neoplasms,no,11.531,-0.455
+ACH-001791,LPS6,Soft Tissue,Liposarcoma,no,-3.518,0.360
+ACH-001796,95T1000,Soft Tissue,Liposarcoma,no,-6.983,-2.246
+ACH-001835,MGH-ICC10-6,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,0.509,3.192
+ACH-001849,MGH-ICC9,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,2.544,0.917
+ACH-001959,CC-LP-1,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,7.433,-2.838
+ACH-001997,MGH-AOVC1,Ampulla of Vater,Ampullary Carcinoma,no,-2.641,-2.998
+ACH-002014,Mel270,Eye,Ocular Melanoma,no,0.383,0.091
+ACH-002066,HS-Sch-2,Peripheral Nervous System,Nerve Sheath Tumor,no,1.473,-1.494
+ACH-002083,NB69,Peripheral Nervous System,Neuroblastoma,no,7.437,1.767
+ACH-002239,H3118,Head and Neck,Salivary Carcinoma,no,-3.981,-5.616
+ACH-002261,KP-N-YS,Peripheral Nervous System,Neuroblastoma,no,7.071,1.784
+ACH-002400,21MT-1,Breast,Invasive Breast Carcinoma,no,-4.232,3.516
+ACH-002446,CCLF_UPGI_0005_T,Esophagus/Stomach,Esophagogastric Adenocarcinoma,yes,3.610,1.501
+ACH-002490,NCI-H1882,Lung,Lung Neuroendocrine Tumor,no,-0.109,-0.867
+ACH-002526,SNU-1327,Lung,Non-Small Cell Lung Cancer,no,-1.020,2.837
+ACH-002654,JVE-015,Bowel,Colorectal Adenocarcinoma,no,-2.460,4.470
+ACH-002782,NCC-UPS1-C1,Soft Tissue,Undifferentiated Pleomorphic Sarcoma/Malignant Fibrous Histiocytoma/High-Grade Spindle Cell Sarcoma,no,-0.034,-2.447
+ACH-003176,NRH-GCT1,Bone,Osteosarcoma,no,4.123,-0.817
+ACH-003190,NRH-UPS7,Soft Tissue,Undifferentiated Pleomorphic Sarcoma/Malignant Fibrous Histiocytoma/High-Grade Spindle Cell Sarcoma,no,-4.888,0.322
+ACH-000012,HCC-827,Lung,Non-Small Cell Lung Cancer,no,4.057,-2.103
+ACH-000013,ONCO-DG-1,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,0.607,-2.346
+ACH-000132,JHOS-2,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-1.414,0.472
+ACH-000151,JM1,Lymphoid,B-Cell Acute Lymphoblastic Leukemia,no,0.706,-4.014
+ACH-000206,C8166,Lymphoid,Non-Cancerous,no,3.688,1.171
+ACH-000246,SLR 23,Kidney,Renal Cell Carcinoma,no,0.833,0.094
+ACH-000264,Calu-6,Lung,Non-Small Cell Lung Cancer,no,-6.399,0.252
+ACH-000272,SLR 24,Kidney,Renal Cell Carcinoma,no,-3.468,0.583
+ACH-000293,KLE,Uterus,Endometrial Carcinoma,no,-12.762,-9.090
+ACH-000296,OUMS-23,Bowel,Colorectal Adenocarcinoma,no,-1.117,-1.116
+ACH-000303,SNU-5,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,1.768,2.480
+ACH-000345,KP-N-RT-BM-1,Peripheral Nervous System,Neuroblastoma,no,-2.713,-2.604
+ACH-000374,HCC1143,Breast,Invasive Breast Carcinoma,no,1.320,5.234
+ACH-000417,Panc 08.13,Pancreas,Pancreatic Adenocarcinoma,no,-4.572,2.645
+ACH-000431,NCI-H1694,Lung,Lung Neuroendocrine Tumor,no,-3.467,-4.111
+ACH-000442,RERF-LC-Sq1,Lung,Non-Small Cell Lung Cancer,no,-0.821,3.155
+ACH-000450,MEL-HO,Skin,Melanoma,no,3.238,-2.309
+ACH-000504,SNB75,CNS/Brain,Adult-Type Diffuse Glioma,no,-10.904,-4.544
+ACH-000505,RKN,Soft Tissue,Leiomyosarcoma,no,-9.492,-0.685
+ACH-000517,SNU-410,Pancreas,Pancreatic Adenocarcinoma,no,-4.923,-0.848
+ACH-000521,NCI-H2030,Lung,Non-Small Cell Lung Cancer,no,-6.002,1.594
+ACH-000551,K-562,Myeloid,Myeloproliferative Neoplasms,no,5.478,3.008
+ACH-000554,UACC-893,Breast,Invasive Breast Carcinoma,no,-10.901,4.290
+ACH-000559,NCI-H1836,Lung,Lung Neuroendocrine Tumor,no,-5.483,5.735
+ACH-000619,PE/CA-PJ15,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,5.528,-2.556
+ACH-000634,LN-340,CNS/Brain,Adult-Type Diffuse Glioma,no,-0.218,-4.339
+ACH-000645,JL-1,Pleura,Pleural Mesothelioma,no,-6.001,0.367
+ACH-000649,786-O,Kidney,Renal Cell Carcinoma,no,1.964,1.708
+ACH-000699,HCC1395,Breast,Invasive Breast Carcinoma,no,-7.860,5.637
+ACH-000700,NCI-H2882,Lung,Non-Small Cell Lung Cancer,no,-5.315,-6.942
+ACH-000713,Caov-3,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-0.906,5.762
+ACH-000722,SNU-C1,Bowel,Colorectal Adenocarcinoma,no,1.990,0.623
+ACH-000734,JHH-5,Liver,Hepatocellular Carcinoma,no,5.316,1.375
+ACH-000740,A-253,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-1.244,-2.844
+ACH-000746,GSS,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,-0.390,3.204
+ACH-000757,A427,Lung,Non-Small Cell Lung Cancer,no,-3.027,1.632
+ACH-000775,NCI-H727,Lung,Lung Neuroendocrine Tumor,no,0.514,0.062
+ACH-000777,KYSE-30,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,2.257,2.466
+ACH-000788,A2058,Skin,Melanoma,no,0.566,-0.460
+ACH-000835,GCT,Soft Tissue,Undifferentiated Pleomorphic Sarcoma/Malignant Fibrous Histiocytoma/High-Grade Spindle Cell Sarcoma,no,2.357,-2.274
+ACH-000851,MOR/CPR,Lung,Non-Small Cell Lung Cancer,no,1.721,-2.507
+ACH-000861,HOP-62,Lung,Non-Small Cell Lung Cancer,no,-2.652,-2.111
+ACH-000878,HCC-15,Lung,Non-Small Cell Lung Cancer,no,-3.912,10.337
+ACH-000881,MEL-JUSO,Skin,Melanoma,no,3.877,0.982
+ACH-000882,IGR-1,Skin,Melanoma,no,5.831,-0.827
+ACH-000885,TOV-21G,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,7.444,2.422
+ACH-000896,647-V,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,0.833,0.147
+ACH-000917,TE-4,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,2.100,-1.824
+ACH-000935,MDST8,Bowel,Colorectal Adenocarcinoma,no,1.869,-1.060
+ACH-000956,22Rv1,Prostate,Prostate Adenocarcinoma,no,1.273,6.653
+ACH-000976,HuCCT1,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,-2.333,2.168
+ACH-000997,HCT-15,Bowel,Colorectal Adenocarcinoma,no,5.154,-0.848
+ACH-001031,CHLA-266,CNS/Brain,Embryonal Tumor,no,5.084,2.573
+ACH-001036,CMK-11-5,Myeloid,Acute Myeloid Leukemia,no,3.977,4.798
+ACH-001067,F5,CNS/Brain,Meningothelial Tumor,no,5.562,3.429
+ACH-001107,KP-1N,Pancreas,Pancreatic Adenocarcinoma,no,-3.180,0.950
+ACH-001129,MONO-MAC-1,Myeloid,Acute Myeloid Leukemia,no,-5.691,-13.884
+ACH-001151,OVCAR-5,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-1.372,-1.352
+ACH-001233,VMRC-LCD,Lung,Non-Small Cell Lung Cancer,no,-1.769,0.914
+ACH-001278,BIN-67,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,5.016,-0.092
+ACH-001333,C-33 A,Cervix,Cervical Squamous Cell Carcinoma,no,2.044,0.161
+ACH-001400,SW 954,Vulva/Vagina,Squamous Cell Carcinoma of the Vulva/Vagina,no,-4.550,-0.910
+ACH-001421,WERI-Rb-1,Eye,Retinoblastoma,no,-5.004,5.724
+ACH-001451,BOKU,Cervix,Cervical Squamous Cell Carcinoma,no,-4.501,-4.647
+ACH-001459,C80,Bowel,Colorectal Adenocarcinoma,no,-1.492,-4.568
+ACH-001497,ESO51,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,-0.263,-1.165
+ACH-001521,HKA-1,Skin,Cutaneous Squamous Cell Carcinoma,no,-8.373,1.891
+ACH-001529,JAR,Uterus,Gestational Trophoblastic Disease,no,8.064,0.410
+ACH-001554,mel-202,Eye,Ocular Melanoma,no,3.221,-1.852
+ACH-001570,MM426,Skin,Melanoma,no,1.625,-0.144
+ACH-001578,NCCIT,Testis,Non-Seminomatous Germ Cell Tumor,no,3.146,-0.766
+ACH-001652,SKG-II,Cervix,Cervical Squamous Cell Carcinoma,no,-0.265,-1.947
+ACH-001688,UM-RC-7,Kidney,Renal Cell Carcinoma,no,-11.457,-1.220
+ACH-001765,Rh4,Soft Tissue,Rhabdomyosarcoma,no,4.455,-2.361
+ACH-001838,MGH-ICC12,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,-11.943,3.916
+ACH-001844,MGH-ICC4,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,1.301,-0.379
+ACH-001972,MM473,Skin,Melanoma,no,8.020,1.030
+ACH-002003,A-375_DAB_R,Skin,Melanoma,no,2.333,1.187
+ACH-002004,UACC-62_DAB_TRAM_R,Skin,Melanoma,no,-0.137,0.868
+ACH-002042,T3M-5,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-6.841,-0.580
+ACH-002077,Lu-165,Lung,Lung Neuroendocrine Tumor,no,-6.062,-1.711
+ACH-002084,MMAc,Skin,Melanoma,no,-2.841,0.997
+ACH-002210,ARH-77,Myeloid,Non-Cancerous,no,6.338,-9.080
+ACH-002250,JHU-022,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-1.900,-4.157
+ACH-002278,NB10,Peripheral Nervous System,Neuroblastoma,no,6.811,6.612
+ACH-002399,21NT,Breast,Invasive Breast Carcinoma,no,0.312,2.856
+ACH-002464,RPE1-ss6,Eye,Non-Cancerous,no,-13.955,3.277
+ACH-002511,M104325,Skin,Melanoma,no,-8.029,2.373
+ACH-002650,ETCC-016,Lung,Non-Small Cell Lung Cancer,no,-4.117,2.974
+ACH-002672,MAPAC-HS-77,Pancreas,Pancreatic Adenocarcinoma,no,0.024,1.978
+ACH-002780,NCC-ES1-C1,Bone,Ewing Sarcoma,no,-2.174,-4.907
+ACH-003273,CHRF-288-11,Myeloid,Acute Myeloid Leukemia,no,5.979,-1.927
+ACH-003573,C337,Bone,Osteosarcoma,no,-3.112,-0.443
+ACH-000001,NIH:OVCAR-3,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-4.231,-2.723
+ACH-000009,C2BBe1,Bowel,Colorectal Adenocarcinoma,no,-0.749,0.836
+ACH-000014,Hs 294T,Skin,Melanoma,no,2.868,2.127
+ACH-000040,U-118 MG,CNS/Brain,Adult-Type Diffuse Glioma,no,-6.475,-5.031
+ACH-000097,ZR-75-1,Breast,Invasive Breast Carcinoma,no,0.171,4.576
+ACH-000099,SIMA,Peripheral Nervous System,Neuroblastoma,no,4.708,2.961
+ACH-000116,OAW28,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-1.883,-2.942
+ACH-000153,NCI-H2052,Pleura,Pleural Mesothelioma,no,-5.732,-0.410
+ACH-000167,KE-97,Lymphoid,Mature B-Cell Neoplasms,no,2.878,-1.711
+ACH-000172,TM-87,Soft Tissue,Rhabdoid Cancer,no,1.345,2.932
+ACH-000191,BHT-101,Thyroid,Anaplastic Thyroid Cancer,no,1.237,5.020
+ACH-000226,SUP-M2,Lymphoid,Mature T and NK Neoplasms,no,5.378,-1.616
+ACH-000237,JHOM-1,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-6.503,3.661
+ACH-000260,SK-N-AS,Peripheral Nervous System,Neuroblastoma,no,1.902,-3.266
+ACH-000319,MPP 89,Pleura,Pleural Mesothelioma,no,-6.593,-6.349
+ACH-000325,SNU-620,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,5.130,-0.296
+ACH-000326,JURL-MK1,Myeloid,Myeloproliferative Neoplasms,no,6.381,-2.648
+ACH-000330,EFM-19,Breast,Invasive Breast Carcinoma,no,-0.799,6.838
+ACH-000338,SR-786,Lymphoid,Mature T and NK Neoplasms,no,0.417,0.482
+ACH-000348,RPMI-7951,Skin,Melanoma,no,-5.784,-2.706
+ACH-000362,MOLM-13,Myeloid,Acute Myeloid Leukemia,no,8.545,2.538
+ACH-000411,769-P,Kidney,Renal Cell Carcinoma,no,-0.755,0.524
+ACH-000471,Li-7,Liver,Hepatocellular Carcinoma,no,-1.027,-2.222
+ACH-000473,RT-112,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,-0.520,4.484
+ACH-000498,KO52,Myeloid,Acute Myeloid Leukemia,no,-2.456,-4.490
+ACH-000500,SNU-46,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-5.116,-7.657
+ACH-000627,LCLC-103H,Lung,Non-Small Cell Lung Cancer,no,-0.085,-0.745
+ACH-000665,SK-MES-1,Lung,Non-Small Cell Lung Cancer,no,-6.129,0.088
+ACH-000671,HuH-6,Liver,Hepatoblastoma,no,5.376,-1.093
+ACH-000695,COR-L47,Lung,Lung Neuroendocrine Tumor,no,-6.104,-3.322
+ACH-000701,RMUG-S,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-8.412,5.612
+ACH-000704,OAW42,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,1.562,4.781
+ACH-000721,HMC-1-8,Breast,Invasive Breast Carcinoma,no,4.429,-1.632
+ACH-000725,HCC202,Breast,Breast Ductal Carcinoma In Situ,no,-9.704,5.368
+ACH-000762,YD-38,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,0.411,0.290
+ACH-000769,LK-2,Lung,Non-Small Cell Lung Cancer,no,4.679,-1.061
+ACH-000778,HSC-3,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-6.828,4.590
+ACH-000781,NCI-H2023,Lung,Non-Small Cell Lung Cancer,no,3.937,-0.926
+ACH-000798,CL-40,Bowel,Colorectal Adenocarcinoma,no,-1.435,-2.535
+ACH-000810,SK-MEL-30,Skin,Melanoma,no,-2.419,-1.878
+ACH-000822,SK-MEL-24,Skin,Melanoma,no,-7.476,0.711
+ACH-000833,RH-30,Soft Tissue,Rhabdomyosarcoma,no,2.611,-2.739
+ACH-000871,NCI-H510,Lung,Lung Neuroendocrine Tumor,no,5.392,5.410
+ACH-000879,MFE-296,Uterus,Endometrial Carcinoma,no,2.337,-9.656
+ACH-000898,SNU-719,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,-1.954,-0.826
+ACH-000905,5637,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,1.809,-0.125
+ACH-000941,HEC-1-B,Uterus,Endometrial Carcinoma,no,-7.377,3.011
+ACH-000945,NCI-H650,Lung,Non-Small Cell Lung Cancer,no,-5.659,7.276
+ACH-000950,LoVo,Bowel,Colorectal Adenocarcinoma,no,4.086,3.330
+ACH-000968,COLO 792,Skin,Melanoma,no,3.627,-0.063
+ACH-000974,SNG-M,Uterus,Endometrial Carcinoma,no,3.381,2.581
+ACH-000977,LNCaP clone FGC,Prostate,Prostate Adenocarcinoma,no,6.560,1.985
+ACH-000983,KCL-22,Myeloid,Myeloproliferative Neoplasms,no,8.274,-1.832
+ACH-000985,LS411N,Bowel,Colorectal Adenocarcinoma,no,0.154,6.514
+ACH-001048,COV504,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-0.398,1.707
+ACH-001228,UPCI-SCC-152,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-5.999,-2.735
+ACH-001232,UW228,CNS/Brain,Embryonal Tumor,no,-1.504,-0.779
+ACH-001279,SCCOHT-1,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,6.328,3.858
+ACH-001306,8305C,Thyroid,Anaplastic Thyroid Cancer,no,-4.309,-3.851
+ACH-001328,A-431,Skin,Cutaneous Squamous Cell Carcinoma,no,1.583,-1.618
+ACH-001375,PACADD-119,Pancreas,Pancreatic Adenocarcinoma,no,-4.538,-2.622
+ACH-001442,A388,Skin,Cutaneous Squamous Cell Carcinoma,no,-2.766,-4.695
+ACH-001450,BLUE-1,Lymphoid,Mature B-Cell Neoplasms,no,6.261,-1.131
+ACH-001560,Mero-83,Pleura,Pleural Mesothelioma,no,-0.915,0.305
+ACH-001603,NH-12,Peripheral Nervous System,Neuroblastoma,no,2.937,7.800
+ACH-001648,Shmac 4,Prostate,Non-Cancerous,no,6.055,-2.497
+ACH-001656,SKNO-1,Myeloid,Acute Myeloid Leukemia,no,6.397,1.634
+ACH-001692,UPCI-SCC-040,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,5.774,-2.025
+ACH-001696,UPCI-SCC-111,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,1.414,-0.494
+ACH-001701,UPCI-SCC-200,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,3.002,8.391
+ACH-001735,SEMK2,Lymphoid,B-Cell Acute Lymphoblastic Leukemia,no,4.788,3.523
+ACH-001736,HB11;19,Lymphoid,B-Cell Acute Lymphoblastic Leukemia,no,9.940,-2.850
+ACH-001737,CCRF-HSB-2-DM,Lymphoid,T-Lymphoblastic Leukemia/Lymphoma,no,-0.141,-2.511
+ACH-001819,MFM-223,Breast,Invasive Breast Carcinoma,no,-5.301,3.564
+ACH-001993,NALM-16,Lymphoid,B-Cell Acute Lymphoblastic Leukemia,no,1.985,3.067
+ACH-002016,Mel290,Eye,Ocular Melanoma,no,-7.204,3.841
+ACH-002025,TT1TKB,Bowel,Colorectal Adenocarcinoma,no,4.740,1.523
+ACH-002043,Ca9-22,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,2.559,-2.738
+ACH-002045,HO-1-u-1,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,3.028,-1.296
+ACH-002046,HTMMT,Uterus,Endometrial Carcinoma,no,-2.335,0.069
+ACH-002106,ES5,Bone,Ewing Sarcoma,no,5.832,1.996
+ACH-002114,EW-16,Bone,Ewing Sarcoma,no,2.463,-0.418
+ACH-002150,LB1047-RCC,Kidney,Renal Cell Carcinoma,no,2.284,-3.690
+ACH-002179,OCUB-M,Breast,Invasive Breast Carcinoma,no,2.443,5.734
+ACH-002230,D-542MG,CNS/Brain,Adult-Type Diffuse Glioma,no,-9.747,0.195
+ACH-002462,RPE1-ss48,Eye,Non-Cancerous,no,-3.045,3.827
+ACH-002465,RPE1-ss119,Eye,Non-Cancerous,no,-1.663,-0.464
+ACH-002475,HAP1,Myeloid,Myeloproliferative Neoplasms,no,3.171,-2.076
+ACH-002530,SNU-977,Bowel,Colorectal Adenocarcinoma,no,-2.772,0.092
+ACH-002660,JVE-187,Bowel,Colorectal Adenocarcinoma,no,-0.885,4.007
+ACH-002925,UPMM3,Eye,Ocular Melanoma,no,-0.633,4.210
+ACH-003064,TE 130.T,Bone,Other,no,-2.567,1.109
+ACH-003184,NRH-LMS2,Soft Tissue,Leiomyosarcoma,no,-6.872,0.466
+ACH-000011,253J,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,-0.197,1.403
+ACH-000042,Panc 02.03,Pancreas,Pancreatic Adenocarcinoma,no,-6.110,4.421
+ACH-000045,MV4-11,Myeloid,Acute Myeloid Leukemia,no,8.770,3.332
+ACH-000052,A-673,Bone,Ewing Sarcoma,no,-3.812,-8.137
+ACH-000060,Panc 10.05,Pancreas,Pancreatic Adenocarcinoma,no,-4.280,2.302
+ACH-000070,697,Lymphoid,B-Cell Acute Lymphoblastic Leukemia,no,4.989,-8.555
+ACH-000139,Panc 03.27,Pancreas,Pancreatic Adenocarcinoma,no,-2.671,4.510
+ACH-000198,EOL-1,Myeloid,Acute Myeloid Leukemia,no,11.490,-0.759
+ACH-000211,Daoy,CNS/Brain,Embryonal Tumor,no,-2.432,-2.800
+ACH-000269,AM-38,CNS/Brain,Adult-Type Diffuse Glioma,no,-2.429,4.374
+ACH-000277,HCC1419,Breast,Invasive Breast Carcinoma,no,-4.611,-1.929
+ACH-000324,JHOC-5,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,1.617,1.284
+ACH-000378,NCI-H647,Lung,Non-Small Cell Lung Cancer,no,-1.172,-6.011
+ACH-000422,SNU-475,Liver,Hepatocellular Carcinoma,no,0.516,-0.000
+ACH-000438,Lu-65,Lung,Non-Small Cell Lung Cancer,no,-1.606,1.817
+ACH-000466,SNU-216,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,-4.749,0.488
+ACH-000491,NCI-H716,Bowel,Colorectal Adenocarcinoma,no,-2.348,7.937
+ACH-000544,OE21,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,1.950,-2.839
+ACH-000556,SIHA,Cervix,Cervical Squamous Cell Carcinoma,no,-1.354,0.255
+ACH-000561,T.T,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,-0.138,-2.141
+ACH-000581,SNU-16,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,1.201,-3.725
+ACH-000588,KMS-26,Lymphoid,Mature B-Cell Neoplasms,no,7.513,4.227
+ACH-000589,NCI-H1437,Lung,Non-Small Cell Lung Cancer,no,2.624,-3.018
+ACH-000593,BC-3C,Bladder/Urinary Tract,Bladder Urothelial Carcinoma,no,0.818,-0.728
+ACH-000605,TE-6,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,-1.857,-2.624
+ACH-000606,PE/CA-PJ34 (clone C12),Head and Neck,Head and Neck Squamous Cell Carcinoma,no,2.457,0.280
+ACH-000655,SF268,CNS/Brain,Adult-Type Diffuse Glioma,no,-2.376,-2.125
+ACH-000662,COR-L23,Lung,Non-Small Cell Lung Cancer,no,3.201,1.852
+ACH-000677,SW 1573,Lung,Non-Small Cell Lung Cancer,no,-2.266,1.704
+ACH-000684,KMRC-1,Kidney,Renal Cell Carcinoma,no,-2.751,8.308
+ACH-000714,KMS-11,Lymphoid,Mature B-Cell Neoplasms,no,3.583,3.962
+ACH-000716,TT2609-C02,Thyroid,Well-Differentiated Thyroid Cancer,no,6.921,0.149
+ACH-000756,GI-1,CNS/Brain,Diffuse Glioma,no,2.296,-2.777
+ACH-000765,WM983B,Skin,Melanoma,no,-0.249,1.790
+ACH-000838,AMO-1,Lymphoid,Mature B-Cell Neoplasms,no,0.677,-0.806
+ACH-000864,COLO 684,Uterus,Endometrial Carcinoma,no,-0.194,-5.890
+ACH-000866,NCI-H1048,Lung,Lung Neuroendocrine Tumor,no,6.637,-0.255
+ACH-000873,KYSE-270,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,3.106,0.006
+ACH-000888,NCI-H1793,Lung,Non-Small Cell Lung Cancer,no,0.197,-0.279
+ACH-000913,ESS-1,Uterus,Uterine Sarcoma/Mesenchymal,no,3.591,0.270
+ACH-000916,NCI-H1573,Lung,Non-Small Cell Lung Cancer,no,-5.648,0.960
+ACH-000948,23132/87,Esophagus/Stomach,Esophagogastric Adenocarcinoma,no,2.898,-0.210
+ACH-000961,Ishikawa (Heraklio) 02 ER-,Uterus,Endometrial Carcinoma,no,0.958,0.264
+ACH-000975,HCC2450,Lung,Non-Small Cell Lung Cancer,no,-1.392,-1.187
+ACH-000984,HEC-6,Uterus,Endometrial Carcinoma,no,-5.550,7.047
+ACH-001021,C3A,Liver,Hepatoblastoma,no,4.916,-0.718
+ACH-001145,OC 316,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,3.807,2.067
+ACH-001227,UPCI-SCC-090,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-5.357,-1.955
+ACH-001274,SW982,Soft Tissue,Synovial Sarcoma,no,1.210,2.068
+ACH-001340,COV413A,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,0.389,-1.459
+ACH-001341,DoTc2 4510,Cervix,Mixed Cervical Carcinoma,no,-2.579,-0.521
+ACH-001346,H103,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,0.799,-0.091
+ACH-001356,MB-1,Thyroid,Anaplastic Thyroid Cancer,no,-9.958,0.850
+ACH-001422,WPE1-NA22,Prostate,Non-Cancerous,no,-11.490,5.753
+ACH-001454,C10,Bowel,Colorectal Adenocarcinoma,no,-5.461,7.271
+ACH-001518,HEC-116,Uterus,Endometrial Carcinoma,no,-9.037,4.936
+ACH-001548,LS,Peripheral Nervous System,Neuroblastoma,no,-3.524,-7.992
+ACH-001552,MCC26,Skin,Merkel Cell Carcinoma,no,-9.298,-4.660
+ACH-001558,Mero-48a,Pleura,Pleural Mesothelioma,no,-0.330,3.487
+ACH-001563,MM127,Skin,Melanoma,no,-5.348,1.829
+ACH-001628,PEA1,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-2.174,-0.300
+ACH-001632,PEO4,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-11.340,3.345
+ACH-001687,UM-RC-3,Kidney,Renal Cell Carcinoma,no,3.527,2.018
+ACH-001691,UPCI-SCC-029A,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,-2.242,-0.785
+ACH-001699,UPCI-SCC-131,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,7.347,0.976
+ACH-001848,MGH-ICC8,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,-1.067,1.535
+ACH-001852,HKGZ-CC,Biliary Tract,Intraductal Papillary Neoplasm of the Bile Duct,no,5.350,-2.617
+ACH-001970,MM253,Skin,Melanoma,no,0.838,4.668
+ACH-001982,NZM3,Skin,Melanoma,no,3.882,0.963
+ACH-001990,NZM7,Skin,Melanoma,no,6.704,-0.585
+ACH-002015,Mel285,Eye,Ocular Melanoma,no,0.115,0.802
+ACH-002020,SKG-IIIa,Cervix,Cervical Squamous Cell Carcinoma,no,-2.219,1.387
+ACH-002030,Sa3,Head and Neck,Head and Neck Squamous Cell Carcinoma,no,3.659,-0.251
+ACH-002039,PK-8,Pancreas,Pancreatic Adenocarcinoma,no,0.548,5.194
+ACH-002041,HOTHC,Thyroid,Anaplastic Thyroid Cancer,no,-2.159,-1.930
+ACH-002181,OVCA420,Ovary/Fallopian Tube,Ovarian Epithelial Tumor,no,-2.487,7.098
+ACH-002214,BC-1,Lymphoid,Mature B-Cell Neoplasms,no,11.043,1.475
+ACH-002228,D-423MG,CNS/Brain,Adult-Type Diffuse Glioma,no,6.451,-1.541
+ACH-002233,DIFI,Bowel,Colorectal Adenocarcinoma,no,-1.108,6.061
+ACH-002243,HCE-4,Esophagus/Stomach,Esophageal Squamous Cell Carcinoma,no,-0.566,-10.785
+ACH-002257,KINGS-1,CNS/Brain,Adult-Type Diffuse Glioma,no,-2.558,-1.307
+ACH-002304,SK-MG-1,CNS/Brain,Adult-Type Diffuse Glioma,no,5.590,-1.315
+ACH-002433,CCLF_PEDS_0019_T,Bone,Osteosarcoma,yes,-0.477,-1.810
+ACH-002467,RPE1-ss51,Eye,Non-Cancerous,no,-2.654,1.926
+ACH-002508,WM3211,Skin,Melanoma,no,-3.603,3.273
+ACH-002531,SNU-2535,Lung,Non-Small Cell Lung Cancer,no,-2.011,5.759
+ACH-002535,SNU-254,Bowel,Colorectal Adenocarcinoma,no,-0.058,4.511
+ACH-002659,JVE-127,Bowel,Colorectal Adenocarcinoma,no,4.696,-0.256
+ACH-002688,OS457,Bone,Osteosarcoma,no,-4.592,0.669
+ACH-002693,S462,Peripheral Nervous System,Nerve Sheath Tumor,no,2.423,3.929
+ACH-003178,NRH-OS2,Bone,Osteosarcoma,no,-2.918,0.239
+ACH-003180,NRH-UPS2,Soft Tissue,Undifferentiated Pleomorphic Sarcoma/Malignant Fibrous Histiocytoma/High-Grade Spindle Cell Sarcoma,no,-4.228,-0.763

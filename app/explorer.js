@@ -20,6 +20,11 @@ const views = {
     description: "Compare recorded ingredient presence across culture media.",
     source: "Open media matrix · 1 = recorded present · 0 = not recorded",
   },
+  embedding: {
+    title: "Model embedding", url: "/embedding.csv",
+    description: "Explore screened cell lines in a 2D projection of their CRISPR gene dependencies. Nearby models share dependency profiles.",
+    source: "DepMap Public release · first two principal components of CRISPRGeneEffect (Chronos). Point color is Oncotree lineage; outlined points are in the verified catalog. Distances are a linear summary and understate nonlinear structure; axes have no units.",
+  },
   literature: {
     title: "Literature evidence",
     description: "Inspect the sources behind a review and record your assessment.",
@@ -75,7 +80,7 @@ let worker = null;
 let review = null;
 let revision = 0;
 let lastLineage = "All lineages";
-const kinds = {formats:"Verified catalog", screening:"Predicted response", metastasis:"Measured in mice", media:"Recorded ingredients", literature:"Evidence review"};
+const kinds = {formats:"Verified catalog", screening:"Predicted response", metastasis:"Measured in mice", media:"Recorded ingredients", embedding:"Dependency map", literature:"Evidence review"};
 
 async function loadAsset(url) {
   if (window.assets) return window.assets[url];
@@ -176,10 +181,84 @@ function draw(headers, data, count) {
   chart.scrollTop = 0;
 }
 
+function lineageColor(name) {
+  let hash = 7;
+  for (const ch of name) hash = (hash * 31 + ch.codePointAt(0)) % 100003;
+  return "hsl(" + hash % 360 + ",56%,42%)";
+}
+
+function renderEmbedding(filter) {
+  if (!rows.length) return;
+  $("search").placeholder = "Find cell line, lineage or disease…";
+  $("source").textContent = views.embedding.source;
+  $("download").hidden = false;
+  $("legend").hidden = $("paging").hidden = true;
+  const lineage = $("lineage").value;
+  const data = rows.slice(1);
+  const match = (row) => (lineage === "All lineages" || row[2] === lineage) &&
+    (!filter || (row[1] + " " + row[2] + " " + row[3]).toLowerCase().includes(filter));
+  const shown = data.filter(match).length;
+  $("page").textContent = shown.toLocaleString() + " of " + data.length.toLocaleString() + " screened models";
+  const chart = $("chart");
+  chart.replaceChildren();
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  const width = 960, height = 580, pad = 26;
+  svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+  svg.setAttribute("class", "embedding");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Two-dimensional embedding of CRISPR gene dependencies");
+  const xs = data.map(row => Number(row[5])), ys = data.map(row => Number(row[6]));
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const sx = v => pad + (v - x0) / (x1 - x0 || 1) * (width - 2 * pad);
+  const sy = v => height - pad - (v - y0) / (y1 - y0 || 1) * (height - 2 * pad);
+  const tip = element("div");
+  tip.id = "tooltip";
+  tip.hidden = true;
+  for (const row of data) {
+    const dot = document.createElementNS(ns, "circle");
+    const cx = sx(Number(row[5])), cy = sy(Number(row[6]));
+    dot.setAttribute("cx", cx.toFixed(1));
+    dot.setAttribute("cy", cy.toFixed(1));
+    dot.setAttribute("r", row[4] === "yes" ? 5.5 : 3.2);
+    dot.setAttribute("fill", lineageColor(row[2]));
+    dot.setAttribute("class", "dot" + (match(row) ? "" : " lighter") + (row[4] === "yes" ? " catalog" : ""));
+    dot.onmouseenter = () => {
+      tip.replaceChildren(element("strong", row[1] || row[0]), element("div", row[2]), element("div", row[3]),
+        element("small", row[0] + (row[4] === "yes" ? " · In verified catalog" : "")));
+      tip.hidden = false;
+      const box = svg.getBoundingClientRect();
+      tip.style.left = Math.min(cx / width * box.width + 18, Math.max(0, box.width - 250)) + "px";
+      tip.style.top = (cy / height * box.height + chart.scrollTop + 14) + "px";
+    };
+    dot.onmouseleave = () => { tip.hidden = true; };
+    svg.append(dot);
+  }
+  chart.append(svg, tip);
+  const counts = new Map();
+  for (const row of data) counts.set(row[2], (counts.get(row[2]) || 0) + 1);
+  const swatches = element("div");
+  swatches.className = "swatches";
+  for (const [name, count] of [...counts.entries()].sort((a, b) => b[1] - a[1])) {
+    const item = element("button", name + " " + count);
+    const mark = element("i");
+    mark.style.backgroundColor = lineageColor(name);
+    item.prepend(mark);
+    item.setAttribute("aria-pressed", String(lineage === name));
+    item.onclick = () => {
+      lastLineage = $("lineage").value = lineage === name ? "All lineages" : name;
+      render();
+    };
+    swatches.append(item);
+  }
+  chart.append(swatches);
+}
+
 function render() {
   const filter = $("search").value.toLowerCase().trim();
   const offset = page * pageSize;
   if (active === "literature") return renderReview();
+  if (active === "embedding") return renderEmbedding(filter);
   const local = imported && mode === "table";
   $("search").placeholder = local ? "Find model or drug…" : active === "media" ? "Find medium…" : "Find cancer type…";
   $("source").textContent = local ? "Local screening predictions · " + imported : views[active].source;
@@ -378,11 +457,13 @@ async function select(view) {
     if (request !== generation) return;
     rows = parseCsv(csv);
     download(csv, view + ".csv");
-    if (view === "formats") {
+    if (view === "formats" || view === "embedding") {
       $("lineages").hidden = false;
-      const names = new Set(rows.slice(1).map(row => row[0]));
-      $("lineage").replaceChildren(...Array.from(names, name => new Option(name, name)));
+      const names = new Set(rows.slice(1).map(row => row[view === "formats" ? 0 : 2]));
+      const options = view === "formats" ? Array.from(names) : ["All lineages", ...Array.from(names).sort()];
+      $("lineage").replaceChildren(...options.map(name => new Option(name, name)));
       $("lineage").value = names.has(lastLineage) ? lastLineage : "All lineages";
+      if (view === "embedding") $("search-label").hidden = false;
     } else {
       $("search-label").hidden = $("modes").hidden = false;
     }
