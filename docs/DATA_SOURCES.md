@@ -30,6 +30,25 @@ release) into `data/public/depmap/`:
 
 CC BY 4.0; cite the release.
 
+### DepMap mapping guide
+
+From the DepMap release documentation: how each data file joins back to
+`Model.csv`, which holds the lineage and cell line/patient metadata.
+
+| Data files | Mapping file | Notes |
+|---|---|---|
+| CRISPR files indexed by Model ID (`ACH-xxxxxx`) | `CRISPRScreenMap.csv` | Identifies which Screen IDs are collapsed to represent each Model in files indexed by Model ID |
+| CRISPR files indexed by Screen ID (`SC-xxxxx…`) | `ScreenSequenceMap.csv` | |
+| Omics data files | `OmicsProfile.csv` | See note below |
+| PRISM (`Viability_matrix.csv`) | `Model_annotations.csv` | |
+
+All four mapping files resolve to `ModelID` in `Model.csv`.
+
+Omics note: to identify which sequencing output represents each Model, filter by
+`IsDefaultEntryForModel == Yes`; for each ModelCondition, filter by
+`IsDefaultEntryForMC == Yes`. The complete set of omics metadata and ID mappings
+is in `OmicsProfiles.csv`.
+
 ## 3. Historical archive (private, local only)
 
 Internal documents are kept in `data/private/` and are never committed.

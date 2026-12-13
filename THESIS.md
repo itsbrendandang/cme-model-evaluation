@@ -5,8 +5,7 @@
 ## The problem
 
 Research labs turn patient tumors into living cancer models, then grow them, sequence
-them and screen them against drugs. Those results tell you which treatments a cancer
-might respond to.
+them and screen them against drugs. Researchers can use those results to choose models for follow-up studies.
 
 Today the first users of that work are usually pharmaceutical partners. The public,
 including the patients whose tissue made the models possible, waits for publications,
@@ -23,8 +22,7 @@ no published screens. A family researching their own diagnosis has nowhere to st
    takes and where it fails, so more labs can make models of rare cancers.
 2. **Open media recipes.** Machine-readable compositions so anyone can reproduce the
    conditions.
-3. **AI drug screening.** Predict which drugs a cancer model, and by extension a
-   patient's tumor type and mutations, is likely to respond to, using public screens
+3. **AI drug screening.** Estimate drug response in research models using public screens
    (GDSC now; DepMap and PRISM next).
 4. **A local, open-source assistant.** Runs on your own computer with an open-weight
    model, so your medical data never leaves your machine. It helps you understand your

@@ -18,6 +18,7 @@ import csv
 import io
 import pathlib
 import sys
+import tempfile
 import urllib.request
 
 API = "https://depmap.org/portal/download/api/downloads"
@@ -42,16 +43,23 @@ def main(names: list[str]) -> None:
     # Listing is newest-first; keep the first release name we see.
     latest = public[0]["release"]
     print(f"latest release: {latest}")
-    for name in names:
-        match = next((row for row in public if row["release"] == latest and row["filename"] == name), None)
-        if not match:
-            print(f"skip {name}: not in {latest}")
-            continue
-        dest = OUT / name
-        print(f"downloading {name} ...")
-        urllib.request.urlretrieve(match["url"], dest)
-        print(f"saved {dest} ({dest.stat().st_size:,} bytes)")
-    (OUT / "RELEASE.txt").write_text(latest + "\n")
+    available = {r["filename"]: r["url"] for r in public if r["release"] == latest}
+    missing = [name for name in names if name not in available or pathlib.Path(name).name != name]
+    if missing:
+        sys.exit(f"Missing or invalid files for {latest}: {missing}")
+    with tempfile.TemporaryDirectory(dir=OUT) as temp:
+        stage = pathlib.Path(temp)
+        for name in dict.fromkeys(names):
+            dest = stage / name
+            urllib.request.urlretrieve(available[name], dest)
+            with dest.open("rb") as stream:
+                prefix = stream.read(512).lstrip().lower()
+            if not prefix or prefix.startswith((b"<html", b"<!doctype")):
+                sys.exit(f"Invalid download for {name}")
+        (stage / "RELEASE.txt").write_text(latest + "\n")
+        for name in dict.fromkeys(names):
+            (stage / name).replace(OUT / name)
+        (stage / "RELEASE.txt").replace(OUT / "RELEASE.txt")
 
 
 if __name__ == "__main__":

@@ -102,25 +102,25 @@ predicted from cancer type only (DepMap mutation data not yet loaded), so this r
 
 | cancer type | pred_met_brain | pred_met_lung | pred_met_liver | pred_met_bone | pred_met_kidney | pred_met_all5 | catalog_models |
 |---|---|---|---|---|---|---|---|
-| Melanoma | -2.25 | -1.68 | -2.06 | -2.24 | -1.92 | -0.95 | 94 |
-| Pancreatic Carcinoma | -2.72 | -2.03 | -2.66 | -2.51 | -2.45 | -1.42 | 176 |
-| Colorectal Carcinoma | -2.81 | -2.47 | -2.67 | -2.53 | -2.57 | -1.61 | 26 |
+| Melanoma | -2.25 | -1.68 | -2.06 | -2.24 | -1.92 | -0.95 | 70 |
+| Pancreatic Carcinoma | -2.72 | -2.03 | -2.66 | -2.51 | -2.45 | -1.42 | 90 |
+| Colorectal Carcinoma | -2.81 | -2.47 | -2.67 | -2.53 | -2.57 | -1.61 | 14 |
 | Thyroid Gland Carcinoma | -3.04 | -2.46 | -2.58 | -2.67 | -2.60 | -1.64 | 10 |
-| Ewing's Sarcoma | -2.94 | -2.56 | -2.51 | -2.78 | -2.63 | -1.67 | 53 |
-| Other Sarcomas | -3.01 | -2.64 | -2.57 | -2.72 | -2.60 | -1.71 | 195 |
-| Non-Small Cell Lung Carcinoma | -2.92 | -2.67 | -2.61 | -2.90 | -2.74 | -1.72 | 61 |
+| Ewing's Sarcoma | -2.94 | -2.56 | -2.51 | -2.78 | -2.63 | -1.67 | 21 |
+| Other Sarcomas | -3.01 | -2.64 | -2.57 | -2.72 | -2.60 | -1.71 | 71 |
+| Non-Small Cell Lung Carcinoma | -2.92 | -2.67 | -2.61 | -2.90 | -2.74 | -1.72 | 33 |
 | Endometrial Carcinoma | -3.17 | -2.91 | -2.63 | -2.95 | -2.92 | -1.79 | 2 |
 | Ovarian Carcinoma | -3.07 | -2.69 | -2.74 | -2.81 | -2.63 | -1.83 | 15 |
-| Osteosarcoma | -3.00 | -2.86 | -2.80 | -2.96 | -2.64 | -1.84 | 28 |
-| Neuroblastoma | -3.02 | -2.80 | -2.70 | -2.94 | -2.75 | -1.87 | 102 |
-| Gastric Carcinoma | -2.98 | -2.68 | -2.95 | -2.73 | -2.83 | -1.89 | 130 |
-| Other Solid Cancers | -3.12 | -2.84 | -2.87 | -2.92 | -2.78 | -1.93 | 368 |
+| Osteosarcoma | -3.00 | -2.86 | -2.80 | -2.96 | -2.64 | -1.84 | 8 |
+| Neuroblastoma | -3.02 | -2.80 | -2.70 | -2.94 | -2.75 | -1.87 | 30 |
+| Gastric Carcinoma | -2.98 | -2.68 | -2.95 | -2.73 | -2.83 | -1.89 | 82 |
+| Other Solid Cancers | -3.12 | -2.84 | -2.87 | -2.92 | -2.78 | -1.93 | 176 |
 | Head and Neck Carcinoma | -3.27 | -2.70 | -3.15 | -3.03 | -2.70 | -1.94 | 6 |
-| Small Cell Lung Carcinoma | -3.17 | -2.87 | -2.82 | -2.96 | -2.89 | -2.02 | 47 |
-| Breast Carcinoma | -3.11 | -3.00 | -3.03 | -3.04 | -2.97 | -2.09 | 15 |
+| Small Cell Lung Carcinoma | -3.17 | -2.87 | -2.82 | -2.96 | -2.89 | -2.02 | 15 |
+| Breast Carcinoma | -3.11 | -3.00 | -3.03 | -3.04 | -2.97 | -2.09 | 13 |
 | Hepatocellular Carcinoma | -3.16 | -3.07 | -2.94 | -2.98 | -2.91 | -2.14 | 1 |
-| Glioma | -3.23 | -3.15 | -3.03 | -3.10 | -2.91 | -2.18 | 85 |
-| Kidney Carcinoma | -3.36 | -3.09 | -3.13 | -3.13 | -2.93 | -2.28 | 43 |
+| Glioma | -3.23 | -3.15 | -3.03 | -3.10 | -2.91 | -2.18 | 77 |
+| Kidney Carcinoma | -3.36 | -3.09 | -3.13 | -3.13 | -2.93 | -2.28 | 31 |
 
 ## Caveats
 

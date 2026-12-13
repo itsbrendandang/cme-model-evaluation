@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "question": "Did this illustrative study compare two model formats?",
+  "provider": "Synthetic example",
+  "hit_count": 1,
+  "papers": [{
+    "source": "example", "id": "1", "title": "Example of an incomplete comparison (fictional)",
+    "passages": [{"location": "Example abstract", "text": "The authors reported one format and did not evaluate a second format."}],
+    "assessment": {"status": "needs_human_review", "label": "insufficient", "quote": "The authors reported one format and did not evaluate a second format."}
+  }]
+}

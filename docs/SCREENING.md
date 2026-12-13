@@ -105,10 +105,10 @@ sanity check that the model learns real biology.
 
 ## Virtual screen of the verified model catalog
 
-All 765 catalog models screened in silico against 295 drugs
-(225,675 predictions). 0 models used DepMap mutation calls;
+All 765 catalog records screened in silico against 295 drugs
+(225,675 predictions). 0 records used DepMap mutation calls;
 the rest used cancer type with expected mutation rates.
-138 models have at least one predicted hit among the well-predicted drugs.
+138 distinct model IDs have at least one predicted hit among the well-predicted drugs.
 
 ![heatmap](screening/virtual_screen_heatmap.png)
 

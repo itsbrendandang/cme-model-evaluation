@@ -99,6 +99,8 @@ def main() -> None:
             r.update({"sop": sop, "medium": medium})
         allrows += rows
         print(f"{medium:45s} {len(rows):3d} reagents")
+    if not allrows:
+        raise SystemExit(f"No readable recipes in {SRC}. Supply <SOP>_<medium>.pdf files and install pdftotext.")
     comp = pd.DataFrame(allrows)[["medium", "sop", "reagent", "type", "final_concentration",
                                   "manufacturer", "catalog_no", "reagent_raw"]]
     comp["medium_full_name"] = comp["medium"].map(full_names)
