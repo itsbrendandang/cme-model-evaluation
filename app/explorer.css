@@ -77,7 +77,9 @@ button:disabled{opacity:.45;cursor:default}
 summary{font-weight:600}
 #chart details{padding:16px 0;border-bottom:1px solid var(--line)}
 blockquote{border-left:3px solid #8c78dc;padding:4px 14px;margin:14px 0;white-space:pre-wrap}
-#status{color:#91420c}
+#status{color:var(--muted)}
+#error:not(:empty){color:#a3201b;background:#fdecea;border:1px solid #f3b8b3;border-radius:8px;padding:8px 12px}
+#error:not(:empty)::before{content:"Error: ";font-weight:650}
 :focus-visible{outline:2px solid var(--purple);outline-offset:1px}
 @media(max-width:860px){body{display:block}aside{padding:14px;gap:12px}nav{display:flex;overflow:auto;gap:5px}nav button{white-space:nowrap;width:auto}nav h2,.local{display:none}main{padding:22px 14px}#summary{grid-template-columns:1fr 1fr;gap:12px 0}#summary div:nth-child(3){border:0}.toolbar{padding:12px}a[download]{margin-left:0}#chart{padding:0 8px}select{min-width:120px;margin:0}tbody th{max-width:145px;white-space:normal}}
 #chart details summary{padding:5px 0}

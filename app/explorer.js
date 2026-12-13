@@ -106,6 +106,12 @@ function setDirty(value) {
 
 const discard = () => !dirty || confirm("Discard unsaved review decisions? Choose Cancel, then Save review to keep them.");
 
+// Loading progress and errors use separate live regions so they are never confused.
+function report(loading = "", error = "") {
+  $("status").textContent = loading;
+  $("error").textContent = error;
+}
+
 function pagination(count, unit) {
   const pages = Math.max(1, Math.ceil(count / pageSize));
   $("page").textContent = count ? count.toLocaleString() + " " + unit : "No matching results";
@@ -372,19 +378,19 @@ function importScreen(file) {
   imported = null;
   $("table").textContent = "Data table";
   changeMode("heat");
-  $("status").textContent = "Reading local screening records…";
+  report("Reading local screening records…");
   const code = parseCsv.toString() + "\n(" + screeningReader.toString() + ")()";
   const url = URL.createObjectURL(new Blob([code], {type:"text/javascript"}));
   worker = new Worker(url);
   URL.revokeObjectURL(url);
-  worker.onerror = () => { $("status").textContent = "Could not read this screening file."; };
+  worker.onerror = () => report("", "Could not read this screening file.");
   worker.onmessage = ({data}) => {
     if (data.error) {
-      $("status").textContent = data.error;
+      report("", data.error);
       render();
     } else if (data.ready) {
       imported = file.name + (data.legacy ? " · Legacy export. Repeated IDs may inflate counts." : "");
-      $("status").textContent = "";
+      report();
       $("table").textContent = "Model records";
       $("search").value = "";
       changeMode("table");
@@ -486,12 +492,12 @@ async function select(view) {
   for (const id of ["lineages","summary","modes","search-label","paging","download","legend","import","example"]) $(id).hidden = true;
   $("table").textContent = "Data table";
   $("download").textContent = view === "literature" ? "Save review ↓" : "Download CSV ↓";
-  $("status").textContent = "Loading…";
+  report("Loading…");
   try {
     if (view === "literature") {
       $("import").hidden = $("example").hidden = false;
       $("import").textContent = "Open review JSON";
-      $("status").textContent = "";
+      report();
       $("chart").append(element("p","Load a fictional example or open a local review. Save decisions before leaving this view."));
       return;
     }
@@ -513,10 +519,10 @@ async function select(view) {
       $("import").hidden = false;
       $("import").textContent = "Open model CSV";
     }
-    $("status").textContent = "";
+    report();
     changeMode(view === "formats" ? "table" : "heat");
   } catch (error) {
-    if (request === generation) $("status").textContent = error.message;
+    if (request === generation) report("", error.message);
   }
 }
 
@@ -532,15 +538,16 @@ $("import").onclick = () => {
 };
 async function loadReview(file) {
   const request = ++generation;
+  report("Loading review…");
   try {
     if (file?.size > 12 * 1024 * 1024) throw new Error("Choose a review smaller than 12 MiB.");
     const text = file ? await file.text() : await loadAsset("/example.json");
     if (request === generation) {
       openReview(JSON.parse(text));
-      $("status").textContent = "";
+      report();
     }
   } catch (error) {
-    if (request === generation) $("status").textContent = error.message;
+    if (request === generation) report("", error.message);
   }
 }
 $("file").onchange = () => {
