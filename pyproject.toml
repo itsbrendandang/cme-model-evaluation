@@ -1,0 +1,9 @@
+[project]
+name = "cme-model-evaluation"
+version = "0.1.0"
+description = "Cancer model evaluation pipeline, local explorer, and literature evidence backend"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -49,8 +49,8 @@ Search Europe PMC for evidence about a cell model and target, optionally extract
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-brew install poppler
+pip install -r requirements.txt    # or: pip install -r requirements.lock.txt (pinned)
+brew install poppler               # Linux: sudo apt-get install poppler-utils
 cp .env.example .env               # fill in catalog source URLs
 
 python scripts/fetch_catalog.py
