@@ -14,15 +14,23 @@ data/public/cmp/
 data/derived/*
 !data/derived/README.md
 
-# Local config
+# Local config and credentials
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.bundle
 
 # Python / tooling
 .venv/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+.pytest_cache/
 .DS_Store
+Thumbs.db
+Desktop.ini
 data/public/metmap/*
 !data/public/metmap/README.md
 
