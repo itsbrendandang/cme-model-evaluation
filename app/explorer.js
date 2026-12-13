@@ -78,6 +78,7 @@ function parseCsv(text) {
 let imported = null;
 let worker = null;
 let review = null;
+let dirty = false;
 let revision = 0;
 let lastLineage = "All lineages";
 const kinds = {formats:"Verified catalog", screening:"Predicted response", metastasis:"Measured in mice", media:"Recorded ingredients", embedding:"Dependency map", literature:"Evidence review"};
@@ -96,6 +97,14 @@ function download(text, name, type = "text/csv") {
   link.download = name;
   link.hidden = false;
 }
+
+function setDirty(value) {
+  dirty = value;
+  $("download").classList.toggle("dirty", value);
+  $("download").textContent = "Save review ↓" + (value ? " · unsaved changes" : "");
+}
+
+const discard = () => !dirty || confirm("Discard unsaved review decisions? Choose Cancel, then Save review to keep them.");
 
 function pagination(count, unit) {
   const pages = Math.max(1, Math.ceil(count / pageSize));
@@ -394,6 +403,7 @@ function openReview(data) {
   }
   review = data;
   page = 0;
+  setDirty(false);
   renderReview();
 }
 
@@ -434,6 +444,7 @@ function renderReview() {
     const save = () => {
       paper.decision = {value:choice.value, notes:notes.value};
       download(JSON.stringify(review,null,2), "review-decisions.json", "application/json");
+      setDirty(true);
     };
     choice.onchange = notes.oninput = save;
     box.append(choice, notes);
@@ -452,6 +463,8 @@ function changeMode(value) {
 }
 
 async function select(view) {
+  if (!discard()) return;
+  setDirty(false);
   const request = ++generation;
   worker?.terminate();
   worker = imported = review = null;
@@ -512,6 +525,7 @@ document.querySelectorAll("[data-view]").forEach(button =>
 $("heat").onclick = () => changeMode("heat");
 $("table").onclick = () => changeMode("table");
 $("import").onclick = () => {
+  if (!discard()) return;
   $("file").accept = active === "literature" ? ".json" : ".csv";
   $("file").value = "";
   $("file").click();
@@ -533,7 +547,13 @@ $("file").onchange = () => {
   const file = $("file").files[0];
   if (file) active === "literature" ? loadReview(file) : importScreen(file);
 };
-$("example").onclick = () => loadReview(null);
+$("example").onclick = () => discard() && loadReview(null);
+$("download").onclick = () => { if (dirty) setDirty(false); };
+addEventListener("beforeunload", (event) => {
+  if (!dirty) return;
+  event.preventDefault();
+  event.returnValue = "";
+});
 $("search").oninput = () => { page = 0; render(); };
 $("prev").onclick = () => { page--; render(); };
 $("next").onclick = () => { page++; render(); };

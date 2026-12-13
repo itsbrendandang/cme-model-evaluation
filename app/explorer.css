@@ -32,6 +32,7 @@ p{margin:8px 0;color:var(--muted);max-width:85ch}
 select{margin-left:8px;max-width:100%;min-width:175px}
 a{color:var(--purple)}
 a[download]{margin-left:auto;text-decoration:none}
+a[download].dirty{border-color:#c2410c;color:#8a3b00;font-weight:600}
 #modes{background:#f1f0f5;padding:3px;border-radius:9px;gap:2px}
 #modes button{background:transparent;border:0;padding:6px 10px}
 #modes button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #2222}
