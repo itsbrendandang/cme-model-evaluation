@@ -135,13 +135,37 @@ function rateCell(cell, row) {
   if (known < 5) cell.append(element("small", "Fewer than 5"));
 }
 
+// Quantized heatmap steps: [fill, text]. Each text color passes WCAG AA (≥ 4.5:1) on its fill.
+// WCAG 2 relative-luminance contrast, text white or ink #24232c:
+//   signed  #285890/white 7.27 · #c5d8ee/ink 10.68 · #f3f3f6/ink 14.03 · #f6cfbf/ink 10.80 · #a83c18/white 6.32
+//   purple  #f1effb/ink 13.67 · #d6cef3/ink 10.34 · #b3a4e8/ink 6.95 · #6a50c4/white 5.90 · #3f2590/white 11.18
+// The legend is built from these same steps.
+const ink = "#24232c";
+const ramps = {
+  signed: [["#285890","white"], ["#c5d8ee",ink], ["#f3f3f6",ink], ["#f6cfbf",ink], ["#a83c18","white"]],
+  purple: [["#f1effb",ink], ["#d6cef3",ink], ["#b3a4e8",ink], ["#6a50c4","white"], ["#3f2590","white"]],
+};
+// Step i covers values from breaks[i - 1] (inclusive) up to breaks[i].
+const scales = {
+  screening: {ramp: ramps.signed, breaks: [-1,-.5,.5,1], unit: "Mean predicted z (lower = more sensitive)"},
+  metastasis: {ramp: ramps.purple, breaks: [-3.5,-3,-2.5,-2], unit: "Mean log₁₀ potential"},
+  media: {ramp: [ramps.purple[0], ramps.purple[4]], breaks: [.5], unit: "Ingredient", labels: ["0 · Not recorded", "1 · Present"]},
+};
+
+const number = (value) => String(value).replace("-", "−");
+
+function stepLabel(scale, i) {
+  const b = scale.breaks;
+  if (scale.labels) return scale.labels[i];
+  if (i === 0) return "Below " + number(b[0]);
+  if (i === b.length) return number(b[i - 1]) + " or above";
+  return number(b[i - 1]) + " to " + number(b[i]);
+}
+
 function shade(cell, value) {
-  const signed = active === "screening";
-  const strength = signed ? Math.abs(value) / 2 : active === "media" ? value : (value + 4) / 4.5;
-  const alpha = Math.max(.06, Math.min(1, strength));
-  const rgb = signed ? (value < 0 ? "40,88,144" : "168,60,24") : "82,51,171";
-  cell.style.backgroundColor = "rgba(" + rgb + "," + alpha + ")";
-  if (alpha > .65) cell.style.color = "white";
+  const scale = scales[active];
+  if (!scale || !Number.isFinite(value)) return;
+  [cell.style.backgroundColor, cell.style.color] = scale.ramp[scale.breaks.filter(b => value >= b).length];
 }
 
 function draw(headers, data, count) {
@@ -263,13 +287,18 @@ function render() {
   $("search").placeholder = local ? "Find model or drug…" : active === "media" ? "Find medium…" : "Find cancer type…";
   $("source").textContent = local ? "Local screening predictions · " + imported : views[active].source;
   $("download").hidden = Boolean(local) || !rows.length;
-  $("legend").hidden = mode !== "heat";
-  if (mode === "heat") {
-    const labels = {metastasis:["−4 or below", "0.5 or above · mean log₁₀ potential"],
-      screening:["−2 or below", "+2 or above · mean predicted z"], media:["0 · Unlisted", "1 · Present"]};
-    const gradient = element("i");
-    if (active === "screening") gradient.className = "signed";
-    $("legend").replaceChildren(labels[active][0], gradient, labels[active][1], " · — Missing");
+  const scale = mode === "heat" && scales[active];
+  $("legend").hidden = !scale;
+  if (scale) {
+    const steps = element("span");
+    steps.className = "steps";
+    scale.ramp.forEach(([background, color], i) => {
+      const block = element("span", stepLabel(scale, i));
+      block.style.backgroundColor = background;
+      block.style.color = color;
+      steps.append(block);
+    });
+    $("legend").replaceChildren(scale.unit, steps, "— Missing");
   }
   if (local) {
     worker.postMessage({filter, offset, pageSize, revision: ++revision});

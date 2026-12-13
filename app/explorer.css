@@ -55,8 +55,8 @@ svg.embedding{display:block;width:100%;height:auto;margin-top:14px;background:#f
 .swatches i{width:10px;height:10px;border-radius:50%;flex:none}
 #chart>p{padding:14px 0}
 #legend{margin:14px 20px;color:var(--muted);font-size:12px;flex-wrap:wrap}
-#legend i{height:11px;width:105px;border-radius:3px;background:linear-gradient(90deg,#f1effb,#5233ab)}
-#legend i.signed{background:linear-gradient(90deg,#285890,#fafafa,#a83c18)}
+#legend .steps{display:flex;flex-wrap:wrap;gap:2px}
+#legend .steps span{padding:2px 8px;border-radius:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 th,td{padding:12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 th{font-weight:550}
