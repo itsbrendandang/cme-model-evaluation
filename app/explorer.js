@@ -78,6 +78,7 @@ function parseCsv(text) {
 let imported = null;
 let worker = null;
 let review = null;
+let dirty = false;
 let revision = 0;
 let lastLineage = "All lineages";
 const kinds = {formats:"Verified catalog", screening:"Predicted response", metastasis:"Measured in mice", media:"Recorded ingredients", embedding:"Dependency map", literature:"Evidence review"};
@@ -95,6 +96,20 @@ function download(text, name, type = "text/csv") {
   link.href = URL.createObjectURL(new Blob([text], {type}));
   link.download = name;
   link.hidden = false;
+}
+
+function setDirty(value) {
+  dirty = value;
+  $("download").classList.toggle("dirty", value);
+  $("download").textContent = "Save review ↓" + (value ? " · unsaved changes" : "");
+}
+
+const discard = () => !dirty || confirm("Discard unsaved review decisions? Choose Cancel, then Save review to keep them.");
+
+// Loading progress and errors use separate live regions so they are never confused.
+function report(loading = "", error = "") {
+  $("status").textContent = loading;
+  $("error").textContent = error;
 }
 
 function pagination(count, unit) {
@@ -135,13 +150,37 @@ function rateCell(cell, row) {
   if (known < 5) cell.append(element("small", "Fewer than 5"));
 }
 
+// Quantized heatmap steps: [fill, text]. Each text color passes WCAG AA (≥ 4.5:1) on its fill.
+// WCAG 2 relative-luminance contrast, text white or ink #24232c:
+//   signed  #285890/white 7.27 · #c5d8ee/ink 10.68 · #f3f3f6/ink 14.03 · #f6cfbf/ink 10.80 · #a83c18/white 6.32
+//   purple  #f1effb/ink 13.67 · #d6cef3/ink 10.34 · #b3a4e8/ink 6.95 · #6a50c4/white 5.90 · #3f2590/white 11.18
+// The legend is built from these same steps.
+const ink = "#24232c";
+const ramps = {
+  signed: [["#285890","white"], ["#c5d8ee",ink], ["#f3f3f6",ink], ["#f6cfbf",ink], ["#a83c18","white"]],
+  purple: [["#f1effb",ink], ["#d6cef3",ink], ["#b3a4e8",ink], ["#6a50c4","white"], ["#3f2590","white"]],
+};
+// Step i covers values from breaks[i - 1] (inclusive) up to breaks[i].
+const scales = {
+  screening: {ramp: ramps.signed, breaks: [-1,-.5,.5,1], unit: "Mean predicted z (lower = more sensitive)"},
+  metastasis: {ramp: ramps.purple, breaks: [-3.5,-3,-2.5,-2], unit: "Mean log₁₀ potential"},
+  media: {ramp: [ramps.purple[0], ramps.purple[4]], breaks: [.5], unit: "Ingredient", labels: ["0 · Not recorded", "1 · Present"]},
+};
+
+const number = (value) => String(value).replace("-", "−");
+
+function stepLabel(scale, i) {
+  const b = scale.breaks;
+  if (scale.labels) return scale.labels[i];
+  if (i === 0) return "Below " + number(b[0]);
+  if (i === b.length) return number(b[i - 1]) + " or above";
+  return number(b[i - 1]) + " to " + number(b[i]);
+}
+
 function shade(cell, value) {
-  const signed = active === "screening";
-  const strength = signed ? Math.abs(value) / 2 : active === "media" ? value : (value + 4) / 4.5;
-  const alpha = Math.max(.06, Math.min(1, strength));
-  const rgb = signed ? (value < 0 ? "40,88,144" : "168,60,24") : "82,51,171";
-  cell.style.backgroundColor = "rgba(" + rgb + "," + alpha + ")";
-  if (alpha > .65) cell.style.color = "white";
+  const scale = scales[active];
+  if (!scale || !Number.isFinite(value)) return;
+  [cell.style.backgroundColor, cell.style.color] = scale.ramp[scale.breaks.filter(b => value >= b).length];
 }
 
 function draw(headers, data, count) {
@@ -187,6 +226,8 @@ function lineageColor(name) {
   return "hsl(" + hash % 360 + ",56%,42%)";
 }
 
+let peddepIds = new Set();
+
 function renderEmbedding(filter) {
   if (!rows.length) return;
   $("search").placeholder = "Find cell line, lineage or disease…";
@@ -194,11 +235,15 @@ function renderEmbedding(filter) {
   $("download").hidden = false;
   $("legend").hidden = $("paging").hidden = true;
   const lineage = $("lineage").value;
-  const data = rows.slice(1);
+  const allModels = rows.slice(1);
+  const studySelected = $("cohort").value === "peddep";
+  const data = studySelected ? allModels.filter(row => peddepIds.has(row[0])) : allModels;
   const match = (row) => (lineage === "All lineages" || row[2] === lineage) &&
-    (!filter || (row[1] + " " + row[2] + " " + row[3]).toLowerCase().includes(filter));
+    (!filter || (row[0] + " " + row[1] + " " + row[2] + " " + row[3]).toLowerCase().includes(filter));
   const shown = data.filter(match).length;
-  $("page").textContent = shown.toLocaleString() + " of " + data.length.toLocaleString() + " screened models";
+  $("page").textContent = studySelected
+    ? shown + " highlighted · " + data.length + " of " + peddepIds.size + " study models mapped"
+    : shown.toLocaleString() + " of " + data.length.toLocaleString() + " screened models";
   const chart = $("chart");
   chart.replaceChildren();
   const ns = "http://www.w3.org/2000/svg";
@@ -208,7 +253,7 @@ function renderEmbedding(filter) {
   svg.setAttribute("class", "embedding");
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", "Two-dimensional embedding of CRISPR gene dependencies");
-  const xs = data.map(row => Number(row[5])), ys = data.map(row => Number(row[6]));
+  const xs = allModels.map(row => Number(row[5])), ys = allModels.map(row => Number(row[6]));
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const sx = v => pad + (v - x0) / (x1 - x0 || 1) * (width - 2 * pad);
   const sy = v => height - pad - (v - y0) / (y1 - y0 || 1) * (height - 2 * pad);
@@ -263,13 +308,18 @@ function render() {
   $("search").placeholder = local ? "Find model or drug…" : active === "media" ? "Find medium…" : "Find cancer type…";
   $("source").textContent = local ? "Local screening predictions · " + imported : views[active].source;
   $("download").hidden = Boolean(local) || !rows.length;
-  $("legend").hidden = mode !== "heat";
-  if (mode === "heat") {
-    const labels = {metastasis:["−4 or below", "0.5 or above · mean log₁₀ potential"],
-      screening:["−2 or below", "+2 or above · mean predicted z"], media:["0 · Unlisted", "1 · Present"]};
-    const gradient = element("i");
-    if (active === "screening") gradient.className = "signed";
-    $("legend").replaceChildren(labels[active][0], gradient, labels[active][1], " · — Missing");
+  const scale = mode === "heat" && scales[active];
+  $("legend").hidden = !scale;
+  if (scale) {
+    const steps = element("span");
+    steps.className = "steps";
+    scale.ramp.forEach(([background, color], i) => {
+      const block = element("span", stepLabel(scale, i));
+      block.style.backgroundColor = background;
+      block.style.color = color;
+      steps.append(block);
+    });
+    $("legend").replaceChildren(scale.unit, steps, "— Missing");
   }
   if (local) {
     worker.postMessage({filter, offset, pageSize, revision: ++revision});
@@ -334,19 +384,19 @@ function importScreen(file) {
   imported = null;
   $("table").textContent = "Data table";
   changeMode("heat");
-  $("status").textContent = "Reading local screening records…";
+  report("Reading local screening records…");
   const code = parseCsv.toString() + "\n(" + screeningReader.toString() + ")()";
   const url = URL.createObjectURL(new Blob([code], {type:"text/javascript"}));
   worker = new Worker(url);
   URL.revokeObjectURL(url);
-  worker.onerror = () => { $("status").textContent = "Could not read this screening file."; };
+  worker.onerror = () => report("", "Could not read this screening file.");
   worker.onmessage = ({data}) => {
     if (data.error) {
-      $("status").textContent = data.error;
+      report("", data.error);
       render();
     } else if (data.ready) {
       imported = file.name + (data.legacy ? " · Legacy export. Repeated IDs may inflate counts." : "");
-      $("status").textContent = "";
+      report();
       $("table").textContent = "Model records";
       $("search").value = "";
       changeMode("table");
@@ -365,6 +415,7 @@ function openReview(data) {
   }
   review = data;
   page = 0;
+  setDirty(false);
   renderReview();
 }
 
@@ -405,6 +456,7 @@ function renderReview() {
     const save = () => {
       paper.decision = {value:choice.value, notes:notes.value};
       download(JSON.stringify(review,null,2), "review-decisions.json", "application/json");
+      setDirty(true);
     };
     choice.onchange = notes.oninput = save;
     box.append(choice, notes);
@@ -423,6 +475,11 @@ function changeMode(value) {
 }
 
 async function select(view) {
+  if (!discard()) {
+    history.replaceState(null, "", "#" + active);
+    return;
+  }
+  setDirty(false);
   const request = ++generation;
   worker?.terminate();
   worker = imported = review = null;
@@ -434,6 +491,19 @@ async function select(view) {
     if (button.dataset.view === view) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   }
+  const auditOpen = view === "audit";
+  const timelineOpen = view === "trajectories";
+  $("audit-view").hidden = !auditOpen;
+  $("trajectory-view").hidden = !timelineOpen;
+  $("explorer-view").hidden = auditOpen || timelineOpen;
+  document.title = (auditOpen ? "Model audit" : timelineOpen ? "Trajectories" : config.title) + " · Cancer Model Evaluation";
+  if (auditOpen) {
+    window.CMEAudit.open();
+    return;
+  }
+  if (timelineOpen) return;
+  $("cohort-label").hidden = true;
+  $("peddep-note").hidden = view !== "embedding";
   $("heading").textContent = config.title;
   $("kind").textContent = kinds[view];
   $("description").textContent = config.description;
@@ -444,17 +514,25 @@ async function select(view) {
   for (const id of ["lineages","summary","modes","search-label","paging","download","legend","import","example"]) $(id).hidden = true;
   $("table").textContent = "Data table";
   $("download").textContent = view === "literature" ? "Save review ↓" : "Download CSV ↓";
-  $("status").textContent = "Loading…";
+  report("Loading…");
   try {
     if (view === "literature") {
       $("import").hidden = $("example").hidden = false;
       $("import").textContent = "Open review JSON";
-      $("status").textContent = "";
+      report();
       $("chart").append(element("p","Load a fictional example or open a local review. Save decisions before leaving this view."));
       return;
     }
-    const csv = await loadAsset(config.url);
+    const [csv, cohort] = await Promise.all([
+      loadAsset(config.url),
+      view === "embedding" ? loadAsset("/peddep_2021_ids.json") : null,
+    ]);
     if (request !== generation) return;
+    if (view === "embedding") {
+      peddepIds = new Set(JSON.parse(cohort));
+      $("cohort-label").hidden = false;
+      $("download").textContent = "Download all models ↓";
+    }
     rows = parseCsv(csv);
     download(csv, view + ".csv");
     if (view === "formats" || view === "embedding") {
@@ -471,42 +549,78 @@ async function select(view) {
       $("import").hidden = false;
       $("import").textContent = "Open model CSV";
     }
-    $("status").textContent = "";
+    report();
     changeMode(view === "formats" ? "table" : "heat");
   } catch (error) {
-    if (request === generation) $("status").textContent = error.message;
+    if (request === generation) report("", error.message);
   }
 }
 
 document.querySelectorAll("[data-view]").forEach(button =>
-  button.onclick = () => select(button.dataset.view));
+  button.onclick = () => { location.hash = button.dataset.view; });
 $("heat").onclick = () => changeMode("heat");
 $("table").onclick = () => changeMode("table");
 $("import").onclick = () => {
+  if (!discard()) return;
   $("file").accept = active === "literature" ? ".json" : ".csv";
   $("file").value = "";
   $("file").click();
 };
 async function loadReview(file) {
   const request = ++generation;
+  report("Loading review…");
   try {
     if (file?.size > 12 * 1024 * 1024) throw new Error("Choose a review smaller than 12 MiB.");
     const text = file ? await file.text() : await loadAsset("/example.json");
     if (request === generation) {
       openReview(JSON.parse(text));
-      $("status").textContent = "";
+      report();
     }
   } catch (error) {
-    if (request === generation) $("status").textContent = error.message;
+    if (request === generation) report("", error.message);
   }
 }
 $("file").onchange = () => {
   const file = $("file").files[0];
   if (file) active === "literature" ? loadReview(file) : importScreen(file);
 };
-$("example").onclick = () => loadReview(null);
+$("example").onclick = () => discard() && loadReview(null);
+$("download").onclick = () => { if (dirty) setDirty(false); };
+addEventListener("beforeunload", (event) => {
+  if (!dirty) return;
+  event.preventDefault();
+  event.returnValue = "";
+});
+$("cohort").onchange = () => render();
 $("search").oninput = () => { page = 0; render(); };
 $("prev").onclick = () => { page--; render(); };
 $("next").onclick = () => { page++; render(); };
 $("lineage").onchange = () => { lastLineage = $("lineage").value; page = 0; render(); };
-select("formats");
+$("peddep-references").ontoggle = async () => {
+  const list = $("reference-list");
+  if (!$("peddep-references").open || list.childElementCount) return;
+  $("reference-status").textContent = "Loading references…";
+  try {
+    const csv = await loadAsset("/peddep_2021_references.csv");
+    const items = parseCsv(csv).slice(1).map(([number, pmc, citation, url]) => {
+      const item = element("li");
+      item.value = Number(number);
+      const link = element("a", citation);
+      link.href = url;
+      item.append(link, " (PMC " + pmc + ")");
+      return item;
+    });
+    list.replaceChildren(...items);
+    $("reference-status").textContent = "";
+  } catch {
+    $("reference-status").textContent = "References unavailable. Close and reopen this list to retry.";
+  }
+};
+function route() {
+  const requested = location.hash.slice(1);
+  const view = requested === "audit" || requested === "trajectories" || Object.hasOwn(views, requested)
+    ? requested : "audit";
+  select(view);
+}
+addEventListener("hashchange", route);
+route();

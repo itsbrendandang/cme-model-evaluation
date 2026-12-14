@@ -74,6 +74,14 @@ Code: MIT. GDSC and Cell Model Passports (Wellcome Sanger Institute) and DepMap 
 used under their published terms; cite them when you use the outputs. Only aggregate
 results and public-source tables are committed.
 
+## Model audit and trajectories
+
+Run `python3 scripts/explore.py` and open <http://127.0.0.1:8765>. The dashboard starts with the 82-model pediatric study cohort. Search by model name, DepMap ID or disease, inspect the evidence, record a review and export the filtered roster. The growth summary below the roster describes a separate verified culture catalog. A repository listing records a documented source and date; current stock needs a fresh check.
+
+Choose **Trajectories** to record and verify dated milestones for a model or attempt. Each event has a source and identifies what the date represents. The fictional example illustrates lab, workflow and publication dates. A timeline stays in tab memory until you export it as JSON. Open that file to resume a review. The timeline is descriptive.
+
+Generate a portable offline app with `python3 scripts/preview.py explorer.html`. Rebuild the public cohort with `python3 scripts/build_audit.py`.
+
 ## Local data explorer
 
 See the [developer handoff](HANDOFF.md) for entry points, outcome definitions, and the next data task.

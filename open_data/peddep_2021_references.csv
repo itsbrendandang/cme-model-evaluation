@@ -1,0 +1,78 @@
+Journal reference,PMC reference,Citation,DOI link
+1,1,"Park, J. R. et al. A phase III randomized clinical trial (RCT) of tandem myeloablative autologous stem cell transplant (ASCT) using peripheral blood stem cell (PBSC) as consolidation therapy for high-risk neuroblastoma (HR-NB): a Children’s Oncology Group (COG) study. J. Clin. Oncol. 34, LBA3 (2016).",https://doi.org/10.1200/JCO.2016.34.18_suppl.LBA3
+2,2,"Northcott, P. A. et al. Medulloblastoma comprises four distinct molecular variants. J. Clin. Oncol. 29, 1408–1414 (2011).",https://doi.org/10.1200/JCO.2009.27.4324
+3,3,"Cho, Y.-J. et al. Integrative genomic analysis of medulloblastoma identifies a molecular subgroup that drives poor clinical outcome. J. Clin. Oncol. 29, 1424–1430 (2011).",https://doi.org/10.1200/JCO.2010.28.5148
+4,4,"Dome, J. S. et al. Children’s Oncology Group’s 2013 blueprint for research: renal tumors. Pediatr. Blood Cancer 60, 994–1000 (2013).",https://doi.org/10.1002/pbc.24419
+5,5,"Weigel, B. J. et al. Intensive multiagent therapy, including dose-compressed cycles of ifosfamide/etoposide and vincristine/doxorubicin/cyclophosphamide, irinotecan, and radiation, in patients with high-risk rhabdomyosarcoma: a report from the Children’s Oncology Group. J. Clin. Oncol. 34, 117–122 (2016).",https://doi.org/10.1200/JCO.2015.63.4048
+6,6,"Grier, H. E. et al. Addition of ifosfamide and etoposide to standard chemotherapy for Ewing’s sarcoma and primitive neuroectodermal tumor of bone. N. Engl. J. Med. 348, 694–701 (2003).",https://doi.org/10.1056/NEJMoa020890
+7,7,"Yeh, J. M. et al. Life expectancy of adult survivors of childhood cancer over 3 decades. JAMA Oncol. 6, 350–357 (2020).",https://doi.org/10.1001/jamaoncol.2019.5582
+8,8,"Chan, E. M. et al. WRN helicase is a synthetic lethal target in microsatellite unstable cancers. Nature 568, 551–556 (2019).",https://doi.org/10.1038/s41586-019-1102-x
+9,9,"Behan, F. M. et al. Prioritization of cancer therapeutic targets using CRISPR–Cas9 screens. Nature 568, 511–516 (2019).",https://doi.org/10.1038/s41586-019-1103-9
+10,10,"Gröbner, S. N. et al. The landscape of genomic alterations across childhood cancers. Nature 555, 321–327 (2018).",https://doi.org/10.1038/nature25480
+11,11,"Ma, X. et al. Pan-cancer genome and transcriptome analyses of 1,699 paediatric leukaemias and solid tumours. Nature 555, 371–376 (2018).",https://doi.org/10.1038/nature25795
+12,12,"Roberts, C. W. M. & Biegel, J. A. The role of SMARCB1/INI1 in development of rhabdoid tumor. Cancer Biol. Ther. 8, 412–416 (2009).",https://doi.org/10.4161/cbt.8.5.8019
+13,13,"Crompton, B. D. et al. The genomic landscape of pediatric Ewing sarcoma. Cancer Discov. 4, 1326–1341 (2014).",https://doi.org/10.1158/2159-8290.CD-13-1037
+14,14,"Harris, M. H. et al. Multicenter feasibility study of tumor molecular profiling to inform therapeutic decisions in advanced pediatric solid tumors: the individualized cancer therapy (iCat) study. JAMA Oncol. 2, 608–615 (2016).",https://doi.org/10.1001/jamaoncol.2015.5689
+15,15,"Mody, R. J. et al. Integrative clinical sequencing in the management of refractory or relapsed cancer in youth. JAMA 314, 913–925 (2015).",https://doi.org/10.1001/jama.2015.10080
+16,16,"Parsons, D. W. et al. Diagnostic yield of clinical tumor and germline whole-exome sequencing for children with solid tumors. JAMA Oncol. 2, 616–624 (2016).",https://doi.org/10.1001/jamaoncol.2015.5699
+17,17,"Meyers, R. M. et al. Computational correction of copy number effect improves specificity of CRISPR–Cas9 essentiality screens in cancer cells. Nat. Genet. 49, 1779–1784 (2017).",https://doi.org/10.1038/ng.3984
+18,18,"Warren, A. et al. Global computational alignment of tumor and cell line transcriptional profiles. Nat. Commun. 12, 22 (2021).",https://doi.org/10.1038/s41467-020-20294-x
+19,19,"Ghandi, M. et al. Next-generation characterization of the cancer cell line encyclopedia. Nature 569, 503–508 (2019).",https://doi.org/10.1038/s41586-019-1186-3
+20,20,"Morozova, O. et al. Abstract LB-212: Treehouse Childhood Cancer Project: a resource for sharing and multiple cohort analysis of pediatric cancer genomics data. In Proc. 106th Annual Meeting of the American Association for Cancer Research (AACR, 2015); https://doi.org/10.1158/1538-7445.AM2015-LB-212",https://doi.org/10.1158/1538-7445.AM2015-LB-212
+21,21,"Drexler, H. G. et al. p53 alterations in human leukemia–lymphoma cell lines: in vitro artifact or prerequisite for cell immortalization? Leukemia 14, 198–206 (2000).",https://doi.org/10.1038/sj.leu.2401604
+22,22,"Ben-David, U., Beroukhim, R. & Golub, T. R. Genomic evolution of cancer models: perils and opportunities. Nat. Rev. Cancer 19, 97–109 (2019).",https://doi.org/10.1038/s41568-018-0095-3
+23,23,"Doench, J. G. et al. Optimized sgRNA design to maximize activity and minimize off-target effects of CRISPR–Cas9. Nat. Biotechnol. 34, 184–191 (2016).",https://doi.org/10.1038/nbt.3437
+24,"24, 27","Dempster, J. M. et al. Extracting biological insights from the Project Achilles genome-scale CRISPR screens in cancer cell lines. Preprint at bioRxiv https://doi.org/10.1101/720243 (2019).",https://doi.org/10.1101/720243
+25,25,"McDonald, E. R. et al. Project DRIVE: a compendium of cancer dependencies and synthetic lethal relationships uncovered by large-scale, deep RNAi screening. Cell 170, 577–592 (2017).",https://doi.org/10.1016/j.cell.2017.07.005
+26,26,"Tsherniak, A. et al. Defining a cancer dependency map. Cell 170, 564–576 (2017).",https://doi.org/10.1016/j.cell.2017.06.010
+27,28,"Caruso, C. Children successfully MATCHed to therapies.Cancer Discov. 9, OF3 (2019).",https://doi.org/10.1158/2159-8290.CD-NB2019-059
+28,29,"Tisato, V., Voltan, R., Gonelli, A., Secchiero, P. & Zauli, G. MDM2/X inhibitors under clinical evaluation: perspectives for the management of hematological malignancies and pediatric cancer. J. Hematol. Oncol. 10, 133 (2017).",https://doi.org/10.1186/s13045-017-0500-5
+29,30,"Howard, T. P. et al. MDM2 and MDM4 are therapeutic vulnerabilities in malignant rhabdoid tumors. Cancer Res. 79, 2404–2414 (2019).",https://doi.org/10.1158/0008-5472.CAN-18-3066
+30,31,"Stolte, B. et al. Genome-scale CRISPR–Cas9 screen identifies druggable dependencies in TP53 wild-type Ewing sarcoma. J. Exp. Med. 215, 2137–2155 (2018).",https://doi.org/10.1084/jem.20171066
+31,32,"Guenther, L. M. et al. A combination CDK4/6 and IGF1R inhibitor strategy for Ewing sarcoma. Clin. Cancer Res. 25, 1343–1357 (2019).",https://doi.org/10.1158/1078-0432.CCR-18-0372
+32,33,"Wood, A. C. et al. Dual ALK and CDK4/6 inhibition demonstrates synergy against neuroblastoma. Clin. Cancer Res. 23, 2856–2868 (2017).",https://doi.org/10.1158/1078-0432.CCR-16-1114
+33,34,"Mills, C. C., Kolb, E. A. & Sampson, V. B. Recent advances of cell-cycle inhibitor therapies for pediatric cancer. Cancer Res. 77, 6489–6498 (2017).",https://doi.org/10.1158/0008-5472.CAN-17-2066
+34,35,"Olanich, M. E. et al. CDK4 amplification reduces sensitivity to CDK4/6 inhibition in fusion-positive rhabdomyosarcoma. Clin. Cancer Res. 21, 4947–4959 (2015).",https://doi.org/10.1158/1078-0432.CCR-14-2955
+35,36,"Kotschy, A. et al. The MCL1 inhibitor S63845 is tolerable and effective in diverse cancer models. Nature 538, 477–482 (2016).",https://doi.org/10.1038/nature19830
+36,37,"Gonçalves, E. et al. Drug mechanism-of-action discovery through the integration of pharmacological and CRISPR screens. Mol. Syst. Biol. 16, e9405 (2020).",https://doi.org/10.15252/msb.20199405
+37,38,"Durbin, A. D. et al. Selective gene dependencies in MYCN-amplified neuroblastoma include the core transcriptional regulatory circuitry. Nat. Genet. 50, 1240–1246 (2018).",https://doi.org/10.1038/s41588-018-0191-z
+38,39,"Gryder, B. E. et al. Histone hyperacetylation disrupts core gene regulatory architecture in rhabdomyosarcoma. Nat. Genet. 51, 1714–1722 (2019).",https://doi.org/10.1038/s41588-019-0534-4
+39,40,"Frumm, S. M. et al. Selective HDAC1/HDAC2 inhibitors induce neuroblastoma differentiation. Chem. Biol. 20, 713–725 (2013).",https://doi.org/10.1016/j.chembiol.2013.03.020
+40,41,"Pappo, A. S. et al. R1507, a monoclonal antibody to the insulin-like growth factor 1 receptor, in patients with recurrent or refractory Ewing sarcoma family of tumors: results of a phase II Sarcoma Alliance for Research through Collaboration study. J. Clin. Oncol. 29, 4541–4547 (2011).",https://doi.org/10.1200/JCO.2010.34.0000
+41,42,"Juergens, H. et al. Preliminary efficacy of the anti-insulin-like growth factor type 1 receptor antibody figitumumab in patients with refractory Ewing sarcoma. J. Clin. Oncol. 29, 4534–4540 (2011).",https://doi.org/10.1200/JCO.2010.33.0670
+42,43,"Tap, W. D. et al. Phase II study of ganitumab, a fully human anti-type-1 insulin-like growth factor receptor antibody, in patients with metastatic Ewing family tumors or desmoplastic small round cell tumors. J. Clin. Oncol. 30, 1849–1856 (2012).",https://doi.org/10.1200/JCO.2011.37.2359
+43,44,"Beckwith, H. & Yee, D. Minireview: were the IGF signaling inhibitors all bad? Mol. Endocrinol. 29, 1549–1557 (2015).",https://doi.org/10.1210/me.2015-1157
+44,45,"Subramanian, A. et al. Gene set enrichment analysis: a knowledge-based approach for interpreting genome-wide expression profiles. Proc. Natl Acad. Sci. USA 102, 15545–15550 (2005).",https://doi.org/10.1073/pnas.0506580102
+45,46,"Filbin, M. & Monje, M. Developmental origins and emerging therapeutic opportunities for childhood cancer. Nat. Med. 25, 367–376 (2019).",https://doi.org/10.1038/s41591-019-0383-9
+46,47,"Chen, L. et al. CRISPR–Cas9 screen reveals a MYCN-amplified neuroblastoma dependency on EZH2. J. Clin. Invest. 128, 446–462 (2018).",https://doi.org/10.1172/JCI90793
+47,48,"Oberlick, E. M. et al. Small-molecule and CRISPR screening converge to reveal receptor tyrosine kinase dependencies in pediatric rhabdoid tumors. Cell Rep. 28, 2331–2344 (2019).",https://doi.org/10.1016/j.celrep.2019.07.021
+48,49,"Hong, A. L. et al. Renal medullary carcinomas depend upon SMARCB1 loss and are sensitive to proteasome inhibition. eLife 8, e44161 (2019).",https://doi.org/10.7554/eLife.44161
+49,50,"Eichenmüller, M. et al. The genomic landscape of hepatoblastoma and their progenies with HCC-like features. J. Hepatol. 61, 1312–1320 (2014).",https://doi.org/10.1016/j.jhep.2014.08.009
+50,51,"Thériault, B. L., Dimaras, H., Gallie, B. L. & Corson, T. W. The genomic landscape of retinoblastoma: a review. Clin. Exp. Ophthalmol. 42, 33–52 (2014).",https://doi.org/10.1111/ceo.12132
+51,52,"Shern, J. F. et al. Comprehensive genomic analysis of rhabdomyosarcoma reveals a landscape of alterations affecting a common genetic axis in fusion-positive and fusion-negative tumors. Cancer Discov. 4, 216–231 (2014).",https://doi.org/10.1158/2159-8290.CD-13-0639
+52,53,"Johann, P. D. et al. Atypical teratoid/rhabdoid tumors are comprised of three epigenetic subgroups with distinct enhancer landscapes. Cancer Cell 29, 379–393 (2016).",https://doi.org/10.1016/j.ccell.2016.02.001
+53,54,"Chun, H.-J. E. et al. Genome-wide profiles of extra-cranial malignant rhabdoid tumors reveal heterogeneity and dysregulated developmental pathways. Cancer Cell 29, 394–406 (2016).",https://doi.org/10.1016/j.ccell.2016.02.009
+54,55,"Northcott, P. A. et al. The whole-genome landscape of medulloblastoma subtypes. Nature 547, 311–317 (2017).",https://doi.org/10.1038/nature22973
+55,56,"Pugh, T. J. et al. The genetic landscape of high-risk neuroblastoma. Nat. Genet. 45, 279–284 (2013).",https://doi.org/10.1038/ng.2529
+56,57,"Kovac, M. et al. Exome sequencing of osteosarcoma reveals mutation signatures reminiscent of BRCA deficiency. Nat. Commun. 6, 8940 (2015).",https://doi.org/10.1038/ncomms9940
+57,58,"Braunstein, S., Raleigh, D., Bindra, R., Mueller, S. & Haas-Kogan, D. Pediatric high-grade glioma: current molecular landscape and therapeutic approaches. J. Neurooncol. 134, 541–549 (2017).",https://doi.org/10.1007/s11060-017-2393-0
+58,59,"Lafin, J. T., Bagrodia, A., Woldu, S. & Amatruda, J. F. New insights into germ cell tumor genomics. Andrology 7, 507–515 (2019).",https://doi.org/10.1111/andr.12616
+59,60,"DepMap, B. DepMap 20Q1 Public. Figshare https://doi.org/10.6084/m9.figshare.11791698.v3 (2020).",https://doi.org/10.6084/m9.figshare.11791698.v3
+60,61,"Cibulskis, K. et al. Sensitive detection of somatic point mutations in impure and heterogeneous cancer samples. Nat. Biotechnol. 31, 213–219 (2013).",https://doi.org/10.1038/nbt.2514
+61,62,"Cibulskis, K. et al. ContEst: estimating cross-contamination of human samples in next-generation sequencing data. Bioinformatics 27, 2601–2602 (2011).",https://doi.org/10.1093/bioinformatics/btr446
+62,63,"Saunders, C. T. et al. Strelka: accurate somatic small-variant calling from sequenced tumor–normal sample pairs. Bioinformatics 28, 1811–1817 (2012).",https://doi.org/10.1093/bioinformatics/bts271
+63,64,"Costello, M. et al. Discovery and characterization of artifactual mutations in deep coverage targeted capture sequencing data due to oxidative DNA damage during sample preparation. Nucleic Acids Res. 41, e67 (2013).",https://doi.org/10.1093/nar/gks1443
+64,65,"Taylor-Weiner, A. et al. DeTiN: overcoming tumor-in-normal contamination. Nat. Methods 15, 531–534 (2018).",https://doi.org/10.1038/s41592-018-0036-9
+65,66,"Landau, D. A. et al. Evolution and impact of subclonal mutations in chronic lymphocytic leukemia. Cell 152, 714–726 (2013).",https://doi.org/10.1016/j.cell.2013.01.019
+66,67,"Lawrence, M. S. et al. Discovery and saturation analysis of cancer genes across 21 tumour types. Nature 505, 495–501 (2014).",https://doi.org/10.1038/nature12912
+67,68,"Carter, S. L. et al. Absolute quantification of somatic DNA alterations in human cancer. Nat. Biotechnol. 30, 413–421 (2012).",https://doi.org/10.1038/nbt.2203
+68,69,"McKenna, A. et al. The Genome Analysis Toolkit: a MapReduce framework for analyzing next-generation DNA sequencing data. Genome Res. 20, 1297–1303 (2010).",https://doi.org/10.1101/gr.107524.110
+69,70,"McLaren, W. et al. The Ensembl Variant Effect Predictor. Genome Biol. 17, 122 (2016).",https://doi.org/10.1186/s13059-016-0974-4
+70,71,"Ramos, A. H. et al. Oncotator: cancer variant annotation tool. Hum. Mutat. 36, E2423–E2429 (2015).",https://doi.org/10.1002/humu.22771
+71,72,"Van der Auwera, G. A. et al. From FastQ data to high confidence variant calls: the Genome Analysis Toolkit best practices pipeline. Curr. Protoc. Bioinformatics 43, 11.10.1–11.10.33 (2013).",https://doi.org/10.1002/0471250953.bi1110s43
+72,73,"GTEx Consortium et al. Genetic effects on gene expression across human tissues. Nature 550, 204–213 (2017).",https://doi.org/10.1038/nature24277
+73,74,"Haas, B. J. et al. Accuracy assessment of fusion transcript detection via read-mapping and de novo fusion transcript assembly-based methods. Genome Biol. 20, 213 (2019).",https://doi.org/10.1186/s13059-019-1842-9
+74,75,"Wright, M. N. & Ziegler, A. ranger: a fast implementation of random forests for high dimensional data in C++ and R. J. Stat. Softw. https://doi.org/10.18637/jss.v077.i01 (2015).",https://doi.org/10.18637/jss.v077.i01
+75,76,"Lawrence, M. S. et al. Mutational heterogeneity in cancer and the search for new cancer-associated genes. Nature 499, 214–218 (2013).",https://doi.org/10.1038/nature12213
+76,77,"McFarland, J. M. et al. Improved estimation of cancer dependencies from large-scale RNAi screens using model-based normalization and data integration. Nat. Commun. 9, 4610 (2018).",https://doi.org/10.1038/s41467-018-06916-5
+77,78,"Maglott, D., Ostell, J., Pruitt, K. D. & Tatusova, T. Entrez Gene: gene-centered information at NCBI. Nucleic Acids Res. 39, D52–D57 (2011).",https://doi.org/10.1093/nar/gkq1237
