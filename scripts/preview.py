@@ -1,17 +1,35 @@
 """Bundle only public explorer assets into one offline page."""
 import json
+import re
 from pathlib import Path
 import sys
-from explore import ROOT, ASSETS
 
-app = ROOT / "app"
-html = (app / "index.html").read_text()
-assets = {url: (ROOT / path).read_text() for url, (path, _) in ASSETS.items()
-          if url.endswith((".csv", ".json"))}
+from explore import ASSETS, ROOT
+
+html = (ROOT / ASSETS["/"][0]).read_text()
+assets = {
+    url: (ROOT / path).read_text()
+    for url, (path, _) in ASSETS.items()
+    if url.endswith((".json", ".csv"))
+}
 data = json.dumps(assets).replace("<", r"\u003c")
-js = (app / "explorer.js").read_text()
-css = (app / "explorer.css").read_text()
-html = html.replace('<link rel="stylesheet" href="/explorer.css">', f"<style>{css}</style>")
-html = html.replace('<script type="module" src="/explorer.js"></script>', "")
-html = html.replace("</body>", f"<script>window.assets={data};\n{js}</script></body>")
-Path(sys.argv[1]).write_text(html)
+scripts = []
+
+
+def stylesheet(match):
+    path, _ = ASSETS[match[1]]
+    return "<style>" + (ROOT / path).read_text() + "</style>"
+
+
+def script(match):
+    path, _ = ASSETS[match[1]]
+    scripts.append((ROOT / path).read_text())
+    return ""
+
+
+html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', stylesheet, html)
+html = re.sub(r'<script type="module" src="([^"]+)"></script>', script, html)
+inline = f"<script>window.assets={data};</script>"
+for source in scripts:
+    inline += "<script type=\"module\">" + source + "</script>"
+Path(sys.argv[1]).write_text(html.replace("</body>", inline + "</body>"))

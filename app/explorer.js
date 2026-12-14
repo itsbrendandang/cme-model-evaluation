@@ -239,7 +239,7 @@ function renderEmbedding(filter) {
   const studySelected = $("cohort").value === "peddep";
   const data = studySelected ? allModels.filter(row => peddepIds.has(row[0])) : allModels;
   const match = (row) => (lineage === "All lineages" || row[2] === lineage) &&
-    (!filter || (row[1] + " " + row[2] + " " + row[3]).toLowerCase().includes(filter));
+    (!filter || (row[0] + " " + row[1] + " " + row[2] + " " + row[3]).toLowerCase().includes(filter));
   const shown = data.filter(match).length;
   $("page").textContent = studySelected
     ? shown + " highlighted · " + data.length + " of " + peddepIds.size + " study models mapped"
@@ -475,7 +475,10 @@ function changeMode(value) {
 }
 
 async function select(view) {
-  if (!discard()) return;
+  if (!discard()) {
+    history.replaceState(null, "", "#" + active);
+    return;
+  }
   setDirty(false);
   const request = ++generation;
   worker?.terminate();
@@ -488,6 +491,17 @@ async function select(view) {
     if (button.dataset.view === view) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   }
+  const auditOpen = view === "audit";
+  const timelineOpen = view === "trajectories";
+  $("audit-view").hidden = !auditOpen;
+  $("trajectory-view").hidden = !timelineOpen;
+  $("explorer-view").hidden = auditOpen || timelineOpen;
+  document.title = (auditOpen ? "Model audit" : timelineOpen ? "Trajectories" : config.title) + " · Cancer Model Evaluation";
+  if (auditOpen) {
+    window.CMEAudit.open();
+    return;
+  }
+  if (timelineOpen) return;
   $("cohort-label").hidden = true;
   $("peddep-note").hidden = view !== "embedding";
   $("heading").textContent = config.title;
@@ -543,7 +557,7 @@ async function select(view) {
 }
 
 document.querySelectorAll("[data-view]").forEach(button =>
-  button.onclick = () => select(button.dataset.view));
+  button.onclick = () => { location.hash = button.dataset.view; });
 $("heat").onclick = () => changeMode("heat");
 $("table").onclick = () => changeMode("table");
 $("import").onclick = () => {
@@ -602,4 +616,11 @@ $("peddep-references").ontoggle = async () => {
     $("reference-status").textContent = "References unavailable. Close and reopen this list to retry.";
   }
 };
-select("formats");
+function route() {
+  const requested = location.hash.slice(1);
+  const view = requested === "audit" || requested === "trajectories" || Object.hasOwn(views, requested)
+    ? requested : "audit";
+  select(view);
+}
+addEventListener("hashchange", route);
+route();
