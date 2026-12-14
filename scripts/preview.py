@@ -31,5 +31,6 @@ html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', stylesheet, html)
 html = re.sub(r'<script type="module" src="([^"]+)"></script>', script, html)
 inline = f"<script>window.assets={data};</script>"
 for source in scripts:
-    inline += "<script type=\"module\">" + source + "</script>"
+    safe_source = re.sub(r"</script", r"<\\/script", source, flags=re.IGNORECASE)
+    inline += "<script type=\"module\">" + safe_source + "</script>"
 Path(sys.argv[1]).write_text(html.replace("</body>", inline + "</body>"))

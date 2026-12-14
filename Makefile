@@ -1,7 +1,7 @@
 # Targets in documented order. See docs/SETUP.md.
 PYTHON ?= python3
 
-.PHONY: setup fetch models open-data embedding verify test explore preview
+.PHONY: setup fetch models open-data embedding verify test explore preview qc
 
 setup:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -33,3 +33,6 @@ explore:
 
 preview:
 	$(PYTHON) scripts/preview.py explorer.html
+
+qc:
+	$(PYTHON) scripts/qc_check.py

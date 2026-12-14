@@ -1,0 +1,1431 @@
+/* P4 Discovery Studio — Prototype Shell & Cross-Prototype Safe Feature Styles */
+
+/* 1. Prototype Shell Enhancements (.proto-p4_discovery_studio) */
+
+.proto-p4_discovery_studio .cme-proto-hero {
+  background: linear-gradient(135deg, #ffffff 0%, #f1f6f1 100%);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--green);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 10px rgba(18, 46, 41, 0.04);
+}
+
+.proto-p4_discovery_studio .cme-proto-hero .cme-proto-kicker {
+  color: var(--green-dark);
+}
+
+.proto-p4_discovery_studio .cme-proto-hero .cme-proto-title {
+  letter-spacing: -0.025em;
+}
+
+.proto-p4_discovery_studio .cme-slots-container[data-layout="stacked"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.proto-p4_discovery_studio .cme-slot-region {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .cme-module-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(18, 46, 41, 0.045);
+  overflow: hidden;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.proto-p4_discovery_studio .cme-module-card:focus-within {
+  border-color: #96b9a6;
+  box-shadow: 0 4px 16px rgba(17, 99, 79, 0.08);
+}
+
+.proto-p4_discovery_studio .cme-module-card .cme-module-body {
+  padding: 18px 20px;
+}
+
+/* 2. Common P4 Module Layout (Scoped to each feature for cross-prototype swaps) */
+
+.cme-feat-p4-metastasis-tropism .p4-module,
+.cme-feat-p4-dependency-map .p4-module,
+.cme-feat-p4-drug-heatmap .p4-module {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-module-head,
+.cme-feat-p4-dependency-map .p4-module-head,
+.cme-feat-p4-drug-heatmap .p4-module-head {
+  display: grid;
+  gap: 6px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-module-head-top,
+.cme-feat-p4-dependency-map .p4-module-head-top,
+.cme-feat-p4-drug-heatmap .p4-module-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-module-title-row,
+.cme-feat-p4-dependency-map .p4-module-title-row,
+.cme-feat-p4-drug-heatmap .p4-module-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-module-title,
+.cme-feat-p4-dependency-map .p4-module-title,
+.cme-feat-p4-drug-heatmap .p4-module-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-module-sub,
+.cme-feat-p4-dependency-map .p4-module-sub,
+.cme-feat-p4-drug-heatmap .p4-module-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 82ch;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-focus-bar,
+.cme-feat-p4-dependency-map .p4-focus-bar,
+.cme-feat-p4-drug-heatmap .p4-focus-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-focus-hint,
+.cme-feat-p4-dependency-map .p4-focus-hint,
+.cme-feat-p4-drug-heatmap .p4-focus-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-clear-focus-btn,
+.cme-feat-p4-dependency-map .p4-clear-focus-btn,
+.cme-feat-p4-drug-heatmap .p4-clear-focus-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-toolbar,
+.cme-feat-p4-dependency-map .p4-toolbar,
+.cme-feat-p4-drug-heatmap .p4-toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  background: #f6faf6;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-control,
+.cme-feat-p4-dependency-map .p4-control,
+.cme-feat-p4-drug-heatmap .p4-control,
+.cme-feat-p4-metastasis-tropism .p4-control-group,
+.cme-feat-p4-dependency-map .p4-control-group,
+.cme-feat-p4-drug-heatmap .p4-control-group {
+  display: grid;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 620;
+  color: var(--muted);
+  min-width: 0;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-control-group label,
+.cme-feat-p4-dependency-map .p4-control-group label,
+.cme-feat-p4-drug-heatmap .p4-control-group label {
+  font-size: 11.5px;
+  font-weight: 620;
+  color: var(--muted);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-control select,
+.cme-feat-p4-dependency-map .p4-control select,
+.cme-feat-p4-drug-heatmap .p4-control select,
+.cme-feat-p4-metastasis-tropism .p4-control input[type="search"],
+.cme-feat-p4-dependency-map .p4-control input[type="search"],
+.cme-feat-p4-drug-heatmap .p4-control input[type="search"],
+.cme-feat-p4-metastasis-tropism .p4-control input[type="text"],
+.cme-feat-p4-dependency-map .p4-control input[type="text"],
+.cme-feat-p4-drug-heatmap .p4-control input[type="text"],
+.cme-feat-p4-metastasis-tropism .p4-search-input,
+.cme-feat-p4-dependency-map .p4-search-input,
+.cme-feat-p4-drug-heatmap .p4-search-input,
+.cme-feat-p4-metastasis-tropism .p4-sort-select,
+.cme-feat-p4-dependency-map .p4-sort-select,
+.cme-feat-p4-drug-heatmap .p4-sort-select,
+.cme-feat-p4-metastasis-tropism .p4-focus-select,
+.cme-feat-p4-dependency-map .p4-focus-select,
+.cme-feat-p4-drug-heatmap .p4-focus-select,
+.cme-feat-p4-metastasis-tropism .p4-band-select,
+.cme-feat-p4-dependency-map .p4-band-select,
+.cme-feat-p4-drug-heatmap .p4-band-select {
+  min-height: 32px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid #bccbc1;
+  border-radius: 7px;
+  padding: 5px 9px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-search-input,
+.cme-feat-p4-dependency-map .p4-search-input,
+.cme-feat-p4-drug-heatmap .p4-search-input {
+  min-width: 220px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-toggle-label,
+.cme-feat-p4-dependency-map .p4-toggle-label,
+.cme-feat-p4-drug-heatmap .p4-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--ink);
+  padding: 6px 2px;
+  cursor: pointer;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-control input[type="checkbox"],
+.cme-feat-p4-dependency-map .p4-control input[type="checkbox"],
+.cme-feat-p4-drug-heatmap .p4-control input[type="checkbox"],
+.cme-feat-p4-metastasis-tropism .p4-toggle-label input[type="checkbox"],
+.cme-feat-p4-dependency-map .p4-toggle-label input[type="checkbox"],
+.cme-feat-p4-drug-heatmap .p4-toggle-label input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-toolbar-count,
+.cme-feat-p4-dependency-map .p4-toolbar-count,
+.cme-feat-p4-drug-heatmap .p4-toolbar-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  padding-bottom: 6px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-summary-strip,
+.cme-feat-p4-dependency-map .p4-summary-strip,
+.cme-feat-p4-drug-heatmap .p4-summary-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-stat-chip,
+.cme-feat-p4-dependency-map .p4-stat-chip,
+.cme-feat-p4-drug-heatmap .p4-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f6f1;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-stat-chip strong,
+.cme-feat-p4-dependency-map .p4-stat-chip strong,
+.cme-feat-p4-drug-heatmap .p4-stat-chip strong {
+  font-weight: 700;
+  color: var(--green-dark);
+}
+
+/* 3. Legends & Disclosures */
+
+.cme-feat-p4-metastasis-tropism .p4-legend,
+.cme-feat-p4-dependency-map .p4-legend,
+.cme-feat-p4-drug-heatmap .p4-legend {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #f8fbf8;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-legend-head,
+.cme-feat-p4-dependency-map .p4-legend-head,
+.cme-feat-p4-drug-heatmap .p4-legend-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-legend-title,
+.cme-feat-p4-dependency-map .p4-legend-title,
+.cme-feat-p4-drug-heatmap .p4-legend-title {
+  font-weight: 620;
+  color: var(--ink);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-legend-note,
+.cme-feat-p4-dependency-map .p4-legend-note,
+.cme-feat-p4-drug-heatmap .p4-legend-note,
+.cme-feat-p4-metastasis-tropism .p4-legend-disclosure,
+.cme-feat-p4-dependency-map .p4-legend-disclosure,
+.cme-feat-p4-drug-heatmap .p4-legend-disclosure {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-legend-disclosure summary,
+.cme-feat-p4-dependency-map .p4-legend-disclosure summary,
+.cme-feat-p4-drug-heatmap .p4-legend-disclosure summary {
+  cursor: pointer;
+  font-weight: 640;
+  color: var(--ink);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-legend-steps,
+.cme-feat-p4-dependency-map .p4-legend-steps,
+.cme-feat-p4-drug-heatmap .p4-legend-steps {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-legend-step,
+.cme-feat-p4-dependency-map .p4-legend-step,
+.cme-feat-p4-drug-heatmap .p4-legend-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid rgba(25, 46, 43, 0.14);
+  white-space: nowrap;
+}
+
+/* 4. Scroll Hint & Scrollable Matrix / Table Containers */
+
+.cme-feat-p4-metastasis-tropism .p4-scroll-hint,
+.cme-feat-p4-dependency-map .p4-scroll-hint,
+.cme-feat-p4-drug-heatmap .p4-scroll-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--info-bg);
+  color: var(--info-ink);
+  border: 1px solid #c3d8f0;
+  font-size: 11.5px;
+  font-weight: 620;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-table-scroll,
+.cme-feat-p4-dependency-map .p4-table-scroll,
+.cme-feat-p4-drug-heatmap .p4-table-scroll,
+.cme-feat-p4-metastasis-tropism .p4-heat-scroll,
+.cme-feat-p4-dependency-map .p4-heat-scroll,
+.cme-feat-p4-drug-heatmap .p4-heat-scroll {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 540px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  position: relative;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-table-scroll:focus-visible,
+.cme-feat-p4-dependency-map .p4-table-scroll:focus-visible,
+.cme-feat-p4-drug-heatmap .p4-table-scroll:focus-visible,
+.cme-feat-p4-metastasis-tropism .p4-heat-scroll:focus-visible,
+.cme-feat-p4-dependency-map .p4-heat-scroll:focus-visible,
+.cme-feat-p4-drug-heatmap .p4-heat-scroll:focus-visible {
+  outline: 3px solid #00785f;
+  outline-offset: 2px;
+}
+
+/* 5. Matrix & Data Tables (.p4-met-table, .p4-drug-table, .p4-dep-table) */
+
+.cme-feat-p4-metastasis-tropism .p4-met-matrix-shell,
+.cme-feat-p4-metastasis-tropism .p4-met-profile-shell,
+.cme-feat-p4-drug-heatmap .p4-drug-matrix-shell,
+.cme-feat-p4-drug-heatmap .p4-drug-ranked-shell,
+.cme-feat-p4-dependency-map .p4-umap-shell {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-met-body,
+.cme-feat-p4-drug-heatmap .p4-drug-view,
+.cme-feat-p4-dependency-map .p4-umap-view {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-met-table,
+.cme-feat-p4-drug-heatmap .p4-drug-table,
+.cme-feat-p4-dependency-map .p4-dep-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-met-table th,
+.cme-feat-p4-metastasis-tropism .p4-met-table td,
+.cme-feat-p4-drug-heatmap .p4-drug-table th,
+.cme-feat-p4-drug-heatmap .p4-drug-table td,
+.cme-feat-p4-dependency-map .p4-dep-table th,
+.cme-feat-p4-dependency-map .p4-dep-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-met-table thead th,
+.cme-feat-p4-drug-heatmap .p4-drug-table thead th,
+.cme-feat-p4-dependency-map .p4-dep-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #edf3ee;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 660;
+  border-bottom: 1px solid #c5d4c9;
+}
+
+.cme-feat-p4-drug-heatmap .p4-drug-col-head {
+  text-align: center;
+  min-width: 72px;
+}
+
+.cme-feat-p4-dependency-map .p4-dep-table th,
+.cme-feat-p4-dependency-map .p4-dep-table td {
+  text-align: left;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-met-table th:first-child,
+.cme-feat-p4-metastasis-tropism .p4-sticky-col,
+.cme-feat-p4-dependency-map .p4-sticky-col,
+.cme-feat-p4-drug-heatmap .p4-sticky-col {
+  position: sticky;
+  left: 0;
+  background: #fff;
+  z-index: 2;
+  text-align: left;
+  border-right: 1px solid var(--line);
+  box-shadow: 2px 0 6px rgba(18, 46, 41, 0.045);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-met-table thead th:first-child,
+.cme-feat-p4-metastasis-tropism thead .p4-sticky-col,
+.cme-feat-p4-dependency-map thead .p4-sticky-col,
+.cme-feat-p4-drug-heatmap thead .p4-sticky-col {
+  z-index: 4;
+  background: #edf3ee;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-nlines-cell {
+  font-family: var(--mono);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-row-btn,
+.cme-feat-p4-dependency-map .p4-row-btn,
+.cme-feat-p4-drug-heatmap .p4-row-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-weight: 620;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-row-btn:hover,
+.cme-feat-p4-dependency-map .p4-row-btn:hover,
+.cme-feat-p4-drug-heatmap .p4-row-btn:hover {
+  background: var(--green-pale);
+  color: var(--green-dark);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-row-btn:focus-visible,
+.cme-feat-p4-dependency-map .p4-row-btn:focus-visible,
+.cme-feat-p4-drug-heatmap .p4-row-btn:focus-visible {
+  outline: 3px solid #00785f;
+  outline-offset: 1px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-heat-cell,
+.cme-feat-p4-dependency-map .p4-heat-cell,
+.cme-feat-p4-drug-heatmap .p4-heat-cell,
+.cme-feat-p4-drug-heatmap .p4-heat-td {
+  padding: 3px 4px;
+  min-width: 66px;
+  text-align: center;
+  border-bottom: 1px solid #fff;
+  border-right: 1px solid #fff;
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-heat-cell {
+  padding: 6px 8px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-heat-val,
+.cme-feat-p4-dependency-map .p4-heat-val,
+.cme-feat-p4-drug-heatmap .p4-heat-val {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-heat-pct,
+.cme-feat-p4-dependency-map .p4-heat-pct,
+.cme-feat-p4-drug-heatmap .p4-heat-pct {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 550;
+  opacity: 0.9;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-cell-btn,
+.cme-feat-p4-dependency-map .p4-cell-btn,
+.cme-feat-p4-drug-heatmap .p4-cell-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 58px;
+  padding: 6px 5px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 620;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-cell-btn:hover,
+.cme-feat-p4-dependency-map .p4-cell-btn:hover,
+.cme-feat-p4-drug-heatmap .p4-cell-btn:hover {
+  border-color: rgba(25, 46, 43, 0.45);
+  filter: brightness(0.95);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-cell-btn:focus-visible,
+.cme-feat-p4-dependency-map .p4-cell-btn:focus-visible,
+.cme-feat-p4-drug-heatmap .p4-cell-btn:focus-visible {
+  outline: 3px solid #00785f;
+  outline-offset: 1px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-cell-btn.is-selected-cell,
+.cme-feat-p4-dependency-map .p4-cell-btn.is-selected-cell,
+.cme-feat-p4-drug-heatmap .p4-cell-btn.is-selected-cell,
+.cme-feat-p4-drug-heatmap .p4-cell-btn.is-selected,
+.cme-feat-p4-drug-heatmap .p4-heat-td.is-cell-selected .p4-cell-btn {
+  outline: 2.5px solid var(--ink);
+  outline-offset: -1px;
+  box-shadow: inset 0 0 0 1.5px #fff;
+  font-weight: 760;
+}
+
+.cme-feat-p4-metastasis-tropism tr.is-disease-match > th:first-child,
+.cme-feat-p4-metastasis-tropism tr.is-disease-match > .p4-sticky-col,
+.cme-feat-p4-dependency-map tr.is-disease-match > .p4-sticky-col,
+.cme-feat-p4-drug-heatmap tr.is-disease-match > .p4-sticky-col,
+.cme-feat-p4-dependency-map .p4-dep-table tr.is-disease-hit > th:first-child {
+  background: #eef8f1;
+  box-shadow: inset 4px 0 0 var(--green), 2px 0 6px rgba(18, 46, 41, 0.05);
+}
+
+.cme-feat-p4-metastasis-tropism tr.is-disease-match > td:not(.p4-heat-cell),
+.cme-feat-p4-dependency-map tr.is-disease-match > td:not(.p4-heat-cell),
+.cme-feat-p4-drug-heatmap tr.is-disease-match > td:not(.p4-heat-cell):not(.p4-heat-td),
+.cme-feat-p4-dependency-map .p4-dep-table tr.is-disease-hit > td {
+  background: #f5fbf6;
+}
+
+.cme-feat-p4-metastasis-tropism tr.is-selected-row > .p4-sticky-col,
+.cme-feat-p4-dependency-map tr.is-selected-row > .p4-sticky-col,
+.cme-feat-p4-drug-heatmap tr.is-selected-row > .p4-sticky-col,
+.cme-feat-p4-dependency-map .p4-dep-table tr.is-selected > th:first-child {
+  background: var(--green-pale);
+  box-shadow: inset 4px 0 0 var(--green-dark), 2px 0 6px rgba(18, 46, 41, 0.08);
+  font-weight: 700;
+}
+
+.cme-feat-p4-metastasis-tropism tr.is-selected-row > td:not(.p4-heat-cell),
+.cme-feat-p4-dependency-map tr.is-selected-row > td:not(.p4-heat-cell),
+.cme-feat-p4-drug-heatmap tr.is-selected-row > td:not(.p4-heat-cell):not(.p4-heat-td),
+.cme-feat-p4-dependency-map .p4-dep-table tr.is-selected > td {
+  background: #edf7f0;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-rank-card.is-disease-match,
+.cme-feat-p4-dependency-map .p4-rank-card.is-disease-match,
+.cme-feat-p4-drug-heatmap .p4-rank-card.is-disease-match {
+  border-color: var(--green);
+  background: #f4faf5;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-rank-card.is-selected-row,
+.cme-feat-p4-dependency-map .p4-rank-card.is-selected-row,
+.cme-feat-p4-drug-heatmap .p4-rank-card.is-selected-row,
+.cme-feat-p4-drug-heatmap .p4-rank-card.is-selected {
+  border-color: var(--green-dark);
+  box-shadow: 0 0 0 1px var(--green-dark);
+}
+
+/* 6. MetMap Organ Profile Card & Bars */
+
+.cme-feat-p4-metastasis-tropism .p4-profile-card,
+.cme-feat-p4-dependency-map .p4-profile-card,
+.cme-feat-p4-drug-heatmap .p4-profile-card {
+  background: #fafcf9;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-profile-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-profile-kicker {
+  margin: 0 0 2px;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--green);
+  font-weight: 640;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-profile-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-profile-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-profile-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-profile-stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 11px;
+  display: grid;
+  gap: 2px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-profile-stat span {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-profile-stat strong {
+  font-size: 14.5px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-profile-stat small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-organ-bars,
+.cme-feat-p4-dependency-map .p4-organ-bars,
+.cme-feat-p4-drug-heatmap .p4-organ-bars {
+  display: grid;
+  gap: 8px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-organ-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-organ-bar-row,
+.cme-feat-p4-dependency-map .p4-organ-bar-row,
+.cme-feat-p4-drug-heatmap .p4-organ-bar-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 145px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-organ-bar-row.is-all5 {
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-organ-bar-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-organ-bar-pct {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-organ-track,
+.cme-feat-p4-dependency-map .p4-organ-track,
+.cme-feat-p4-drug-heatmap .p4-organ-track,
+.cme-feat-p4-metastasis-tropism .p4-organ-bar-track {
+  height: 11px;
+  background: #ebe9f6;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-organ-fill,
+.cme-feat-p4-dependency-map .p4-organ-fill,
+.cme-feat-p4-drug-heatmap .p4-organ-fill,
+.cme-feat-p4-metastasis-tropism .p4-organ-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #6a50c4;
+  transition: width 160ms ease;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-organ-val-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-empty-notice,
+.cme-feat-p4-dependency-map .p4-empty-notice,
+.cme-feat-p4-drug-heatmap .p4-empty-notice {
+  padding: 16px;
+  border: 1px dashed #bccbc1;
+  border-radius: 9px;
+  background: #f8faf7;
+  color: var(--muted);
+  font-size: 13px;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-empty-notice h3,
+.cme-feat-p4-dependency-map .p4-empty-notice h3,
+.cme-feat-p4-drug-heatmap .p4-empty-notice h3,
+.cme-feat-p4-metastasis-tropism .p4-empty-notice p,
+.cme-feat-p4-dependency-map .p4-empty-notice p,
+.cme-feat-p4-drug-heatmap .p4-empty-notice p {
+  margin: 0;
+  color: var(--ink);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-empty-actions,
+.cme-feat-p4-dependency-map .p4-empty-actions,
+.cme-feat-p4-drug-heatmap .p4-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 7. PedDep Cohort Toggle, Disease Bar & Archival 20Q1 Notice */
+
+.cme-feat-p4-dependency-map .p4-cohort-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cme-feat-p4-dependency-map .p4-cohort-btn {
+  background: var(--surface);
+  border: 1px solid #bccbc1;
+  color: var(--ink);
+  font-size: 12px;
+  padding: 5px 10px;
+}
+
+.cme-feat-p4-dependency-map .p4-cohort-btn[aria-pressed="true"] {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.cme-feat-p4-dependency-map .p4-disease-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: #eef6f0;
+  border: 1px solid #cce0d2;
+  border-radius: 9px;
+}
+
+.cme-feat-p4-dependency-map .p4-archival-slot {
+  min-width: 0;
+}
+
+.cme-feat-p4-dependency-map .p4-archival-notice {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border: 1px solid #ead29f;
+  border-left: 4px solid #b57c18;
+  border-radius: 9px;
+  padding: 10px 13px;
+  font-size: 12.5px;
+  display: grid;
+  gap: 8px;
+}
+
+.cme-feat-p4-dependency-map .p4-archival-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cme-feat-p4-dependency-map .p4-archival-list {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  list-style: none;
+}
+
+.cme-feat-p4-dependency-map .p4-archival-chip {
+  background: #fffdf7;
+  color: var(--warn-ink);
+  border: 1px solid #dfbf7c;
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.cme-feat-p4-dependency-map .p4-archival-chip[aria-pressed="true"] {
+  background: #725428;
+  color: #fff;
+  border-color: #725428;
+}
+
+/* 8. Curated Lineage Filter Chips */
+
+.cme-feat-p4-dependency-map .p4-lineage-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.cme-feat-p4-dependency-map .p4-lineage-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #c3d2c7;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 560;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.cme-feat-p4-dependency-map .p4-lineage-chip:hover {
+  background: #f0f6f2;
+  border-color: #88a696;
+}
+
+.cme-feat-p4-dependency-map .p4-lineage-chip:focus-visible {
+  outline: 3px solid #00785f;
+  outline-offset: 2px;
+}
+
+.cme-feat-p4-dependency-map .p4-lineage-chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+  font-weight: 650;
+}
+
+.cme-feat-p4-dependency-map .p4-chip-swatch,
+.cme-feat-p4-dependency-map .p4-inspector-row .p4-chip-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+  border: 1px solid rgba(25, 46, 43, 0.28);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.cme-feat-p4-dependency-map .p4-lineage-chip .p4-chip-swatch {
+  margin-right: 0;
+}
+
+.cme-feat-p4-dependency-map .p4-lineage-chip[aria-pressed="true"] .p4-chip-swatch {
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+/* 9. DepMap 26Q1 UMAP Split / Drug Workspace, SVG Canvas & Interactive Points */
+
+.cme-feat-p4-dependency-map .p4-umap-split,
+.cme-feat-p4-dependency-map .p4-umap-workspace,
+.cme-feat-p4-drug-heatmap .p4-drug-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.cme-feat-p4-dependency-map .p4-umap-canvas-wrap {
+  position: relative;
+  background: #fbfcfa;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 8px;
+}
+
+.cme-feat-p4-dependency-map .p4-umap-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fcfdfb;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  user-select: none;
+}
+
+.cme-feat-p4-dependency-map .p4-umap-dot {
+  cursor: pointer;
+  transition: opacity 120ms ease, stroke-width 120ms ease;
+}
+
+.cme-feat-p4-dependency-map .p4-umap-dot:focus-visible {
+  outline: 3px solid #00785f;
+  outline-offset: 2px;
+  stroke: #00785f;
+  stroke-width: 2.6;
+}
+
+.cme-feat-p4-dependency-map .p4-umap-dot.is-disease-hit {
+  stroke: #11634f;
+  stroke-width: 1.8;
+  opacity: 1;
+}
+
+.cme-feat-p4-dependency-map .p4-umap-dot.is-selected {
+  stroke: #11634f;
+  stroke-width: 2.8;
+  opacity: 1;
+}
+
+.cme-feat-p4-dependency-map .p4-umap-dot.is-catalog {
+  stroke: #192e2b;
+  stroke-width: 2.2;
+}
+
+.cme-feat-p4-dependency-map .p4-umap-dot.is-catalog.is-selected,
+.cme-feat-p4-dependency-map .p4-umap-dot.is-catalog.is-disease-hit {
+  stroke: #192e2b;
+  stroke-width: 2.6;
+}
+
+.cme-feat-p4-dependency-map .p4-svg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 4px 2px;
+}
+
+.cme-feat-p4-dependency-map .p4-svg-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cme-feat-p4-dependency-map .p4-key-catalog {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #0072B2;
+  border: 2.4px solid #192e2b;
+  display: inline-block;
+}
+
+.cme-feat-p4-dependency-map .p4-key-selected {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: transparent;
+  border: 2.4px solid #11634f;
+  display: inline-block;
+}
+
+/* 10. Inspector Card & Key-Value Grid */
+
+.cme-feat-p4-metastasis-tropism .p4-inspector-card,
+.cme-feat-p4-dependency-map .p4-inspector-card,
+.cme-feat-p4-drug-heatmap .p4-inspector-card {
+  background: #f9fbf8;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-inspector-head,
+.cme-feat-p4-dependency-map .p4-inspector-head,
+.cme-feat-p4-drug-heatmap .p4-inspector-head {
+  display: grid;
+  gap: 8px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-inspector-kicker,
+.cme-feat-p4-dependency-map .p4-inspector-kicker,
+.cme-feat-p4-drug-heatmap .p4-inspector-kicker {
+  margin: 0 0 2px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--green);
+  font-weight: 650;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-inspector-title,
+.cme-feat-p4-dependency-map .p4-inspector-title,
+.cme-feat-p4-drug-heatmap .p4-inspector-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-inspector-id,
+.cme-feat-p4-dependency-map .p4-inspector-id,
+.cme-feat-p4-drug-heatmap .p4-inspector-id {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-inspector-badges,
+.cme-feat-p4-dependency-map .p4-inspector-badges,
+.cme-feat-p4-drug-heatmap .p4-inspector-badges,
+.cme-feat-p4-metastasis-tropism .p4-inspector-meta,
+.cme-feat-p4-dependency-map .p4-inspector-meta,
+.cme-feat-p4-drug-heatmap .p4-inspector-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-inspector-dl,
+.cme-feat-p4-dependency-map .p4-inspector-dl,
+.cme-feat-p4-drug-heatmap .p4-inspector-dl {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-inspector-row,
+.cme-feat-p4-dependency-map .p4-inspector-row,
+.cme-feat-p4-drug-heatmap .p4-inspector-row {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-inspector-row dt,
+.cme-feat-p4-dependency-map .p4-inspector-row dt,
+.cme-feat-p4-drug-heatmap .p4-inspector-row dt {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 620;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-inspector-row dd,
+.cme-feat-p4-dependency-map .p4-inspector-row dd,
+.cme-feat-p4-drug-heatmap .p4-inspector-row dd {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-inspector-actions,
+.cme-feat-p4-dependency-map .p4-inspector-actions,
+.cme-feat-p4-drug-heatmap .p4-inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-inspector-empty,
+.cme-feat-p4-dependency-map .p4-inspector-empty,
+.cme-feat-p4-drug-heatmap .p4-inspector-empty {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-kv-grid,
+.cme-feat-p4-dependency-map .p4-kv-grid,
+.cme-feat-p4-drug-heatmap .p4-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-kv-item,
+.cme-feat-p4-dependency-map .p4-kv-item,
+.cme-feat-p4-drug-heatmap .p4-kv-item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-kv-item span,
+.cme-feat-p4-dependency-map .p4-kv-item span,
+.cme-feat-p4-drug-heatmap .p4-kv-item span,
+.cme-feat-p4-metastasis-tropism .p4-kv-item small,
+.cme-feat-p4-dependency-map .p4-kv-item small,
+.cme-feat-p4-drug-heatmap .p4-kv-item small {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-kv-item strong,
+.cme-feat-p4-dependency-map .p4-kv-item strong,
+.cme-feat-p4-drug-heatmap .p4-kv-item strong {
+  font-size: 13px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-tier-pill,
+.cme-feat-p4-dependency-map .p4-tier-pill,
+.cme-feat-p4-drug-heatmap .p4-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  background: var(--green-pale);
+  color: var(--green-dark);
+  border: 1px solid rgba(25, 46, 43, 0.16);
+}
+
+/* 11. Pager & Ranked Sensitivity / Tropism Cards */
+
+.cme-feat-p4-metastasis-tropism .p4-pager,
+.cme-feat-p4-dependency-map .p4-pager,
+.cme-feat-p4-drug-heatmap .p4-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cme-feat-p4-dependency-map .p4-pager-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.cme-feat-p4-drug-heatmap .p4-ranked-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cme-feat-p4-drug-heatmap .p4-ranked-header h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.cme-feat-p4-drug-heatmap .p4-ranked-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cme-feat-p4-drug-heatmap .p4-rank-axis-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  padding: 2px 2px 4px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-ranked-grid,
+.cme-feat-p4-dependency-map .p4-ranked-grid,
+.cme-feat-p4-drug-heatmap .p4-ranked-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-rank-card,
+.cme-feat-p4-dependency-map .p4-rank-card,
+.cme-feat-p4-drug-heatmap .p4-rank-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 7px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cme-feat-p4-drug-heatmap .p4-rank-card:hover {
+  border-color: #8eb09d;
+  background: #fafcf9;
+}
+
+.cme-feat-p4-drug-heatmap .p4-rank-card-top {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.cme-feat-p4-drug-heatmap .p4-rank-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.cme-feat-p4-drug-heatmap .p4-rank-drug {
+  font-size: 13px;
+  color: var(--ink);
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cme-feat-p4-drug-heatmap .p4-rank-score {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-rank-bar-wrap,
+.cme-feat-p4-dependency-map .p4-rank-bar-wrap,
+.cme-feat-p4-drug-heatmap .p4-rank-bar-wrap {
+  display: grid;
+  gap: 4px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-rank-bar-track,
+.cme-feat-p4-dependency-map .p4-rank-bar-track,
+.cme-feat-p4-drug-heatmap .p4-rank-bar-track {
+  position: relative;
+  height: 10px;
+  background: #edf1ee;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-rank-bar-fill,
+.cme-feat-p4-dependency-map .p4-rank-bar-fill,
+.cme-feat-p4-drug-heatmap .p4-rank-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--green);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-rank-zero,
+.cme-feat-p4-dependency-map .p4-rank-zero,
+.cme-feat-p4-drug-heatmap .p4-rank-zero {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: 50%;
+  width: 2px;
+  background: #536864;
+  opacity: 0.72;
+  z-index: 2;
+}
+
+.cme-feat-p4-drug-heatmap .p4-rank-card-foot {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* 12. Responsive Breakpoints */
+
+@media (max-width: 920px) {
+  .cme-feat-p4-dependency-map .p4-umap-split,
+  .cme-feat-p4-dependency-map .p4-umap-workspace,
+  .cme-feat-p4-drug-heatmap .p4-drug-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .proto-p4_discovery_studio .cme-proto-hero {
+    padding: 14px;
+  }
+
+  .proto-p4_discovery_studio .cme-module-card .cme-module-body {
+    padding: 14px;
+  }
+
+  .cme-feat-p4-metastasis-tropism .p4-organ-bar-row,
+  .cme-feat-p4-dependency-map .p4-organ-bar-row,
+  .cme-feat-p4-drug-heatmap .p4-organ-bar-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .cme-feat-p4-metastasis-tropism .p4-toolbar-count,
+  .cme-feat-p4-dependency-map .p4-toolbar-count,
+  .cme-feat-p4-drug-heatmap .p4-toolbar-count {
+    margin-left: 0;
+  }
+}
