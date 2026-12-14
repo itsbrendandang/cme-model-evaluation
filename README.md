@@ -47,6 +47,9 @@ Search Europe PMC for evidence about a cell model and target, optionally extract
 
 ## Run it
 
+Full fresh-machine guide, DepMap download and data checks: [docs/SETUP.md](docs/SETUP.md).
+For the literature backend, bootstrap local secrets and storage with `python3 scripts/init_storage.py`.
+
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt    # or: pip install -r requirements.lock.txt (pinned)
