@@ -1,72 +1,83 @@
-/* Prototype 2: Rare Cancer Patient & Family Evidence Navigator
- * Strictly scoped to .proto-p2_rare_cancer_navigator and .cme-feat-p2-* hosts
- * so swapped or borrowed P2 features retain cohesive visual hierarchy anywhere.
+/* Prototype 2: Patient & Family Evidence Guide
+ * Calm Apple Health-inspired flat white reading flow.
+ * Strictly scoped under .proto-p2_rare_cancer_navigator and .cme-feat-p2-*
  */
 
 /* ==========================================================================
-   P2 Prototype Shell & Two-Column Layout
+   P2 Prototype Shell & Stacked Reading Flow
    ========================================================================== */
 .proto-p2_rare_cancer_navigator {
   display: grid;
-  gap: 18px;
+  gap: 0;
+  color: #111827;
 }
 
 .proto-p2_rare_cancer_navigator .cme-proto-hero {
-  background: linear-gradient(180deg, #ffffff 0%, #f7faf6 100%);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 20px 22px;
-  margin-bottom: 0;
-}
-
-.proto-p2_rare_cancer_navigator .cme-proto-kicker {
-  color: var(--green);
-  margin-bottom: 6px;
+  background: #FFFFFF;
+  border: 0;
+  border-bottom: 1px solid #F1F3F5;
+  border-radius: 0;
+  padding: 0 0 18px;
+  margin-bottom: 24px;
 }
 
 .proto-p2_rare_cancer_navigator .cme-proto-title {
-  color: #16362b;
-  margin-bottom: 8px;
+  color: #111827;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin: 0 0 6px;
 }
 
 .proto-p2_rare_cancer_navigator .cme-proto-tagline {
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.55;
-  color: var(--muted);
-  margin-bottom: 12px;
+  color: #6B7280;
+  margin: 0;
+  max-width: 72ch;
 }
 
-.proto-p2_rare_cancer_navigator .cme-evidence-notice {
-  background: var(--warn-bg);
-  border: 1px solid #e6d1a4;
-  border-left: 4px solid #ad761d;
-  color: var(--warn-ink);
-  border-radius: 10px;
-  padding: 10px 14px;
-  font-size: 13px;
-  line-height: 1.5;
+.proto-p2_rare_cancer_navigator > .cme-evidence-notice {
+  margin-top: 32px;
+  padding: 14px 0 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #F1F3F5;
+  border-radius: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #6B7280;
 }
 
+.proto-p2_rare_cancer_navigator .cme-slots-container[data-layout="stacked"],
 .proto-p2_rare_cancer_navigator .cme-slots-container[data-layout="two-column"] {
-  grid-template-columns: minmax(0, 1.45fr) minmax(310px, 1fr);
-  gap: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
   align-items: start;
 }
 
 .proto-p2_rare_cancer_navigator .cme-slot-summary,
 .proto-p2_rare_cancer_navigator .cme-slot-primary,
 .proto-p2_rare_cancer_navigator .cme-slot-secondary {
-  gap: 16px;
+  gap: 24px;
+  min-width: 0;
+}
+
+.proto-p2_rare_cancer_navigator .cme-slots-container .cme-slot-region + .cme-slot-region {
+  padding-top: 28px;
+  border-top: 1px solid #E5E7EB;
 }
 
 .proto-p2_rare_cancer_navigator .cme-module-card {
-  border-radius: 14px;
-  border-color: var(--line);
-  box-shadow: 0 2px 10px rgba(18, 46, 41, 0.04);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .proto-p2_rare_cancer_navigator .cme-module-body {
-  padding: 18px;
+  padding: 0;
 }
 
 /* ==========================================================================
@@ -75,16 +86,17 @@
 .cme-feat-p2-diagnosis-summary,
 .cme-feat-p2-diagnosis-summary .cme-p2-summary-root {
   display: grid;
-  gap: 14px;
-  color: var(--ink);
+  gap: 18px;
+  color: #111827;
   font-family: var(--sans);
 }
 
 .cme-feat-p2-diagnosis-summary h2,
 .cme-feat-p2-diagnosis-summary h3 {
   margin: 0;
-  color: var(--ink);
+  color: #111827;
   line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 
 .cme-feat-p2-diagnosis-summary p {
@@ -95,14 +107,14 @@
 .cme-feat-p2-diagnosis-summary .cme-p2-disclaimer,
 .cme-feat-p2-diagnosis-summary [data-patient-disclaimer="true"] {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+  margin: 0;
   padding: 11px 14px;
-  background: var(--warn-bg);
-  color: var(--warn-ink);
-  border: 1px solid #e6d1a4;
-  border-left: 4px solid #ad761d;
+  background: #F9FAFB;
+  color: #4B5563;
+  border: 1px solid #E5E7EB;
   border-radius: 10px;
   font-size: 13px;
   line-height: 1.5;
@@ -119,9 +131,9 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  padding: 11px 14px;
-  background: var(--paper);
-  border: 1px solid var(--line);
+  padding: 12px 14px;
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
   border-radius: 10px;
 }
 
@@ -139,8 +151,8 @@
   gap: 8px;
   flex-wrap: wrap;
   font-size: 13px;
-  font-weight: 640;
-  color: var(--ink);
+  font-weight: 600;
+  color: #111827;
 }
 
 .cme-feat-p2-diagnosis-summary .cme-p2-picker-row select,
@@ -148,50 +160,42 @@
   min-height: 36px;
   min-width: 220px;
   max-width: 100%;
-  background: var(--surface);
-  border: 1px solid #b7c9be;
+  background: #FFFFFF;
+  color: #111827;
+  border: 1px solid #E5E7EB;
   border-radius: 8px;
   padding: 6px 10px;
-  font-weight: 550;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .cme-feat-p2-diagnosis-summary .cme-p2-focus-note {
   font-size: 12.5px;
-  color: var(--muted);
+  color: #6B7280;
 }
 
-/* 4-card responsive KPI grid */
+/* Clean 4-Column Hairline Metric Strip */
 .cme-feat-p2-diagnosis-summary .cme-p2-kpi-grid,
 .cme-feat-p2-diagnosis-summary .cme-p2-summary-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 1px;
+  background: #E5E7EB;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 .cme-feat-p2-diagnosis-summary .cme-p2-kpi-card,
 .cme-feat-p2-diagnosis-summary .cme-p2-summary-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--green);
-  border-radius: 10px;
-  padding: 13px 14px;
-  display: grid;
-  gap: 7px;
-  align-content: start;
-}
-
-.cme-feat-p2-diagnosis-summary .cme-p2-kpi-card[data-tone="predicted"],
-.cme-feat-p2-diagnosis-summary .cme-p2-kpi-card[data-evidence-tier="predicted"],
-.cme-feat-p2-diagnosis-summary .cme-p2-summary-card[data-summary-card="predicted-drugs"] {
-  border-top-color: #3454b4;
-  background: #f9fafe;
-}
-
-.cme-feat-p2-diagnosis-summary .cme-p2-kpi-card[data-tone="unknown"],
-.cme-feat-p2-diagnosis-summary .cme-p2-kpi-card[data-evidence-tier="unknown"],
-.cme-feat-p2-diagnosis-summary .cme-p2-summary-card[data-summary-card="unknown-gaps"] {
-  border-top-color: #ad761d;
-  background: #fffdf8;
+  background: #FFFFFF;
+  border: 0;
+  border-radius: 0;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
 }
 
 .cme-feat-p2-diagnosis-summary .cme-p2-summary-card-head {
@@ -204,71 +208,67 @@
 
 .cme-feat-p2-diagnosis-summary .cme-p2-kpi-label,
 .cme-feat-p2-diagnosis-summary .cme-p2-summary-card-title {
+  font-family: var(--sans);
   font-size: 12px;
-  font-weight: 680;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-family: var(--mono);
+  font-weight: 600;
+  color: #6B7280;
+  letter-spacing: 0;
+  line-height: 1.35;
 }
 
 .cme-feat-p2-diagnosis-summary .cme-p2-kpi-value,
 .cme-feat-p2-diagnosis-summary .cme-p2-summary-card-value {
-  font-size: 1.42rem;
-  font-weight: 720;
-  line-height: 1.15;
-  color: var(--ink);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #111827;
   font-variant-numeric: tabular-nums;
 }
 
 .cme-feat-p2-diagnosis-summary .cme-p2-kpi-note,
 .cme-feat-p2-diagnosis-summary .cme-p2-summary-card-note {
   font-size: 12.5px;
-  line-height: 1.48;
-  color: var(--ink);
+  line-height: 1.5;
+  color: #4B5563;
 }
 
 .cme-feat-p2-diagnosis-summary .cme-p2-summary-card-meta {
+  margin-top: auto;
   font-size: 11.5px;
-  line-height: 1.42;
-  color: var(--muted);
-  padding-top: 4px;
-  border-top: 1px dashed #e2eae4;
-}
-
-/* Concise summary grid variant */
-.cme-feat-p2-diagnosis-summary[data-variant="concise-summary"] .cme-p2-kpi-grid,
-.cme-feat-p2-diagnosis-summary[data-variant="clinical-concise"] .cme-p2-summary-grid {
-  gap: 10px;
+  line-height: 1.45;
+  color: #6B7280;
+  padding-top: 8px;
+  border-top: 1px solid #F1F3F5;
+  font-variant-numeric: tabular-nums;
 }
 
 .cme-feat-p2-diagnosis-summary[data-variant="concise-summary"] .cme-p2-kpi-card,
 .cme-feat-p2-diagnosis-summary[data-variant="clinical-concise"] .cme-p2-summary-card {
-  padding: 10px 12px;
-  gap: 5px;
-  background: var(--paper);
+  padding: 12px 14px;
+  gap: 6px;
 }
 
 .cme-feat-p2-diagnosis-summary[data-variant="clinical-concise"] .cme-p2-summary-card-value {
-  font-size: 1.2rem;
+  font-size: 18px;
 }
 
 .cme-feat-p2-diagnosis-summary .cme-p2-details,
 .cme-feat-p2-diagnosis-summary .cme-p2-explainer-details,
 .cme-feat-p2-diagnosis-summary details {
-  background: #f8fbf8;
-  border: 1px solid var(--line);
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
   border-radius: 10px;
-  padding: 10px 14px;
+  padding: 11px 14px;
 }
 
 .cme-feat-p2-diagnosis-summary .cme-p2-details summary,
 .cme-feat-p2-diagnosis-summary .cme-p2-explainer-summary,
 .cme-feat-p2-diagnosis-summary details > summary {
   cursor: pointer;
-  font-weight: 650;
-  font-size: 13.5px;
-  color: var(--green-dark);
+  font-weight: 600;
+  font-size: 13px;
+  color: #0066CC;
   list-style-position: inside;
 }
 
@@ -287,18 +287,23 @@
 .cme-feat-p2-diagnosis-summary details p,
 .cme-feat-p2-diagnosis-summary details li {
   font-size: 13px;
-  color: var(--muted);
+  color: #4B5563;
   line-height: 1.55;
 }
 
+.cme-feat-p2-diagnosis-summary .cme-p2-explainer-body strong {
+  color: #111827;
+  font-weight: 600;
+}
+
 /* ==========================================================================
-   Feature 2: p2-evidence-explainer
+   Feature 2: p2-evidence-explainer (Flat Tier Flow, Zero Nested Boxes)
    ========================================================================== */
 .cme-feat-p2-evidence-explainer,
 .cme-feat-p2-evidence-explainer .cme-p2-explainer-root {
   display: grid;
-  gap: 16px;
-  color: var(--ink);
+  gap: 24px;
+  color: #111827;
   font-family: var(--sans);
 }
 
@@ -306,8 +311,9 @@
 .cme-feat-p2-evidence-explainer h3,
 .cme-feat-p2-evidence-explainer h4 {
   margin: 0;
-  color: var(--ink);
+  color: #111827;
   line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 
 .cme-feat-p2-evidence-explainer p {
@@ -315,35 +321,23 @@
   line-height: 1.55;
 }
 
-/* 3 Epistemic Tiers: Measured (green), Predicted (indigo/blue), Unknown (amber/neutral) */
-.cme-feat-p2-evidence-explainer [data-evidence-tier="measured"] {
-  background: linear-gradient(180deg, #eff8f2 0%, var(--surface) 88px);
-  border: 1px solid #bfe0cc;
-  border-left: 5px solid var(--green);
-  border-radius: 12px;
-  padding: 15px 16px;
-  display: grid;
-  gap: 12px;
-}
-
-.cme-feat-p2-evidence-explainer [data-evidence-tier="predicted"] {
-  background: linear-gradient(180deg, #eef2fc 0%, var(--surface) 88px);
-  border: 1px solid #c3cff0;
-  border-left: 5px solid #3454b4;
-  border-radius: 12px;
-  padding: 15px 16px;
-  display: grid;
-  gap: 12px;
-}
-
+.cme-feat-p2-evidence-explainer [data-evidence-tier="measured"],
+.cme-feat-p2-evidence-explainer [data-evidence-tier="predicted"],
 .cme-feat-p2-evidence-explainer [data-evidence-tier="unknown"] {
-  background: linear-gradient(180deg, #fdf6e6 0%, var(--surface) 88px);
-  border: 1px solid #e6d1a4;
-  border-left: 5px solid #ad761d;
-  border-radius: 12px;
-  padding: 15px 16px;
+  background: #FFFFFF;
+  border: 0;
+  border-top: 1px solid #E5E7EB;
+  border-radius: 0;
+  padding: 22px 0 0;
   display: grid;
-  gap: 12px;
+  gap: 14px;
+}
+
+.cme-feat-p2-evidence-explainer [data-evidence-tier="measured"]:first-child,
+.cme-feat-p2-evidence-explainer [data-evidence-tier="predicted"]:first-child,
+.cme-feat-p2-evidence-explainer [data-evidence-tier="unknown"]:first-child {
+  border-top: 0;
+  padding-top: 0;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-tier-head {
@@ -354,67 +348,68 @@
 .cme-feat-p2-evidence-explainer .cme-p2-tier-title-wrap {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-tier-title {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 600;
+  color: #111827;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-tier-sub,
 .cme-feat-p2-evidence-explainer .cme-p2-tier-subtitle,
 .cme-feat-p2-evidence-explainer .cme-p2-tier-note {
   font-size: 13px;
-  color: var(--muted);
+  color: #6B7280;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-tier-body {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-subblock {
   display: grid;
-  gap: 9px;
+  gap: 10px;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-subhead {
   font-size: 14px;
-  font-weight: 680;
-  color: var(--ink);
+  font-weight: 600;
+  color: #111827;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-muted {
-  color: var(--muted);
+  color: #6B7280;
   font-size: 12px;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-empty-note {
-  padding: 10px 12px;
-  background: var(--paper);
-  border: 1px dashed #c2d0c6;
-  border-radius: 8px;
+  padding: 12px 14px;
+  background: #F9FAFB;
+  border: 1px dashed #E5E7EB;
+  border-radius: 10px;
   font-size: 13px;
-  color: var(--muted);
+  color: #6B7280;
 }
 
 /* Model Cards & Rows */
 .cme-feat-p2-evidence-explainer .cme-p2-model-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 10px;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-model-card,
 .cme-feat-p2-evidence-explainer .cme-p2-model-row {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 11px 12px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 12px 14px;
   display: grid;
-  gap: 7px;
+  gap: 8px;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-model-head {
@@ -442,16 +437,16 @@
 .cme-feat-p2-evidence-explainer code {
   font-family: var(--mono);
   font-size: 11.5px;
-  color: var(--green-dark);
-  background: #edf5ef;
-  padding: 1px 6px;
+  color: #111827;
+  background: #F3F4F6;
+  padding: 2px 6px;
   border-radius: 5px;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-dl {
   margin: 0;
   display: grid;
-  gap: 5px;
+  gap: 6px;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-dl-row {
@@ -461,16 +456,15 @@
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-dl-row dt {
+  font-family: var(--sans);
   font-size: 11px;
-  font-family: var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
+  font-weight: 600;
+  color: #6B7280;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-dl-row dd {
   margin: 0;
-  color: var(--ink);
+  color: #111827;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-repo-cell {
@@ -484,18 +478,18 @@
 .cme-feat-p2-evidence-explainer .cme-p2-organ-grid,
 .cme-feat-p2-evidence-explainer .cme-p2-metmap-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 10px;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-organ-card,
 .cme-feat-p2-evidence-explainer .cme-p2-organ-tile {
-  background: var(--surface);
-  border: 1px solid #d2e4d8;
-  border-radius: 9px;
-  padding: 10px 11px;
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 11px 13px;
   display: grid;
-  gap: 6px;
+  gap: 7px;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-organ-label,
@@ -506,22 +500,23 @@
   gap: 6px;
   font-size: 12.5px;
   font-weight: 600;
+  color: #111827;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-organ-pct,
 .cme-feat-p2-evidence-explainer .cme-p2-organ-pot {
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
-  color: var(--muted);
+  color: #6B7280;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-organ-bar-track,
 .cme-feat-p2-evidence-explainer .cme-p2-met-bar,
 .cme-feat-p2-evidence-explainer .cme-p2-bar-track {
   width: 100%;
-  height: 8px;
-  background: #e5eee8;
+  height: 6px;
+  background: #E5E7EB;
   border-radius: 999px;
   overflow: hidden;
 }
@@ -529,30 +524,30 @@
 .cme-feat-p2-evidence-explainer .cme-p2-organ-bar-fill,
 .cme-feat-p2-evidence-explainer .cme-p2-bar-fill {
   height: 100%;
-  background: var(--green);
+  background: #0066CC;
   border-radius: 999px;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-bar-measured {
-  background: var(--green);
+  background: #0066CC;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-bar-predicted {
-  background: #3454b4;
+  background: #0066CC;
 }
 
 .cme-feat-p2-evidence-explainer progress {
   width: 100%;
-  height: 8px;
-  accent-color: var(--green);
+  height: 6px;
+  accent-color: #0066CC;
 }
 
 /* GDSC2 Top 6 Drug Signals & Negative-z Caveat */
 .cme-feat-p2-evidence-explainer .cme-p2-drug-list,
 .cme-feat-p2-evidence-explainer .cme-p2-drug-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 10px;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-drug-row {
@@ -561,19 +556,19 @@
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  padding: 9px 12px;
-  background: #f7f9fe;
-  border: 1px solid #d5dff6;
-  border-radius: 9px;
+  padding: 10px 13px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-drug-card {
   display: grid;
-  gap: 6px;
-  padding: 10px 12px;
-  background: #f7f9fe;
-  border: 1px solid #d5dff6;
-  border-radius: 9px;
+  gap: 7px;
+  padding: 11px 13px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-drug-head {
@@ -585,47 +580,47 @@
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-drug-rank {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--info-ink);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #6B7280;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-drug-meta {
   font-size: 12px;
-  color: var(--muted);
+  color: #6B7280;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-drug-name {
-  font-weight: 620;
+  font-weight: 600;
   font-size: 13.5px;
-  color: var(--ink);
+  color: #111827;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-drug-score,
 .cme-feat-p2-evidence-explainer [data-evidence-tier="predicted"] .cme-p2-code {
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--info-ink);
-  background: var(--info-bg);
-  padding: 2px 7px;
-  border-radius: 6px;
+  color: #0066CC;
+  background: #EFF6FF;
+  padding: 2px 8px;
+  border-radius: 999px;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-negative-z-note,
 .cme-feat-p2-evidence-explainer .cme-p2-z-note,
 .cme-feat-p2-evidence-explainer .cme-p2-scale-note,
 .cme-feat-p2-evidence-explainer .cme-p2-caveat {
-  background: var(--info-bg);
-  color: var(--info-ink);
-  border: 1px solid #bed1ef;
-  border-left: 4px solid #3454b4;
-  border-radius: 9px;
+  background: #F9FAFB;
+  color: #374151;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
   padding: 10px 12px;
   font-size: 12.5px;
-  font-weight: 550;
+  font-weight: 500;
   line-height: 1.5;
 }
 
@@ -636,10 +631,10 @@
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-unknown-card {
-  background: var(--surface);
-  border: 1px solid #eadab7;
-  border-radius: 9px;
-  padding: 11px 13px;
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 12px 14px;
   display: grid;
   gap: 6px;
 }
@@ -654,26 +649,26 @@
 
 .cme-feat-p2-evidence-explainer .cme-p2-unknown-card p {
   font-size: 13px;
-  color: var(--muted);
+  color: #4B5563;
 }
 
 /* Ledger Table Variant */
 .cme-feat-p2-evidence-explainer .cme-p2-table-wrap {
   width: 100%;
   overflow-x: auto;
-  border: 1px solid var(--line);
+  border: 1px solid #E5E7EB;
   border-radius: 10px;
-  background: var(--surface);
+  background: #FFFFFF;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-table-caption {
   text-align: left;
-  padding: 9px 11px 6px;
+  padding: 10px 12px 8px;
   font-size: 12px;
-  font-weight: 650;
-  color: var(--muted);
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  color: #4B5563;
+  background: #FFFFFF;
+  border-bottom: 1px solid #E5E7EB;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-ledger-table,
@@ -687,27 +682,24 @@
 
 .cme-feat-p2-evidence-explainer .cme-p2-ledger-table th,
 .cme-feat-p2-evidence-explainer table th {
-  background: var(--paper);
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 9px 11px;
-  border-bottom: 1px solid var(--line);
+  background: #F9FAFB;
+  color: #6B7280;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 9px 12px;
+  border-bottom: 1px solid #E5E7EB;
   white-space: nowrap;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-ledger-table tbody th,
 .cme-feat-p2-evidence-explainer table tbody th {
   background: transparent;
-  color: var(--ink);
+  color: #111827;
   font-family: var(--sans);
   font-size: 13px;
-  font-weight: 620;
-  text-transform: none;
-  letter-spacing: normal;
+  font-weight: 600;
   white-space: normal;
 }
 
@@ -715,10 +707,11 @@
 .cme-feat-p2-evidence-explainer .cme-p2-ledger-table tbody th,
 .cme-feat-p2-evidence-explainer table td,
 .cme-feat-p2-evidence-explainer table tbody th {
-  padding: 9px 11px;
-  border-bottom: 1px solid #ebf0ec;
+  padding: 9px 12px;
+  border-bottom: 1px solid #F1F3F5;
   vertical-align: top;
   line-height: 1.45;
+  color: #374151;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-ledger-table tbody tr:last-child td,
@@ -730,41 +723,32 @@
 
 .cme-feat-p2-evidence-explainer .cme-p2-ledger-table tbody tr:hover,
 .cme-feat-p2-evidence-explainer table tbody tr:hover {
-  background: #f8fbf9;
+  background: #F9FAFB;
 }
 
-.cme-feat-p2-evidence-explainer tr[data-evidence-tier="measured"] {
-  background: #f6fbf7;
-  border-left: 4px solid var(--green);
-}
-
-.cme-feat-p2-evidence-explainer tr[data-evidence-tier="predicted"] {
-  background: #f5f7fd;
-  border-left: 4px solid #3454b4;
-}
-
+.cme-feat-p2-evidence-explainer tr[data-evidence-tier="measured"],
+.cme-feat-p2-evidence-explainer tr[data-evidence-tier="predicted"],
 .cme-feat-p2-evidence-explainer tr[data-evidence-tier="unknown"] {
-  background: #fefaf0;
-  border-left: 4px solid #ad761d;
+  background: #FFFFFF;
 }
 
 /* Expandable References <details> / <ol> */
 .cme-feat-p2-evidence-explainer .cme-p2-ref-details,
 .cme-feat-p2-evidence-explainer .cme-p2-refs-details,
 .cme-feat-p2-evidence-explainer details {
-  background: var(--paper);
-  border: 1px solid var(--line);
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
   border-radius: 10px;
-  padding: 11px 14px;
+  padding: 12px 14px;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-ref-details summary,
 .cme-feat-p2-evidence-explainer .cme-p2-refs-summary,
 .cme-feat-p2-evidence-explainer details > summary {
   cursor: pointer;
-  font-weight: 650;
-  font-size: 13.5px;
-  color: var(--green-dark);
+  font-weight: 600;
+  font-size: 13px;
+  color: #0066CC;
   list-style-position: inside;
 }
 
@@ -793,7 +777,7 @@
   overflow-y: auto;
   font-size: 12.5px;
   line-height: 1.5;
-  color: var(--ink);
+  color: #374151;
 }
 
 .cme-feat-p2-evidence-explainer ul.cme-p2-ref-list {
@@ -803,24 +787,25 @@
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-ref-item {
-  padding: 6px 8px;
-  border-radius: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-ref-item.is-match {
-  background: #edf5f0;
-  border: 1px solid #cbe0d2;
+  background: #EFF6FF;
+  border-color: #BFDBFE;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-ref-meta {
   font-family: var(--mono);
   font-size: 11.5px;
-  color: var(--muted);
+  color: #6B7280;
 }
 
 .cme-feat-p2-evidence-explainer .cme-p2-ref-list a,
 .cme-feat-p2-evidence-explainer details a {
-  color: var(--green);
+  color: #0066CC;
   overflow-wrap: anywhere;
 }
 
@@ -830,8 +815,8 @@
 .cme-feat-p2-oncologist-brief,
 .cme-feat-p2-oncologist-brief .cme-p2-brief-root {
   display: grid;
-  gap: 13px;
-  color: var(--ink);
+  gap: 16px;
+  color: #111827;
   font-family: var(--sans);
 }
 
@@ -840,8 +825,9 @@
 .cme-feat-p2-oncologist-brief h4,
 .cme-feat-p2-oncologist-brief h5 {
   margin: 0;
-  color: var(--ink);
+  color: #111827;
   line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 
 .cme-feat-p2-oncologist-brief p {
@@ -852,22 +838,22 @@
 .cme-feat-p2-oncologist-brief .cme-p2-disclaimer,
 .cme-feat-p2-oncologist-brief [data-patient-disclaimer="true"] {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  padding: 10px 13px;
-  background: var(--warn-bg);
-  color: var(--warn-ink);
-  border: 1px solid #e6d1a4;
-  border-left: 4px solid #ad761d;
+  margin: 0;
+  padding: 11px 14px;
+  background: #F9FAFB;
+  color: #4B5563;
+  border: 1px solid #E5E7EB;
   border-radius: 10px;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .cme-feat-p2-oncologist-brief .cme-p2-brief-focus {
   font-size: 13px;
-  color: var(--muted);
+  color: #4B5563;
 }
 
 .cme-feat-p2-oncologist-brief .cme-p2-checklist-head {
@@ -879,14 +865,15 @@
 }
 
 .cme-feat-p2-oncologist-brief .cme-p2-subhead {
-  font-size: 14.5px;
-  font-weight: 680;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
 }
 
 .cme-feat-p2-oncologist-brief .cme-p2-subhead-sm {
   font-size: 13px;
-  font-weight: 650;
-  color: var(--muted);
+  font-weight: 600;
+  color: #4B5563;
 }
 
 .cme-feat-p2-oncologist-brief .cme-p2-checklist {
@@ -902,33 +889,35 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 10px 12px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 9px;
+  padding: 11px 14px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
   font-size: 13px;
-  line-height: 1.48;
+  line-height: 1.5;
+  color: #111827;
   cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .cme-feat-p2-oncologist-brief .cme-p2-check-item:hover,
 .cme-feat-p2-oncologist-brief .cme-p2-question-label:hover {
-  border-color: #9cb8a8;
-  background: #f0f6f1;
+  border-color: #D1D5DB;
+  background: #F9FAFB;
 }
 
 .cme-feat-p2-oncologist-brief .cme-p2-check-item:has(input:checked),
 .cme-feat-p2-oncologist-brief .cme-p2-question-label:has(input:checked) {
-  background: var(--green-pale);
-  border-color: #9bc4ac;
+  background: #EFF6FF;
+  border-color: #BFDBFE;
 }
 
 .cme-feat-p2-oncologist-brief .cme-p2-check-item input[type="checkbox"],
 .cme-feat-p2-oncologist-brief .cme-p2-question-checkbox {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   margin: 2px 0 0;
-  accent-color: var(--green);
+  accent-color: #0066CC;
   flex: none;
   cursor: pointer;
 }
@@ -946,8 +935,8 @@
 .cme-feat-p2-oncologist-brief .cme-p2-notes-wrap label,
 .cme-feat-p2-oncologist-brief .cme-p2-notes-label {
   font-size: 13px;
-  font-weight: 620;
-  color: var(--ink);
+  font-weight: 600;
+  color: #111827;
 }
 
 .cme-feat-p2-oncologist-brief .cme-p2-notes-wrap textarea,
@@ -955,10 +944,11 @@
   width: 100%;
   min-height: 92px;
   resize: vertical;
-  background: var(--surface);
-  border: 1px solid #b7c9be;
-  border-radius: 8px;
-  padding: 9px 11px;
+  background: #FFFFFF;
+  color: #111827;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 10px 12px;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -973,24 +963,24 @@
 
 .cme-feat-p2-oncologist-brief .cme-p2-action-status,
 .cme-feat-p2-oncologist-brief .cme-p2-brief-status {
-  font-size: 12px;
-  color: var(--green-dark);
-  font-weight: 560;
+  font-size: 12.5px;
+  color: #0066CC;
+  font-weight: 500;
   min-height: 1.2em;
 }
 
 .cme-feat-p2-oncologist-brief .cme-p2-packet-details {
-  background: var(--paper);
-  border: 1px solid var(--line);
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
   border-radius: 10px;
-  padding: 10px 13px;
+  padding: 11px 14px;
 }
 
 .cme-feat-p2-oncologist-brief .cme-p2-packet-summary {
   cursor: pointer;
   font-size: 13px;
-  font-weight: 650;
-  color: var(--green-dark);
+  font-weight: 600;
+  color: #0066CC;
   list-style-position: inside;
 }
 
@@ -1000,7 +990,7 @@
 
 .cme-feat-p2-oncologist-brief .cme-p2-packet-content {
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 
 .cme-feat-p2-oncologist-brief .cme-p2-packet-block {
@@ -1023,26 +1013,27 @@
   display: grid;
   gap: 6px;
   font-size: 12.5px;
-  line-height: 1.48;
+  line-height: 1.5;
+  color: #374151;
 }
 
 .cme-feat-p2-oncologist-brief .cme-p2-empty-note {
   font-size: 12.5px;
-  color: var(--muted);
+  color: #6B7280;
 }
 
 .cme-feat-p2-oncologist-brief .cme-p2-brief-preview {
   margin: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
   padding: 12px 14px;
   max-height: 320px;
   overflow-y: auto;
   font-family: var(--mono);
   font-size: 11.5px;
   line-height: 1.55;
-  color: var(--ink);
+  color: #111827;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -1057,32 +1048,20 @@
 }
 
 /* ==========================================================================
-   Responsive Rules
+   Responsive Rules (100% scoped)
    ========================================================================== */
 @media (max-width: 900px) {
-  .proto-p2_rare_cancer_navigator .cme-slots-container[data-layout="two-column"] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .proto-p2_rare_cancer_navigator .cme-proto-hero {
-    padding: 16px;
-  }
-
   .cme-feat-p2-diagnosis-summary .cme-p2-kpi-grid,
   .cme-feat-p2-diagnosis-summary .cme-p2-summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .cme-feat-p2-evidence-explainer .cme-p2-model-grid {
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   }
 }
 
 @media (max-width: 600px) {
-  .proto-p2_rare_cancer_navigator .cme-module-body {
-    padding: 14px;
-  }
-
   .cme-feat-p2-diagnosis-summary .cme-p2-kpi-grid,
   .cme-feat-p2-diagnosis-summary .cme-p2-summary-grid,
   .cme-feat-p2-diagnosis-summary[data-variant="concise-summary"] .cme-p2-kpi-grid {
@@ -1112,7 +1091,7 @@
   .cme-feat-p2-evidence-explainer .cme-p2-ledger-table td,
   .cme-feat-p2-evidence-explainer table th,
   .cme-feat-p2-evidence-explainer table td {
-    padding: 7px 8px;
+    padding: 8px;
     font-size: 12px;
   }
 

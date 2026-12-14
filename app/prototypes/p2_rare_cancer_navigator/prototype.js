@@ -8,12 +8,12 @@
 
   CME.registerPrototype({
     id: "p2_rare_cancer_navigator",
-    shortLabel: "P2 Family Navigator",
-    name: "Rare Cancer Patient & Family Evidence Navigator",
+    shortLabel: "Patient Guide",
+    name: "Patient & Family Evidence Guide",
     tagline:
-      "Plain-language navigator helping patients, families, and advocates understand what published lab models measured, what computer screens predicted, and what questions to bring to an oncologist.",
+      "Plain-language summary of what lab models measured, what drug screens predicted, and questions for your care team.",
     audience: "Patients, families & translational advocates",
-    layout: "two-column",
+    layout: "stacked",
     evidenceDisclaimer:
       "Research Evidence — Not Medical Advice: Summarizes published pediatric cancer cell-line and mouse model studies (Dharia et al. 2021, MetMap 500, GDSC2). Laboratory measurements and computational drug predictions do not diagnose cancer, predict individual outcomes, or recommend treatment. Always consult a qualified oncologist.",
     slots: [

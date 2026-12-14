@@ -8,13 +8,13 @@
 
   CME.registerPrototype({
     id: "p3_trajectory_forecaster",
-    shortLabel: "P3 Trajectory Ops",
-    name: "Trajectory & Culture Ops Workbench",
+    shortLabel: "Culture & Timelines",
+    name: "Culture Outcomes & Timelines",
     tagline:
-      "Multi-track model timeline workbench paired with direct-patient culture expansion baselines and 24-medium SOP recipe diffs.",
+      "Verified direct-patient culture completion rates, 24-medium SOP comparisons, and multi-track milestone timelines.",
     audience:
       "Lab operations & model-development leads tracking attempt timelines, culture expansion success rates, and media recipes.",
-    layout: "two-column",
+    layout: "stacked",
     slots: [
       { id: "summary", label: "Culture Expansion Baseline" },
       { id: "primary", label: "Multi-Track Milestone Timeline" },

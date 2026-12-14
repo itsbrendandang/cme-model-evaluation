@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "cme.workbench.state.v1";
+  const STORAGE_KEY = "cme.workbench.state.v2";
   const prototypes = new Map();
   const features = new Map();
   const qcChecks = new Map();
@@ -231,7 +231,7 @@
   }
 
   const defaultState = {
-    activePrototype: "p1_audit_workbench",
+    activePrototype: "p5_local_copilot_hub",
     comparePrototype: "",
     qcDrawerOpen: false,
     swapEditMode: false,

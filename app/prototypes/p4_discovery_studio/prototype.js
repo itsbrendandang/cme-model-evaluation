@@ -8,9 +8,9 @@
 
   CME.registerPrototype({
     id: "p4_discovery_studio",
-    shortLabel: "P4 Discovery Studio",
-    name: "Discovery Studio",
-    tagline: "Joint discovery workspace connecting MetMap 500 organ tropism, DepMap 26Q1 CRISPR Chronos dependency structure, and GDSC2 v8.5 virtual drug sensitivity predictions.",
+    shortLabel: "Screening & Maps",
+    name: "Screening & Dependency Studio",
+    tagline: "Explore MetMap 500 mouse organ tropism, DepMap 26Q1 CRISPR dependencies, and GDSC2 virtual drug sensitivity.",
     audience: "Computational biologists and preclinical screening leads",
     layout: "stacked",
     evidenceDisclaimer: "MetMap 500 colonization potentials (n >= 5 lines/group) and DepMap 26Q1 CRISPR Chronos embeddings (79 of 82 PedDep 2021 models mapped; 3 archival 20Q1 lines unmapped) are measured or derived from public releases. Virtual drug screening values (24 cancer types × 25 drugs) are GDSC2 v8.5 model-predicted mean z-scores, not measured per patient and not validated for clinical decisions.",

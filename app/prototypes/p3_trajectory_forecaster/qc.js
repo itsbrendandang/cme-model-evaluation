@@ -250,15 +250,15 @@
     id: "qc-p3-contract-and-slots",
     scope: "p3_trajectory_forecaster",
     category: "Modularity",
-    title: "Prototype 3 registers two-column layout, 3 slots, and 3 multi-variant default features",
+    title: "Prototype 3 registers stacked layout, 3 slots, and 3 multi-variant default features",
     run({ registry }) {
       const reg = registry || CME;
       const proto = reg.getPrototype("p3_trajectory_forecaster");
       if (!proto) {
         return fail("Prototype 'p3_trajectory_forecaster' is not registered.");
       }
-      if (proto.layout !== "two-column") {
-        return fail(`Expected layout 'two-column', got '${proto.layout}'.`);
+      if (proto.layout !== "stacked") {
+        return fail(`Expected layout 'stacked', got '${proto.layout}'.`);
       }
 
       const expectedSlots = ["summary", "primary", "secondary"];
@@ -296,7 +296,7 @@
       }
 
       return pass(
-        `Prototype 'p3_trajectory_forecaster' verified: layout='two-column', slots=[${actualSlots.join(", ")}], 3 multi-variant default features registered.`,
+        `Prototype 'p3_trajectory_forecaster' verified: layout='stacked', slots=[${actualSlots.join(", ")}], 3 multi-variant default features registered.`,
         {
           layout: proto.layout,
           slots: actualSlots,

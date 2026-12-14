@@ -15,6 +15,17 @@
     return typeof matchDiseaseFn === "function" && Boolean(matchDiseaseFn(modelDisease, selectedDisease));
   }
 
+  function topDrugSignal(data, disease) {
+    const rows = data?.screening?.rows || [];
+    const row = rows.find((candidate) => candidate.cancerType === disease)
+      || rows.find((candidate) => matchesDisease(candidate.cancerType, disease, data?.matchDisease));
+    let top = null;
+    for (const [drug, z] of Object.entries(row?.scores || {})) {
+      if (Number.isFinite(z) && (!top || z < top.z)) top = { drug, z, cohort: row.cancerType };
+    }
+    return top;
+  }
+
   function sortModels(models) {
     return [...models].sort((a, b) => {
       const aListed = a.availability === "listed" ? 0 : 1;
@@ -159,7 +170,7 @@
       });
       const layoutHost = el("div", { className: "p1-roster-layout" }, rosterPane, inspectorPane);
 
-      container.replaceChildren(filterBar, layoutHost);
+      container.replaceChildren(el("h2", null, "Model roster"), filterBar, layoutHost);
 
       function getFilteredState() {
         const ctx = currentCtx;
@@ -239,8 +250,7 @@
         const pageRows = filtered.slice(startIdx, startIdx + pageSize);
         const shortlistSet = new Set(Array.isArray(st.shortlist) ? st.shortlist : []);
 
-        const selectedModel = filtered.find((m) => m.id === st.selectedModelId)
-          || sortedModels.find((m) => m.id === st.selectedModelId)
+        const selectedModel = sortedModels.find((m) => m.id === st.selectedModelId)
           || filtered[0]
           || sortedModels[0]
           || null;
@@ -310,9 +320,8 @@
           return;
         }
 
-        const headers = variant === "compact-matrix"
-          ? ["Shortlist", "Model", "Disease", "Repository", "Growth", "CRISPR", "26Q1 Map", "Local Review"]
-          : ["Shortlist", "Model", "Disease / Lineage", "Repository", "26Q1 Map"];
+        const headers = ["Shortlist", "Model", "Disease", "DepMap 26Q1", "Top Drug Signal (pred.)", "Repository"];
+        if (variant === "compact-matrix") headers.push("Growth", "CRISPR", "Local Review");
 
         const thead = makeEl("thead", null,
           makeEl("tr", null, ...headers.map((h) => makeEl("th", { scope: "col" }, h)))
@@ -322,11 +331,12 @@
           const isSelected = m.id === activeId;
           const isShortlisted = shortlistSet.has(m.id);
           const repoBadge = m.availability === "listed"
-            ? badge(`Listed · ${m.repository || "Catalog"}`, "verified")
+            ? badge(m.repository || "Listed", "verified")
             : badge("Not yet checked", "unknown");
           const mapBadge = m.mapped
-            ? badge("26Q1", "info")
-            : badge("20Q1 archival", "warning");
+            ? badge("Mapped", "info")
+            : badge("Archival 20Q1", "unknown");
+          const signal = topDrugSignal(ctx.data, m.disease);
 
           const shortlistCell = makeEl("td", null,
             makeEl("input", {
@@ -346,43 +356,45 @@
           makeEl("span", { className: "p1-model-name" }, m.name),
           makeEl("code", { className: "p1-model-id" }, m.id));
 
-          const modelCell = makeEl("td", null, modelBtn);
+          const cells = [
+            shortlistCell,
+            makeEl("td", null, modelBtn),
+            makeEl("td", null,
+              makeEl("div", { className: "p1-disease-cell" }, m.disease || "—"),
+              makeEl("div", { className: "p1-lineage-sub" }, m.lineage)
+            ),
+            makeEl("td", null, mapBadge),
+            makeEl("td", null, signal
+              ? makeEl("span", { title: `GDSC2 v8.5 · ${signal.cohort} cohort prediction` },
+                signal.drug,
+                makeEl("span", { className: "p1-signal-z" }, `z = ${ctx.ui.formatNum(signal.z, 2)}`)
+              )
+              : makeEl("span", { className: "p1-lineage-sub" }, "No matching cohort")),
+            makeEl("td", null, repoBadge),
+          ];
 
           if (variant === "compact-matrix") {
             const review = loadReview(m.id);
-            return makeEl("tr", {
-              className: isSelected ? "is-selected" : "",
-              dataset: { modelId: m.id },
-            },
-            shortlistCell,
-            modelCell,
-            makeEl("td", null, m.disease || "—"),
-            makeEl("td", null, repoBadge),
-            makeEl("td", null, badge("Unknown for this model", "unknown")),
-            makeEl("td", null, badge(m.screening === "measured" ? "Measured" : String(m.screening || "Unknown"), "verified")),
-            makeEl("td", null, mapBadge),
-            makeEl("td", null, badge(review.status, reviewTone(review.status))));
+            cells.push(
+              makeEl("td", null, badge("Unknown for this model", "unknown")),
+              makeEl("td", null, badge(m.screening === "measured" ? "Measured" : String(m.screening || "Unknown"), "verified")),
+              makeEl("td", null, badge(review.status, reviewTone(review.status)))
+            );
           }
 
           return makeEl("tr", {
             className: isSelected ? "is-selected" : "",
             dataset: { modelId: m.id },
-          },
-          shortlistCell,
-          modelCell,
-          makeEl("td", null,
-            makeEl("div", { className: "p1-disease-cell" }, m.disease || "—"),
-            makeEl("div", { className: "p1-lineage-sub" }, m.lineage || "—")
-          ),
-          makeEl("td", null, repoBadge),
-          makeEl("td", null, mapBadge));
+          }, ...cells);
         }));
 
         const tableWrap = makeEl("div", { className: "p1-table-wrap" },
-          makeEl("table", { className: "p1-roster-table" }, thead, tbody)
+          makeEl("table", { className: "p1-roster-table", "aria-label": "PedDep 2021 model roster" }, thead, tbody)
         );
 
-        rosterPane.replaceChildren(pagination, tableWrap);
+        rosterPane.replaceChildren(pagination, tableWrap, makeEl("p", { className: "p1-screening-note" },
+          "GDSC2 v8.5 scores are disease-cohort predictions. Lower z indicates greater predicted sensitivity."
+        ));
       }
 
       function renderInspectorPane(stateSnap, forceRebuild = false) {
@@ -522,6 +534,7 @@
           }, isShortlisted ? "Shortlisted ✓ (Remove)" : "+ Add to Shortlist")
         );
 
+        const signal = topDrugSignal(ctx.data, activeModel.disease);
         const evidenceDl = makeEl("dl", { className: "p1-evidence-dl" },
           makeEl("dt", null, "Repository listing"),
           makeEl("dd", null, repoNode),
@@ -535,6 +548,10 @@
             " ",
             link("Dharia et al. 2021 (PMC8049517)", activeModel.studyUrl || sources.study?.url || "https://pmc.ncbi.nlm.nih.gov/articles/PMC8049517/")
           ),
+          makeEl("dt", null, "Top predicted drug signal"),
+          makeEl("dd", null, signal
+            ? `${signal.drug} (z = ${ctx.ui.formatNum(signal.z, 2)}) · GDSC2 v8.5, ${signal.cohort} cohort`
+            : "No matching GDSC2 disease cohort"),
           makeEl("dt", null, "Growth outcome"),
           makeEl("dd", null,
             badge("Unknown for this model", "unknown"),

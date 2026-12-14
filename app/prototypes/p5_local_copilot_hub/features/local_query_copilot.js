@@ -384,10 +384,12 @@
     if (isSafeHttpUrl(sources.culture?.url)) cultureLinks.push({label: "Verified culture outcomes CSV ↗", url: sources.culture.url});
     if (isSafeHttpUrl(sources.embedding?.url)) cultureLinks.push({label: "26Q1 embedding CSV ↗", url: sources.embedding.url});
 
+    const cultureSummary = `${overall.complete ?? 462} / ${overall.known ?? 553} known outcomes completed expansion (${overallPct}%) across ${overall.records ?? 650} verified records and ${overall.uniqueModels ?? 486} unique model IDs (${overall.unresolved ?? 97} unresolved; snapshot ${overall.snapshot || "July 28, 2026"}).`;
     verifiedFacts.push({
       id: "culture-outcomes",
       title: "Direct-Patient Culture Expansion Outcomes (Separate Catalog)",
-      detail: `${overall.complete ?? 462} / ${overall.known ?? 553} known outcomes completed expansion (${overallPct}%) across ${overall.records ?? 650} verified records and ${overall.uniqueModels ?? 486} unique model IDs (${overall.unresolved ?? 97} unresolved; snapshot ${overall.snapshot || "July 28, 2026"}). By format: ${formatText}.${linText}`,
+      detail: `${cultureSummary} By format: ${formatText}.${linText}`,
+      summary: cultureSummary,
       links: cultureLinks,
     });
 
@@ -416,6 +418,7 @@
         id: "metmap-measurements",
         title: "MetMap 500 Mouse Metastasis Measurements",
         detail: `${metSummary}.`,
+        summary: "Percent of assayed cell lines with metastasis by organ in the MetMap 500 mouse study.",
         links: [],
       });
     }
@@ -490,6 +493,9 @@
       evidenceGaps,
       toolsExecuted,
       matchedRefs: refRes.matches,
+      cultureFormats: cultureRes.allFormats,
+      cultureLineages: cultureRes.matchingLineages,
+      metastasisRows: metRes,
     };
   }
 
@@ -539,82 +545,139 @@
     return lines.join("\n");
   }
 
+  function briefTable(ui, label, headers, rows) {
+    return ui.el("div", {className: "p5-table-scroll"},
+      ui.el("table", {className: "p5-brief-table", "aria-label": label},
+        ui.el("thead", null, ui.el("tr", null,
+          ...headers.map((header) => ui.el("th", {scope: "col"}, header))
+        )),
+        ui.el("tbody", null, ...rows.map(([label, ...values]) => ui.el("tr", null,
+          ui.el("th", {scope: "row"}, label),
+          ...values.map((value) => ui.el("td", null, value))
+        )))
+      )
+    );
+  }
+
+  function resultBar(ui, start, width, diverging = false) {
+    return ui.el("span", {
+      className: diverging ? "p5-result-bar p5-result-diverging" : "p5-result-bar",
+      "aria-hidden": "true",
+    }, ui.el("span", {style: {left: `${start}%`, width: `${width}%`}}));
+  }
+
+  function citationDetails(ui, title, links) {
+    return ui.el("details", {className: "p5-citation-details"},
+      ui.el("summary", null, title),
+      ui.el("div", {className: "p5-link-row"},
+        ...links.filter((link) => isSafeHttpUrl(link.url)).map((link) => ui.link(link.label, link.url))
+      )
+    );
+  }
+
+  function buildVerifiedFact(ui, fact, synthesis) {
+    if (fact.id === "peddep-references") {
+      return ui.el("details", {className: "p5-citation-details p5-fact-item"},
+        ui.el("summary", null, fact.title),
+        ui.el("ul", {className: "p5-cited-works"}, ...synthesis.matchedRefs.map((ref) =>
+          ui.el("li", null, ref.citation, " ",
+            isSafeHttpUrl(ref.url) ? ui.link(`DOI · ref. ${ref.number}`, ref.url) : null
+          )
+        ))
+      );
+    }
+
+    let evidence = null;
+    if (fact.id === "culture-outcomes") {
+      const formats = synthesis.cultureFormats.map((row) => [row.format, row.completeKnown, row.completion, row.unresolved]);
+      const lineages = synthesis.cultureLineages.map((row) => [row.lineage, row.completeKnown, row.completion, row.unresolved]);
+      evidence = briefTable(ui, "Catalog expansion by format and selected lineages",
+        ["Format / lineage", "Expanded / known", "Expanded", "Unresolved"], [...formats, ...lineages]);
+    }
+    if (fact.id === "metmap-measurements") {
+      evidence = ui.el("div", {className: "p5-cohort-grid"}, ...synthesis.metastasisRows.map((row) =>
+        ui.el("div", null,
+          ui.el("h5", null, `${row.cancerType} · ${row.nLines} lines`),
+          ui.el("p", null, `All-organ potential ${ui.formatNum(row.potentials.all5, 2)} · ${row.pctMet.all5}% metastasis`),
+          briefTable(ui, `${row.cancerType} mouse metastasis by organ`, ["Organ", "Metastasis"],
+            ["liver", "lung", "bone", "brain", "kidney"].map((organ) => {
+              const percent = row.pctMet[organ];
+              return [organ, ui.el("span", {className: "p5-bar-value"},
+                resultBar(ui, 0, Math.min(100, Math.max(0, percent))),
+                ui.el("span", null, `${percent}%`)
+              )];
+            }))
+        )
+      ));
+    }
+    if (fact.id === "media-rock-recipes") {
+      return ui.el("details", {className: "p5-citation-details p5-fact-item"},
+        ui.el("summary", null, fact.title),
+        ui.el("p", null, fact.detail)
+      );
+    }
+
+    return ui.el("article", {className: "p5-fact-item"},
+      ui.el("h4", null, fact.title),
+      ui.el("p", null, fact.summary || fact.detail),
+      evidence,
+      fact.links?.length ? citationDetails(ui, "Sources", fact.links) : null
+    );
+  }
+
   function buildTierSections(ui, synthesis, compact = false) {
     const verifiedSection = ui.el("section", {
       className: "p5-tier-card",
       dataset: {evidenceTier: "verified"},
     },
-    ui.el("div", {className: "p5-tier-head"},
-      ui.badge("Tier 1 · Verified", "verified"),
-      ui.el("h3", null, "Verified Facts & Sources")
-    ),
+    ui.el("div", {className: "p5-tier-head"}, ui.el("h3", null, "Verified facts")),
     ui.el("div", {className: "p5-tier-body"},
-      ...synthesis.verifiedFacts.map((fact) =>
-        ui.el("article", {className: "p5-fact-item"},
-          ui.el("h4", null, fact.title),
-          ui.el("p", null, fact.detail),
-          fact.links && fact.links.length ? ui.el("div", {className: "p5-link-row"},
-            ...fact.links.filter((l) => isSafeHttpUrl(l.url)).map((l) => ui.link(l.label, l.url))
-          ) : null
-        )
-      ),
-      !compact && synthesis.sourceLinks.length ? ui.el("div", {className: "p5-source-strip"},
-        ui.el("strong", null, "Primary Audit Sources: "),
-        ...synthesis.sourceLinks.map((l) => ui.link(l.label, l.url))
-      ) : null
-    )
-    );
+      ...synthesis.verifiedFacts.map((fact) => buildVerifiedFact(ui, fact, synthesis)),
+      !compact && synthesis.sourceLinks.length
+        ? citationDetails(ui, "All audit sources", synthesis.sourceLinks)
+        : null
+    ));
 
+    const cohorts = synthesis.inSilicoPredictions.cohorts;
+    const scale = Math.max(1, ...cohorts.flatMap((cohort) => cohort.topDrugs.map(({z}) => Math.abs(z))));
     const predictedSection = ui.el("section", {
       className: "p5-tier-card",
       dataset: {evidenceTier: "predicted"},
     },
-    ui.el("div", {className: "p5-tier-head"},
-      ui.badge("Tier 2 · In-Silico Prediction", "predicted"),
-      ui.el("h3", null, "In-Silico Predictions (GDSC2 v8.5 — not clinical advice)")
-    ),
+    ui.el("div", {className: "p5-tier-head"}, ui.el("h3", null, "GDSC2 drug sensitivity predictions")),
     ui.el("div", {className: "p5-tier-body"},
       ui.el("p", {className: "p5-disclaimer-box"}, synthesis.inSilicoPredictions.disclaimer),
-      ui.el("div", {className: "p5-cohort-grid"},
-        ...synthesis.inSilicoPredictions.cohorts.map((cohort) =>
-          ui.el("article", {className: "p5-cohort-card"},
-            ui.el("h4", null, `${cohort.cancerType} — Top 5 Lowest Z-Scores`),
-            cohort.matchedDrugScore ? ui.el("p", {className: "p5-drug-focus"},
-              `Queried drug ${cohort.matchedDrugScore.drug}: z = ${ui.formatNum(cohort.matchedDrugScore.z, 2)}`
-            ) : null,
-            ui.el("ol", {className: "p5-drug-list"},
-              ...cohort.topDrugs.map((item) =>
-                ui.el("li", null,
-                  ui.el("span", {className: "p5-drug-name"}, item.drug),
-                  ui.el("code", {className: "p5-drug-z"}, `z = ${ui.formatNum(item.z, 2)}`)
-                )
-              )
-            )
-          )
+      ui.el("div", {className: "p5-cohort-grid"}, ...cohorts.map((cohort) =>
+        ui.el("article", {className: "p5-cohort-card"},
+          ui.el("h4", null, cohort.cancerType),
+          cohort.matchedDrugScore ? ui.el("p", {className: "p5-drug-focus"},
+            `Queried drug ${cohort.matchedDrugScore.drug}: z = ${ui.formatNum(cohort.matchedDrugScore.z, 2)}`
+          ) : null,
+          briefTable(ui, `${cohort.cancerType} · five lowest predicted z-scores`, ["Drug", "Predicted z"],
+            cohort.topDrugs.map(({drug, z}) => {
+              const width = 50 * Math.abs(z) / scale;
+              return [drug, ui.el("span", {className: "p5-bar-value"},
+                resultBar(ui, z < 0 ? 50 - width : 50, width, true),
+                ui.el("span", {className: "p5-drug-z"}, ui.formatNum(z, 2))
+              )];
+            }))
         )
-      )
-    )
-    );
+      ))
+    ));
 
     const gapSection = ui.el("section", {
       className: "p5-tier-card",
       dataset: {evidenceTier: "gap"},
     },
-    ui.el("div", {className: "p5-tier-head"},
-      ui.badge("Tier 3 · Evidence Gaps", "warning"),
-      ui.el("h3", null, "Known Evidence Gaps")
-    ),
+    ui.el("div", {className: "p5-tier-head"}, ui.el("h3", null, "Evidence gaps")),
     ui.el("div", {className: "p5-tier-body"},
-      ui.el("ul", {className: "p5-gap-list"},
-        ...synthesis.evidenceGaps.map((gap) =>
-          ui.el("li", {className: "p5-gap-item"},
-            ui.el("strong", null, `${gap.title}: `),
-            ui.el("span", null, gap.detail)
-          )
+      ui.el("ul", {className: "p5-gap-list"}, ...synthesis.evidenceGaps.map((gap) =>
+        ui.el("li", {className: "p5-gap-item"},
+          ui.el("strong", null, gap.title),
+          ui.el("p", null, gap.detail)
         )
-      )
-    )
-    );
+      ))
+    ));
 
     return ui.el("div", {className: "p5-tier-grid"}, verifiedSection, predictedSection, gapSection);
   }
@@ -644,7 +707,7 @@
         logTelemetry: false,
         focusDisease: initialDisease,
       });
-      let statusMessage = "Initial evidence preview computed locally (0 external calls). Submit or click a preset to log a live tool trace.";
+      let statusMessage = "";
 
       function runUserQuery(nextQuery) {
         if (!mounted) return;
@@ -669,8 +732,8 @@
         const queryInput = ui.el("input", {
           id: queryId,
           type: "search",
-          value: activeQuery,
-          placeholder: "Ask across PedDep 2021, culture formats, GDSC2, MetMap, media recipes, or 77 references…",
+          value: userEditedQuery ? activeQuery : "",
+          placeholder: "Ask about a model, disease, or dataset…",
           "aria-label": "Local evidence query",
         });
 
@@ -678,18 +741,13 @@
           className: "p5-copilot-form",
           onSubmit: (ev) => {
             ev.preventDefault();
-            runUserQuery(queryInput.value);
+            runUserQuery(queryInput.value || activeQuery);
           },
         },
-        ui.el("label", {htmlFor: queryId, className: "p5-form-label"}, "Ask the local evidence datasets"),
+        ui.el("label", {htmlFor: queryId, className: "p5-form-label"}, "Ask about cancer model evidence"),
         ui.el("div", {className: "p5-form-row"},
           queryInput,
-          ui.el("button", {type: "submit", className: "cme-btn cme-btn-primary"}, "Run Local Query"),
-          ui.el("button", {
-            type: "button",
-            className: "cme-btn cme-btn-secondary",
-            onClick: () => runUserQuery(queryInput.value || activeQuery),
-          }, "Re-run Local Tools")
+          ui.el("button", {type: "submit", className: "cme-btn cme-btn-primary"}, "Ask")
         )
         );
 
@@ -698,15 +756,10 @@
             ui.el("button", {
               type: "button",
               className: "p5-preset-chip",
-              "aria-pressed": String(activeQuery === preset),
+              "aria-pressed": String(userEditedQuery && activeQuery === preset),
               onClick: () => runUserQuery(preset),
             }, preset)
-          ),
-          focusDisease ? ui.el("button", {
-            type: "button",
-            className: "p5-preset-chip p5-preset-focus",
-            onClick: () => runUserQuery(`${focusDisease} evidence & screening`),
-          }, `Use focus disease (${focusDisease})`) : null
+          )
         );
 
         const statusEl = ui.el("p", {className: "p5-copilot-status", role: "status"}, statusMessage);
@@ -715,7 +768,7 @@
         const actionBar = ui.el("div", {className: "p5-action-bar"},
           ui.el("button", {
             type: "button",
-            className: "cme-btn cme-btn-primary",
+            className: "cme-btn cme-btn-secondary",
             onClick: () => {
               ui.downloadText("cme-local-evidence-memo.md", memoText, "text/markdown;charset=utf-8");
               statusEl.textContent = "Downloaded cme-local-evidence-memo.md.";
@@ -731,32 +784,34 @@
                 ? "Copied Markdown memo to clipboard."
                 : "Clipboard access unavailable — use Download Markdown Memo (.md).";
             },
-          }, "Copy Memo"),
-          ui.badge(`${currentSynthesis.toolsExecuted.length} local tools · 0 external calls`, "verified")
+          }, "Copy Memo")
         );
 
-        const header = ui.el("header", {className: "p5-feat-header"},
+        const briefTitle = variant === "briefing-memo"
+          ? "Evidence briefing memo"
+          : (userEditedQuery ? "Evidence brief" : "Example evidence brief");
+        const briefHeader = ui.el("header", {className: "p5-brief-header"},
           ui.el("div", null,
-            ui.el("h2", {className: "p5-feat-title"},
-              variant === "briefing-memo"
-                ? "Citation-Backed Briefing Memo (100% Local)"
-                : "Local Citation-Backed Evidence Copilot"
-            ),
-            ui.el("p", {className: "p5-feat-subtitle"},
-              "Deterministic synthesis separating verified public facts, GDSC2 v8.5 in-silico predictions, and known gaps."
-            )
+            ui.el("h2", {className: "p5-feat-title"}, briefTitle),
+            ui.el("p", {className: "p5-feat-subtitle"}, activeQuery)
           ),
-          ui.badge("Zero External LLM Calls", "verified")
+          actionBar
         );
 
         const root = ui.el("section", {
           className: "p5-copilot",
           dataset: {variant},
         },
-        header,
-        form,
-        presetRow,
-        actionBar,
+        ui.el("div", {className: "p5-prompt"},
+          form,
+          presetRow,
+          focusDisease ? ui.el("button", {
+            type: "button",
+            className: "p5-preset-focus",
+            onClick: () => runUserQuery(`${focusDisease} evidence & screening`),
+          }, `Ask about ${focusDisease}`) : null
+        ),
+        briefHeader,
         statusEl,
         buildTierSections(ui, currentSynthesis, variant === "briefing-memo")
         );

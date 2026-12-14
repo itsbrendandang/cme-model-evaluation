@@ -46,14 +46,11 @@
     };
   }
 
-  function buildKpiCard(ui, label, valueText, tone, subText) {
-    return ui.el("div", {
-      className: "p5-kpi-card",
-      dataset: tone ? {tone} : undefined,
-    },
-    ui.el("div", {className: "p5-kpi-label"}, label),
-    ui.el("div", {className: "p5-kpi-value"}, valueText),
-    subText ? ui.el("div", {className: "p5-kpi-sub"}, subText) : null
+  function buildKpiCard(ui, label, value, detail) {
+    return ui.el("div", {className: "p5-kpi-card"},
+      ui.el("div", {className: "p5-kpi-value"}, value),
+      ui.el("div", {className: "p5-kpi-label"}, label),
+      ui.el("div", {className: "p5-kpi-sub"}, detail)
     );
   }
 
@@ -102,7 +99,7 @@
         ? ui.badge("External", "fail")
         : ui.badge("Local (0 ext)", "verified");
       return ui.el("tr", null,
-        ui.el("td", null, ui.el("code", null, q.toolName || "local_query")),
+        ui.el("td", null, q.toolName || "local_query"),
         ui.el("td", null, q.dataset || "open_data"),
         ui.el("td", {className: "p5-num"}, (Number(q.rowCount) || 0).toLocaleString()),
         ui.el("td", {className: "p5-num"}, ui.formatNum(q.ms, 2)),
@@ -150,8 +147,7 @@
       let activeVariantRendered = null;
       let unsubTelemetry = null;
 
-      let headerMetaEl = null;
-      let kpiRowEl = null;
+      let externalCountEl = null;
       let privacyBannerEl = null;
       let traceHostEl = null;
       let bibListEl = null;
@@ -166,149 +162,93 @@
       function updateTelemetryView(telemetry) {
         if (!mounted) return;
         const t = telemetry || buildTelemetrySnapshot(currentCtx.data);
-        const refs = getRefs();
         const extCount = Number(t.externalCalls) || 0;
         const qCount = Number(t.queryCount) || 0;
         const rowsScanned = Number(t.totalRowsScanned) || 0;
+        externalCountEl.textContent = `${extCount} external calls`;
+        privacyBannerEl.textContent = `External network calls: ${extCount} · Local tool calls: ${qCount} · Rows scanned: ${rowsScanned.toLocaleString()}`;
 
-        if (headerMetaEl) {
-          headerMetaEl.replaceChildren(
-            currentCtx.ui.badge("100% Local · Zero Network Egress", extCount === 0 ? "verified" : "warning"),
-            currentCtx.ui.el("span", {className: "p5-ext-counter"}, `External network calls: ${extCount}`)
-          );
-        }
-
-        if (kpiRowEl) {
-          kpiRowEl.replaceChildren(
-            buildKpiCard(
-              currentCtx.ui,
-              "External network calls",
-              String(extCount),
-              extCount === 0 ? "verified" : "fail",
-              extCount === 0 ? "Zero remote egress" : "Unexpected call"
-            ),
-            buildKpiCard(currentCtx.ui, "Local tool calls", String(qCount), "info", "In-browser queries"),
-            buildKpiCard(currentCtx.ui, "Total rows scanned", rowsScanned.toLocaleString(), "info", "Local CSV/JSON scan"),
-            buildKpiCard(currentCtx.ui, "Indexed PedDep works", String(refs.length), "verified", "Dharia et al. 2021")
-          );
-        }
-
-        if (privacyBannerEl) {
-          if (currentCtx.variant === "bibliography-drawer") {
-            privacyBannerEl.textContent = `External network calls: ${extCount} · Local tool calls: ${qCount} · Rows scanned: ${rowsScanned.toLocaleString()}`;
-          } else {
-            privacyBannerEl.textContent = "All evidence queries execute deterministically against local open_data/ tables in browser memory. No external LLM endpoints or network fetches are invoked.";
-          }
-        }
-
-        if (traceHostEl && currentCtx.variant === "live-trace") {
-          renderTraceTable(currentCtx.ui, traceHostEl, t);
-        }
+        if (traceHostEl) renderTraceTable(currentCtx.ui, traceHostEl, t);
       }
 
       function renderStructure() {
         if (!mounted) return;
-        const ui = currentCtx.ui;
+        const {ui, data} = currentCtx;
         const variant = currentCtx.variant || "live-trace";
         const refs = getRefs();
-        const t = buildTelemetrySnapshot(currentCtx.data);
+        const bibliographyOnly = variant === "bibliography-drawer";
+        const models = data?.embedding?.models?.length ?? 0;
+        const culture = data?.formats?.overall || data?.audit?.culture;
+        const culturePct = culture?.known ? `${ui.formatNum(100 * culture.complete / culture.known, 1)}%` : "—";
+        const drugs = data?.screening?.drugs?.length ?? 0;
+        const diseaseGroups = data?.screening?.rows?.length ?? 0;
+        const media = data?.mediaMatrix?.rows?.length ?? 0;
 
         activeVariantRendered = variant;
-        traceHostEl = null;
-        bibListEl = null;
-        bibStatusEl = null;
+        externalCountEl = ui.el("span", {className: "p5-ext-counter"});
+        privacyBannerEl = ui.el("p", {className: "p5-privacy-banner", role: "status"});
+        traceHostEl = bibliographyOnly ? null : ui.el("div", {className: "p5-trace-host"});
 
-        headerMetaEl = ui.el("div", {className: "p5-header-badges"});
-        const header = ui.el("header", {className: "p5-feat-header"},
-          ui.el("div", null,
-            ui.el("h2", {className: "p5-feat-title"},
-              variant === "bibliography-drawer"
-                ? "77-Work PedDep 2021 Bibliography"
-                : "Local Tool Execution Trace & Provenance"
-            ),
-            ui.el("p", {className: "p5-feat-subtitle"},
-              "Real-time telemetry for local query tools and indexed Dharia et al. (2021) citations."
-            )
-          ),
-          headerMetaEl
+        const kpis = ui.el("div", {className: "p5-kpi-row", "aria-label": "Platform snapshot"},
+          buildKpiCard(ui, "DepMap 26Q1 Models", models > 1180 ? "1,180+" : models.toLocaleString(),
+            `${models.toLocaleString()} projected models`),
+          buildKpiCard(ui, "Culture Expansion", culturePct,
+            culture ? `${culture.complete}/${culture.known} known catalog outcomes` : "Catalog outcomes unavailable"),
+          buildKpiCard(ui, "GDSC2 Drug Screen", `${drugs} × ${diseaseGroups}`, "Drugs × disease groups · predicted"),
+          buildKpiCard(ui, "Media SOPs", String(media), externalCountEl)
         );
 
-        kpiRowEl = ui.el("div", {className: "p5-kpi-row"});
-        privacyBannerEl = ui.el("div", {className: "p5-privacy-banner", role: "status"});
+        const searchId = currentCtx.uid(bibliographyOnly ? "bib-search" : "trace-bib-search");
+        const searchLabel = `Filter ${refs.length} PedDep 2021 references`;
+        const searchInput = ui.el("input", {
+          id: searchId,
+          type: "search",
+          value: bibQuery,
+          placeholder: "Search author, title, PMC #, or DOI…",
+          "aria-label": bibliographyOnly ? searchLabel : `Quick search ${refs.length} Dharia et al. 2021 works`,
+          onInput: (ev) => {
+            bibQuery = ev.target.value;
+            renderBibliographyItems(ui, bibListEl, bibStatusEl, getRefs(), bibQuery);
+          },
+        });
 
-        const root = ui.el("section", {
-          className: "p5-tool-inspector",
-          dataset: {variant},
-        }, header, kpiRowEl, privacyBannerEl);
+        bibStatusEl = ui.el("p", {className: "p5-bib-status", role: "status"});
+        bibListEl = ui.el("ol", {className: "p5-bib-list"});
+        renderBibliographyItems(ui, bibListEl, bibStatusEl, refs, bibQuery);
 
-        if (variant === "bibliography-drawer") {
-          const searchId = currentCtx.uid("bib-search");
-          const searchLabel = ui.el("label", {htmlFor: searchId, className: "p5-search-label"},
-            "Filter 77 PedDep 2021 references"
-          );
-          const searchInput = ui.el("input", {
-            id: searchId,
-            type: "search",
-            value: bibQuery,
-            placeholder: "Filter by author, cancer type, journal, PMC #, or DOI…",
-            "aria-label": "Filter 77 PedDep 2021 references",
-            onInput: (ev) => {
-              bibQuery = ev.target.value;
-              if (bibListEl) renderBibliographyItems(ui, bibListEl, bibStatusEl, getRefs(), bibQuery);
-            },
-          });
-
-          bibStatusEl = ui.el("p", {className: "p5-bib-status", role: "status"});
-          bibListEl = ui.el("ol", {className: "p5-bib-list"});
-          renderBibliographyItems(ui, bibListEl, bibStatusEl, refs, bibQuery);
-
-          const note = ui.el("p", {className: "p5-bib-note"},
+        const bibliography = ui.el("div", {className: "p5-bib-content"},
+          ui.el("div", {className: "p5-bib-controls"},
+            ui.el("label", {htmlFor: searchId, className: "p5-search-label"}, searchLabel),
+            searchInput
+          ),
+          ui.el("p", {className: "p5-bib-note"},
             "Follows the ",
             ui.link("Nature Genetics journal numbering", NATURE_REFS_URL),
-            " (77 works). Each entry also shows its PMC numbering, where entries 24 and 27 cite the same Dempster et al. preprint."
-          );
+            ". PMC entries 24 and 27 cite the same Dempster et al. preprint."
+          ),
+          bibStatusEl,
+          bibListEl
+        );
 
-          root.appendChild(ui.el("div", {className: "p5-bib-controls"}, searchLabel, searchInput));
-          root.appendChild(note);
-          root.appendChild(bibStatusEl);
-          root.appendChild(bibListEl);
+        const root = ui.el("section", {className: "p5-tool-inspector", dataset: {variant}}, kpis);
+        if (bibliographyOnly) {
+          root.appendChild(ui.el("h2", {className: "p5-feat-title"}, `${refs.length}-Work PedDep 2021 Bibliography`));
+          root.appendChild(privacyBannerEl);
+          root.appendChild(bibliography);
         } else {
-          traceHostEl = ui.el("div", {className: "p5-trace-host"});
-          root.appendChild(traceHostEl);
-
-          const quickSearchId = currentCtx.uid("trace-bib-search");
-          const quickInput = ui.el("input", {
-            id: quickSearchId,
-            type: "search",
-            value: bibQuery,
-            placeholder: "Search author, title, PMC #, or DOI…",
-            "aria-label": "Quick search 77 Dharia et al. 2021 works",
-            onInput: (ev) => {
-              bibQuery = ev.target.value;
-              if (bibListEl) renderBibliographyItems(ui, bibListEl, bibStatusEl, getRefs(), bibQuery);
-            },
-          });
-          bibStatusEl = ui.el("p", {className: "p5-bib-status", role: "status"});
-          bibListEl = ui.el("ol", {className: "p5-bib-list"});
-          renderBibliographyItems(ui, bibListEl, bibStatusEl, refs, bibQuery);
-
-          const quickDetails = ui.el("details", {className: "p5-bib-details"},
-            ui.el("summary", null, `Quick search ${refs.length} Dharia et al. 2021 works`),
-            ui.el("p", {className: "p5-bib-note"},
-              "Journal numbering vs PMC numbering: PMC entries 24 and 27 cite the same preprint."
-            ),
-            ui.el("div", {className: "p5-bib-controls"},
-              ui.el("label", {htmlFor: quickSearchId, className: "p5-search-label"}, "Filter 77 PedDep works"),
-              quickInput
-            ),
-            bibStatusEl,
-            bibListEl
-          );
-          root.appendChild(quickDetails);
+          root.appendChild(ui.el("details", {className: "p5-trace-details"},
+            ui.el("summary", null, "Local tool trace"),
+            privacyBannerEl,
+            traceHostEl
+          ));
+          root.appendChild(ui.el("details", {className: "p5-bib-details"},
+            ui.el("summary", null, `PedDep 2021 bibliography · ${refs.length} works`),
+            bibliography
+          ));
         }
 
         container.replaceChildren(root);
-        updateTelemetryView(t);
+        updateTelemetryView(buildTelemetrySnapshot(data));
       }
 
       renderStructure();
@@ -336,8 +276,7 @@
             unsubTelemetry();
             unsubTelemetry = null;
           }
-          headerMetaEl = null;
-          kpiRowEl = null;
+          externalCountEl = null;
           privacyBannerEl = null;
           traceHostEl = null;
           bibListEl = null;

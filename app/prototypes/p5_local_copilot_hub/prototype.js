@@ -8,12 +8,11 @@
 
   CME.registerPrototype({
     id: "p5_local_copilot_hub",
-    shortLabel: "P5 Local Copilot",
-    name: "Local Citation Copilot & Literature Verification Hub",
-    tagline:
-      "100% local deterministic evidence synthesis across all 9 CME datasets with zero network egress, live tool tracing, 77-work PedDep bibliography, and human-in-the-loop literature verification.",
+    shortLabel: "Ask & Overview",
+    name: "Cancer Model Evaluation",
+    tagline: "Query local cancer model evidence and trace it to the source.",
     audience: "Translational researchers & privacy-conscious users",
-    layout: "two-column",
+    layout: "stacked",
     evidenceDisclaimer:
       "100% local deterministic synthesis (External network calls: 0). Verified catalog & cohort facts, GDSC2 v8.5 in-silico predictions (not clinical advice), and known cohort evidence gaps are strictly separated. Candidate literature assessments (including the preloaded Synthetic example) require human passage review before export.",
     slots: [

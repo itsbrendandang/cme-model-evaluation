@@ -7,6 +7,14 @@
   }
 
   const {el, badge} = CME.ui;
+  const NAV_ORDER = [
+    "p5_local_copilot_hub",
+    "p4_discovery_studio",
+    "p3_trajectory_forecaster",
+    "p1_audit_workbench",
+    "p2_rare_cancer_navigator",
+  ];
+
   let loadedData = null;
   let activeHandles = [];
   let lastStructuralSig = "";
@@ -46,9 +54,22 @@
     });
   }
 
+  function orderedPrototypes() {
+    const all = CME.listPrototypes();
+    const byId = new Map(all.map((p) => [p.id, p]));
+    const ordered = [];
+    for (const id of NAV_ORDER) {
+      if (byId.has(id)) {
+        ordered.push(byId.get(id));
+        byId.delete(id);
+      }
+    }
+    for (const p of byId.values()) ordered.push(p);
+    return ordered;
+  }
+
   function allFeatureOptionsGrouped() {
-    const protos = CME.listPrototypes();
-    return protos.map((proto) => ({
+    return orderedPrototypes().map((proto) => ({
       proto,
       features: CME.listFeatures({prototype: proto.id}),
     })).filter((g) => g.features.length > 0);
@@ -95,7 +116,7 @@
   }
 
   function renderPrototypeColumn(protoId, st, data) {
-    const proto = CME.getPrototype(protoId) || CME.listPrototypes()[0];
+    const proto = CME.getPrototype(protoId) || orderedPrototypes()[0];
     if (!proto) {
       return el("section", {className: "cme-proto-shell"}, el("p", null, `Prototype '${protoId}' is not registered.`));
     }
@@ -109,13 +130,8 @@
     });
 
     const hero = el("header", {className: "cme-proto-hero"},
-      el("p", {className: "cme-proto-kicker"}, `${proto.shortLabel} · ${proto.audience} · ${proto.layout}`),
       el("h1", {className: "cme-proto-title"}, proto.name),
-      el("p", {className: "cme-proto-tagline"}, proto.tagline),
-      el("div", {className: "cme-evidence-notice", dataset: {evidenceNotice: "true"}},
-        badge("Evidence & Scope", "verified"),
-        el("span", null, proto.evidenceDisclaimer)
-      )
+      el("p", {className: "cme-proto-tagline"}, proto.tagline)
     );
     shell.appendChild(hero);
 
@@ -148,15 +164,19 @@
               type: "button",
               className: "cme-btn cme-btn-secondary",
               onClick: () => CME.state.setFeatureEnabled(proto.id, entry.featureId, true),
-            }, "Enable Module")
+            }, "Enable module")
           ));
           continue;
         }
 
         const isCrossProto = Boolean(featDef && featDef.prototype !== proto.id);
         const sourceProto = featDef ? CME.getPrototype(featDef.prototype) : null;
+        const cardClasses = ["cme-module-card"];
+        if (st.swapEditMode) cardClasses.push("is-edit-mode");
+        if (entry.swappedFrom || entry.borrowed) cardClasses.push("is-swapped");
+
         const card = el("article", {
-          className: `cme-module-card${entry.swappedFrom || entry.borrowed ? " is-swapped" : ""}`,
+          className: cardClasses.join(" "),
           dataset: {
             featureId: entry.featureId,
             variant: entry.variant,
@@ -195,7 +215,7 @@
                   CME.simulateFault(entry.featureId);
                   renderStage(true);
                 },
-              }, "Simulate Fault"),
+              }, "Simulate fault"),
               entry.borrowed ? el("button", {
                 type: "button",
                 className: "cme-btn cme-btn-secondary",
@@ -234,7 +254,7 @@
       }
 
       shell.appendChild(el("div", {className: "cme-borrow-bar"},
-        el("strong", null, "Modular Swap & Borrow"),
+        el("strong", null, "Add or swap modules"),
         el("div", {className: "cme-borrow-controls"},
           featureSelect,
           slotSelect,
@@ -246,15 +266,20 @@
                 CME.state.addBorrowedFeature(proto.id, featureSelect.value, slotSelect.value);
               }
             },
-          }, "+ Add to Prototype"),
+          }, "+ Add to view"),
           hasOverrides ? el("button", {
             type: "button",
             className: "cme-btn cme-btn-secondary",
             onClick: () => CME.state.resetPrototypeOverrides(proto.id),
-          }, "Reset Defaults") : null
+          }, "Reset defaults") : null
         )
       ));
     }
+
+    shell.appendChild(el("footer", {className: "cme-evidence-notice", dataset: {evidenceNotice: "true"}},
+      badge("Scope", "verified"),
+      el("span", null, proto.evidenceDisclaimer)
+    ));
 
     return shell;
   }
@@ -264,15 +289,16 @@
     const {
       tabsHost,
       diseaseSelect,
-      modelPill,
-      shortlistPill,
+      modelLine,
+      shortlistLine,
       swapBtn,
       compareBtn,
       compareSelect,
       qcBtn,
+      mainEl,
     } = domRefs;
 
-    const protos = CME.listPrototypes();
+    const protos = orderedPrototypes();
     tabsHost.replaceChildren(...protos.map((p) =>
       el("button", {
         type: "button",
@@ -290,16 +316,19 @@
     diseaseSelect.value = st.selectedDisease || "";
 
     const activeModel = data?.audit?.models?.find((m) => m.id === st.selectedModelId);
-    modelPill.textContent = activeModel
-      ? `Model: ${activeModel.name} (${activeModel.id})`
-      : `Model: ${st.selectedModelId}`;
-    shortlistPill.textContent = `Shortlist: ${st.shortlist.length}`;
+    modelLine.textContent = activeModel
+      ? `Selected model: ${activeModel.name} (${activeModel.id})`
+      : `Selected model: ${st.selectedModelId}`;
+    shortlistLine.textContent = `Shortlisted models: ${st.shortlist.length}`;
 
     swapBtn.setAttribute("aria-pressed", String(Boolean(st.swapEditMode)));
 
     const comparing = Boolean(st.comparePrototype);
     compareBtn.setAttribute("aria-pressed", String(comparing));
     compareSelect.hidden = !comparing;
+    if (mainEl) {
+      mainEl.classList.toggle("is-comparing", comparing);
+    }
     compareSelect.replaceChildren(...protos.map((p) =>
       el("option", {
         value: p.id,
@@ -312,7 +341,7 @@
       const {pass, fail, warn, total} = lastQCReport.summary;
       const tone = fail > 0 ? "fail" : warn > 0 ? "warn" : "pass";
       qcBtn.replaceChildren(
-        "QC Console ",
+        el("span", null, "Quality control"),
         el("span", {className: "cme-qc-pill", dataset: {tone}}, `${pass}/${total}`)
       );
     }
@@ -358,7 +387,7 @@
           type: "button",
           className: "cme-btn cme-btn-secondary",
           onClick: () => runQC(true),
-        }, "Run Active Prototype Checks"),
+        }, "Run Active View Checks"),
         el("button", {
           type: "button",
           className: "cme-btn cme-btn-secondary",
@@ -391,7 +420,7 @@
         ));
 
         const filterRow = el("div", {className: "cme-qc-actions"},
-          ...[["all", "All"], ["fail", "Failures"], ["global", "Global"], ["active", "Active Prototype"]].map(([k, label]) =>
+          ...[["all", "All"], ["fail", "Failures"], ["global", "Global"], ["active", "Active View"]].map(([k, label]) =>
             el("button", {
               type: "button",
               className: `cme-btn ${qcFilter === k ? "cme-btn-primary" : "cme-btn-secondary"}`,
@@ -440,7 +469,7 @@
             type: "button",
             className: "cme-btn cme-btn-secondary",
             onClick: () => CME.state.resetPrototypeOverrides(proto.id),
-          }, "Reset Prototype Defaults")
+          }, "Reset Defaults")
         ));
 
         for (const entry of effective) {
@@ -454,7 +483,7 @@
           });
           content.appendChild(el("div", {className: "cme-matrix-row"},
             el("div", {className: "cme-matrix-row-head"},
-              el("label", {style: "display:flex;align-items:center;gap:8px;font-weight:650;"}, toggle, featDef.title),
+              el("label", {style: "display:flex;align-items:center;gap:8px;font-weight:600;"}, toggle, featDef.title),
               badge(`Slot: ${entry.slot}`, "info")
             ),
             el("div", {className: "cme-matrix-controls"},
@@ -473,7 +502,7 @@
         const slotSelect = el("select", {"aria-label": "Target slot"});
         for (const s of proto.slots) slotSelect.appendChild(el("option", {value: s.id}, s.label || s.id));
         content.appendChild(el("div", {className: "cme-matrix-row"},
-          el("strong", null, "Borrow Feature from Another Prototype"),
+          el("strong", null, "Borrow Feature from Another View"),
           el("div", {className: "cme-matrix-controls"}, addSelect, slotSelect),
           el("button", {
             type: "button",
@@ -527,7 +556,7 @@
           type: "button",
           className: "cme-btn cme-btn-secondary",
           onClick: () => CME.state.resetPrototypeOverrides(),
-        }, "Reset All Prototypes")
+        }, "Reset All Views")
       ));
       content.appendChild(el("pre", {className: "cme-config-pre"}, JSON.stringify(cfg, null, 2)));
     }
@@ -549,7 +578,7 @@
   function renderStage(forceRebuild = false) {
     if (!domRefs || !loadedData) return;
     const st = CME.state.get();
-    const protos = CME.listPrototypes();
+    const protos = orderedPrototypes();
     if (!CME.getPrototype(st.activePrototype) && protos.length) {
       CME.state.set({activePrototype: protos[0].id});
       return;
@@ -586,84 +615,85 @@
   }
 
   function buildShell(root) {
-    const tabsHost = el("nav", {className: "cme-proto-tabs", "aria-label": "Prototype switcher"});
+    const tabsHost = el("nav", {className: "cme-proto-tabs", "aria-label": "Research workspaces"});
     const diseaseSelect = el("select", {
-      "aria-label": "Shared disease filter",
+      "aria-label": "Cancer focus",
       onChange: (ev) => CME.state.set({selectedDisease: ev.target.value}),
-    }, el("option", {value: ""}, "All diseases"));
-    const modelPill = el("span", {className: "cme-context-pill"}, "Model: ACH-000424");
-    const shortlistPill = el("span", {className: "cme-context-pill"}, "Shortlist: 1");
+    }, el("option", {value: ""}, "All cancer types"));
+    const modelLine = el("div", {className: "cme-context-line"}, "Selected model: ACH-000424");
+    const shortlistLine = el("div", {className: "cme-context-line"}, "Shortlisted models: 1");
 
     const swapBtn = el("button", {
       type: "button",
-      className: "cme-top-btn",
+      className: "cme-side-btn",
       "aria-pressed": "false",
       onClick: () => {
         const st = CME.state.get();
         CME.state.set({swapEditMode: !st.swapEditMode});
       },
-    }, "Swap & Modular Edit");
+    }, el("span", null, "Customize modules"));
 
     const compareSelect = el("select", {
       className: "cme-compare-select",
-      "aria-label": "Choose comparison prototype",
+      "aria-label": "Choose comparison view",
       hidden: true,
       onChange: (ev) => CME.state.set({comparePrototype: ev.target.value}),
     });
 
     const compareBtn = el("button", {
       type: "button",
-      className: "cme-top-btn",
+      className: "cme-side-btn",
       "aria-pressed": "false",
       onClick: () => {
         const st = CME.state.get();
         if (st.comparePrototype) {
           CME.state.set({comparePrototype: ""});
         } else {
-          const other = CME.listPrototypes().find((p) => p.id !== st.activePrototype)?.id || st.activePrototype;
+          const other = orderedPrototypes().find((p) => p.id !== st.activePrototype)?.id || st.activePrototype;
           CME.state.set({comparePrototype: other});
         }
       },
-    }, "Compare");
+    }, el("span", null, "Compare views"));
 
     const qcBtn = el("button", {
       type: "button",
-      className: "cme-top-btn",
+      className: "cme-side-btn",
       "aria-pressed": "false",
       onClick: () => {
         const st = CME.state.get();
         CME.state.set({qcDrawerOpen: !st.qcDrawerOpen});
       },
-    }, "QC Console");
+    }, el("span", null, "Quality control"));
 
-    const topbar = el("header", {className: "cme-topbar"},
-      el("div", {className: "cme-topbar-row"},
-        el("div", {className: "cme-brand-wrap"},
-          el("span", {className: "cme-logo", "aria-hidden": "true"}, el("i"), el("i"), el("i"), el("i")),
-          el("div", null,
-            el("div", {className: "cme-brand-title"}, "Cancer Model Evaluation"),
-            el("div", {className: "cme-brand-sub"}, "Modular Prototype & QC Workbench")
-          )
-        ),
-        tabsHost,
-        el("div", {className: "cme-topbar-controls"},
-          swapBtn,
-          compareBtn,
-          compareSelect,
-          qcBtn,
-          el("a", {className: "cme-classic-link", href: "/classic"}, "Classic Explorer ↗")
+    const sidebar = el("aside", {className: "cme-sidebar"},
+      el("div", {className: "cme-brand-wrap"},
+        el("span", {className: "cme-logo", "aria-hidden": "true"}, el("i"), el("i"), el("i"), el("i")),
+        el("div", null,
+          el("div", {className: "cme-brand-title"}, "Cancer Model Evaluation"),
+          el("div", {className: "cme-brand-sub"}, "Research Workspace")
         )
       ),
-      el("div", {className: "cme-context-strip"},
-        el("label", {className: "cme-context-pill"}, "Disease focus", diseaseSelect),
-        modelPill,
-        shortlistPill
+      el("div", {className: "cme-nav-group"},
+        el("div", {className: "cme-nav-label"}, "Workspace"),
+        tabsHost
+      ),
+      el("div", {className: "cme-sidebar-context"},
+        el("label", {className: "cme-context-field"}, "Cancer focus", diseaseSelect),
+        el("div", {className: "cme-context-meta"}, modelLine, shortlistLine)
+      ),
+      el("div", {className: "cme-sidebar-footer"},
+        swapBtn,
+        compareBtn,
+        compareSelect,
+        qcBtn,
+        el("a", {className: "cme-classic-link", href: "/classic"}, "Classic explorer ↗")
       )
     );
 
-    const stageStatus = el("p", {className: "cme-stage-status", role: "status"}, "Loading public evidence datasets…");
+    const stageStatus = el("p", {className: "cme-stage-status", role: "status"}, "Loading research datasets…");
     const stage = el("div", {id: "cme-workbench-stage"});
-    const main = el("main", {className: "cme-workbench-main", id: "main-content"}, stageStatus, stage);
+    const mainEl = el("main", {className: "cme-workbench-main", id: "main-content"}, stageStatus, stage);
+    const layout = el("div", {className: "cme-app-layout"}, sidebar, mainEl);
 
     const qcBody = el("div", {style: "display:contents;"});
     const qcDrawer = el("aside", {
@@ -672,10 +702,10 @@
       "aria-label": "Quality Control and Feature Swap Console",
     },
     el("div", {className: "cme-qc-drawer-head"},
-      el("h2", null, "Quality Control & Feature Matrix"),
+      el("h2", null, "Quality Control & Modules"),
       el("button", {
         type: "button",
-        className: "cme-top-btn",
+        className: "cme-btn cme-btn-secondary",
         onClick: () => CME.state.set({qcDrawerOpen: false}),
       }, "Close")
     ),
@@ -689,17 +719,18 @@
       },
     }, qcDrawer);
 
-    root.replaceChildren(topbar, main, qcBackdrop);
+    root.replaceChildren(layout, qcBackdrop);
     domRefs = {
       root,
       tabsHost,
       diseaseSelect,
-      modelPill,
-      shortlistPill,
+      modelLine,
+      shortlistLine,
       swapBtn,
       compareBtn,
       compareSelect,
       qcBtn,
+      mainEl,
       stageStatus,
       stage,
       qcBackdrop,
