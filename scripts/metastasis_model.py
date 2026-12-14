@@ -154,7 +154,7 @@ def main() -> None:
     type_cols = [c for c in X.columns if c.startswith("type:")]
 
     wide = met.pivot_table(index="model_id", columns="organ", values="mean")[ORGANS]
-    pen = met.pivot_table(index="model_id", columns="organ", values="penetrance")[ORGANS]
+    pen = met.pivot_table(index="model_id", columns="organ", values="penetrance")[ORGANS]  # noqa: F841
     by_type = wide.groupby(ctype.reindex(wide.index).values)
     type_mean = by_type.mean()
     type_rate = (wide > METASTATIC).groupby(ctype.reindex(wide.index).values).mean()
