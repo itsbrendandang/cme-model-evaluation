@@ -3,7 +3,8 @@
 
 Each entry maps a path under data/public/depmap/ to its sha256 and size.
 Reports OK, MISSING or MISMATCH per file. Exits 1 on any mismatch. Missing
-files only warn: they are optional, large and mirrored outside Git.
+files only warn: they are optional, large and mirrored outside Git. Exits 2
+when every file is missing (likely a wrong --root) or, with --strict, any file.
 
   python scripts/verify_data.py [--root DIR] [--manifest FILE]
 """
@@ -41,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=pathlib.Path, default=DEFAULT_ROOT,
                         help="DepMap data directory (default: data/public/depmap)")
     parser.add_argument("--manifest", type=pathlib.Path, default=DEFAULT_MANIFEST)
+    parser.add_argument("--strict", action="store_true", help="fail when any file is missing")
     args = parser.parse_args(argv)
 
     manifest = json.loads(args.manifest.read_text())
@@ -68,6 +70,9 @@ def main(argv: list[str] | None = None) -> int:
     if mismatched:
         print("Mismatched files differ from the recorded release; re-download them.", file=sys.stderr)
         return 1
+    if missing and (args.strict or len(missing) == len(manifest)):
+        print(f"error: {len(missing)} file(s) missing under {args.root}; check --root.", file=sys.stderr)
+        return 2
     if missing:
         print(f"warning: {len(missing)} optional file(s) missing under {args.root}; "
               "see docs/SETUP.md for how to get them.", file=sys.stderr)

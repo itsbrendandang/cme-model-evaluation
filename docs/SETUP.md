@@ -41,7 +41,7 @@ cp .env.example .env                   # git-ignored
 | `CATALOG_INDEX_PATH` | fetch_catalog.py | Path, relative to the base URL, of the catalog index |
 | `CATALOG_SOP_PATHS` | fetch_catalog.py | Optional `\|`-separated SOP PDF paths relative to the base URL |
 
-Ask a maintainer for the values. Nothing else reads `.env`.
+Ask a maintainer for the values. `docker compose` also reads `.env` for `CME_UID`, `CME_GID` and `CME_DATA_DIR` in `compose.yaml`.
 
 ## 4. Fetch and build, in order
 
@@ -76,10 +76,10 @@ data/public/depmap/DepMap Public 26Q1/CRISPRGeneEffect.csv
 
 | File | Read by | Location |
 |---|---|---|
-| `CRISPRGeneEffect.csv` | embedding_model.py | `<release>/` (newest release folder that has it) |
+| `CRISPRGeneEffect.csv` | embedding_model.py | `<release>/` (last release folder in name order that has it; for `DepMap Public YYQn` names that is the newest) |
 | `Model.csv` | embedding_model.py | same release folder |
 | `OmicsSomaticMutations.csv` | screening_model.py (optional, personalizes mutation features) | `data/public/depmap/` top level |
-| `CRISPRScreenMap.csv`, `OmicsProfiles.csv` | joins, see [DATA_SOURCES.md](DATA_SOURCES.md) | `<release>/` |
+| `CRISPRScreenMap.csv` | joins, see [DATA_SOURCES.md](DATA_SOURCES.md) | `<release>/` |
 
 `fetch_depmap.py` itself writes to the top level of `data/public/depmap/` plus a
 `RELEASE.txt`; move release files into their folder for the embedding.
