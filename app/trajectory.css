@@ -1,0 +1,15 @@
+#trajectory-view { max-width: 1100px; }
+#trajectory-view header { margin-bottom: 24px; }
+.trajectory-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#trajectory-message { min-height: 1.5em; margin: 14px 0 24px; }
+.trajectory-columns { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+.trajectory-card { align-self: start; padding: clamp(18px,3vw,32px); border: 1px solid var(--line); border-radius: 12px; background: white; min-width: 0; }
+.trajectory-card h2 { font-size: 20px; margin: 0 0 18px; text-transform: none; letter-spacing: -.03em; color: var(--ink); }
+.trajectory-card label { display: block; font-weight: 550; margin: 12px 0 4px; }
+.trajectory-card input, .trajectory-card select { display: block; width: 100%; min-width: 0; margin: 5px 0 12px; }
+#trajectory-events { list-style: none; padding: 0; }
+#trajectory-events li { border-top: 1px solid var(--line); padding: 16px 0; overflow-wrap: anywhere; }
+#trajectory-events h3 { margin: 3px 0; }
+#trajectory-events small { color: var(--muted); }
+#trajectory-view button:disabled { opacity: .55; cursor: default; }
+@media (max-width: 780px) { .trajectory-columns { grid-template-columns: 1fr; } }
