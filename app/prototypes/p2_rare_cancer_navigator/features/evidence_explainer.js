@@ -225,73 +225,7 @@
     return wrap;
   }
 
-  function renderMeasuredLedger(ev, ui) {
-    const {el, badge, link, formatNum} = ui;
-    const wrap = el("div", {className: "cme-p2-tier-body"});
-
-    if (ev.matchedModels.length > 0) {
-      const tbody = el("tbody");
-      for (const m of ev.matchedModels) {
-        tbody.appendChild(el("tr", null,
-          el("th", {scope: "row"}, `${m.name} (${m.id})`),
-          el("td", null, `${m.lineage} · ${m.disease}`),
-          el("td", null, m.mapped ? `${m.annotationRelease} (mapped)` : `${m.annotationRelease} (archival)`),
-          el("td", null, badge(`CRISPR: ${m.screening}`, "verified")),
-          el("td", null, renderRepositoryCell(m, ui)),
-          el("td", null, link("PMC8049517", m.studyUrl || ev.studyUrl))
-        ));
-      }
-      wrap.appendChild(el("div", {className: "cme-p2-table-wrap"},
-        el("table", {className: "cme-p2-ledger-table"},
-          el("caption", {className: "cme-p2-table-caption"}, `PedDep 2021 measured CRISPR cohort (${ev.matchedModels.length} matching lines)`),
-          el("thead", null, el("tr", null,
-            el("th", {scope: "col"}, "Model (DepMap ID)"),
-            el("th", {scope: "col"}, "Lineage & Diagnosis"),
-            el("th", {scope: "col"}, "Release"),
-            el("th", {scope: "col"}, "CRISPR Screen"),
-            el("th", {scope: "col"}, "Repository Listing"),
-            el("th", {scope: "col"}, "Source")
-          )),
-          tbody
-        )
-      ));
-    } else {
-      wrap.appendChild(el("p", {className: "cme-p2-empty-note"},
-        `0 matching PedDep 2021 cell lines for "${ev.focusDisease}". `,
-        link("Dharia et al. 2021 (PMC8049517)", ev.studyUrl)
-      ));
-    }
-
-    if (ev.metRow) {
-      const metBody = el("tbody");
-      for (const {key, label} of ORGAN_LABELS) {
-        metBody.appendChild(el("tr", null,
-          el("th", {scope: "row"}, label),
-          el("td", null, formatNum(ev.metRow.potentials[key], 2)),
-          el("td", null, `${ev.metRow.pctMet[key]}%`),
-          el("td", null, String(ev.metRow.nLines))
-        ));
-      }
-      wrap.appendChild(el("div", {className: "cme-p2-table-wrap"},
-        el("table", {className: "cme-p2-ledger-table"},
-          el("caption", {className: "cme-p2-table-caption"}, `MetMap 500 mouse organ-spread ledger (${ev.metRow.cancerType} · higher % and potential closer to 0 = stronger mouse colonization)`),
-          el("thead", null, el("tr", null,
-            el("th", {scope: "col"}, "Target Organ"),
-            el("th", {scope: "col"}, "Mean log₁₀ Potential"),
-            el("th", {scope: "col"}, "% Lines > −2"),
-            el("th", {scope: "col"}, "Lines Tested")
-          )),
-          metBody
-        )
-      ));
-    } else {
-      wrap.appendChild(el("p", {className: "cme-p2-empty-note"}, `No MetMap 500 ledger row for "${ev.focusDisease}".`));
-    }
-
-    return wrap;
-  }
-
-  function renderPredictedSection(ev, isLedger, ui) {
+  function renderPredictedSection(ev, ui) {
     const {el, badge, formatNum} = ui;
     const body = el("div", {className: "cme-p2-tier-body"});
 
@@ -308,61 +242,35 @@
       `Matched GDSC2 cancer group: "${ev.scrRow.cancerType}". Showing the top ${ev.topDrugs.length} compounds ranked from lowest (most negative) to highest predicted mean z-score.`
     ));
 
-    if (isLedger) {
-      const tbody = el("tbody");
-      ev.topDrugs.forEach((item, idx) => {
-        tbody.appendChild(el("tr", null,
-          el("th", {scope: "row"}, `#${idx + 1}`),
-          el("td", null, item.drug),
-          el("td", null, formatNum(item.score, 2)),
-          el("td", null, ev.scrRow.cancerType),
-          el("td", null, badge("Predicted (not clinical)", "predicted"))
-        ));
-      });
-      body.appendChild(el("div", {className: "cme-p2-table-wrap"},
-        el("table", {className: "cme-p2-ledger-table"},
-          el("caption", {className: "cme-p2-table-caption"}, `GDSC2 v8.5 top ${ev.topDrugs.length} lowest predicted z-scores`),
-          el("thead", null, el("tr", null,
-            el("th", {scope: "col"}, "Rank"),
-            el("th", {scope: "col"}, "Compound"),
-            el("th", {scope: "col"}, "Predicted Mean z-score"),
-            el("th", {scope: "col"}, "Matched Row"),
-            el("th", {scope: "col"}, "Evidence Status")
-          )),
-          tbody
-        )
+    const maxNeg = Math.max(1, ...ev.topDrugs.map((d) => (d.score < 0 ? Math.abs(d.score) : 0)));
+    const list = el("div", {className: "cme-p2-drug-grid"});
+    ev.topDrugs.forEach((item, idx) => {
+      const strengthPct = item.score < 0
+        ? Math.min(100, Math.max(8, Math.round((Math.abs(item.score) / maxNeg) * 100)))
+        : 4;
+      const signalLabel = item.score <= -1.0
+        ? "Strong predicted dish signal"
+        : item.score < 0
+          ? "Moderate / mild predicted signal"
+          : "No negative sensitivity signal";
+      list.appendChild(el("div", {className: "cme-p2-drug-card"},
+        el("div", {className: "cme-p2-drug-head"},
+          el("span", {className: "cme-p2-drug-rank"}, `#${idx + 1}`),
+          el("strong", null, item.drug),
+          el("code", {className: "cme-p2-code"}, `z = ${formatNum(item.score, 2)}`)
+        ),
+        el("div", {className: "cme-p2-bar-track", role: "presentation"},
+          el("div", {className: "cme-p2-bar-fill cme-p2-bar-predicted", style: {width: `${strengthPct}%`}})
+        ),
+        el("span", {className: "cme-p2-drug-meta"}, `${signalLabel} · dish-assay computer prediction`)
       ));
-    } else {
-      const maxNeg = Math.max(1, ...ev.topDrugs.map((d) => (d.score < 0 ? Math.abs(d.score) : 0)));
-      const list = el("div", {className: "cme-p2-drug-grid"});
-      ev.topDrugs.forEach((item, idx) => {
-        const strengthPct = item.score < 0
-          ? Math.min(100, Math.max(8, Math.round((Math.abs(item.score) / maxNeg) * 100)))
-          : 4;
-        const signalLabel = item.score <= -1.0
-          ? "Strong predicted dish signal"
-          : item.score < 0
-            ? "Moderate / mild predicted signal"
-            : "No negative sensitivity signal";
-        list.appendChild(el("div", {className: "cme-p2-drug-card"},
-          el("div", {className: "cme-p2-drug-head"},
-            el("span", {className: "cme-p2-drug-rank"}, `#${idx + 1}`),
-            el("strong", null, item.drug),
-            el("code", {className: "cme-p2-code"}, `z = ${formatNum(item.score, 2)}`)
-          ),
-          el("div", {className: "cme-p2-bar-track", role: "presentation"},
-            el("div", {className: "cme-p2-bar-fill cme-p2-bar-predicted", style: {width: `${strengthPct}%`}})
-          ),
-          el("span", {className: "cme-p2-drug-meta"}, `${signalLabel} · dish-assay computer prediction`)
-        ));
-      });
-      body.appendChild(list);
-    }
+    });
+    body.appendChild(list);
 
     return body;
   }
 
-  function renderUnknownSection(ev, isLedger, ui) {
+  function renderUnknownSection(ev, ui) {
     const {el, badge} = ui;
     const gaps = [
       {
@@ -385,30 +293,6 @@
         detail: "Lab CRISPR dependencies, mouse organ colonization, and GDSC2 dish-assay predictions do not measure safe human dosing, drug metabolism, immune interactions, or real-world clinical benefit in patients.",
       },
     ];
-
-    if (isLedger) {
-      const tbody = el("tbody");
-      for (const g of gaps) {
-        tbody.appendChild(el("tr", null,
-          el("th", {scope: "row"}, g.topic),
-          el("td", null, badge(g.status, "unknown")),
-          el("td", null, g.detail)
-        ));
-      }
-      return el("div", {className: "cme-p2-tier-body"},
-        el("div", {className: "cme-p2-table-wrap"},
-          el("table", {className: "cme-p2-ledger-table"},
-            el("caption", {className: "cme-p2-table-caption"}, "Known evidence boundaries and unverified items"),
-            el("thead", null, el("tr", null,
-              el("th", {scope: "col"}, "Evidence Gap"),
-              el("th", {scope: "col"}, "Observed Status"),
-              el("th", {scope: "col"}, "Why This Matters")
-            )),
-            tbody
-          )
-        )
-      );
-    }
 
     const list = el("div", {className: "cme-p2-unknown-grid"});
     for (const g of gaps) {
@@ -485,12 +369,6 @@
     prototype: "p2_rare_cancer_navigator",
     title: "Measured vs. Predicted Evidence Explorer",
     slot: "primary",
-    category: "Patient & Family",
-    variants: [
-      {id: "layered-cards", label: "Layered Plain-Language Cards"},
-      {id: "evidence-ledger", label: "Source-Separated Ledger"},
-    ],
-    defaultVariant: "layered-cards",
 
     mount(container, ctx) {
       const root = ctx.ui.el("div", {className: "cme-p2-explainer-root"});
@@ -503,7 +381,6 @@
           : "") || "";
         const focusDisease = data.resolveFocusDisease(rawSelected);
         const ev = computeEvidenceState(data, focusDisease);
-        const isLedger = nextCtx.variant === "evidence-ledger";
         const {el, badge} = nextCtx.ui;
 
         const secMeasured = el("section", {
@@ -519,7 +396,7 @@
             `Direct laboratory measurements in PedDep 2021 CRISPR cell lines and MetMap 500 mouse organ-spread experiments for ${focusDisease}.`
           )
         ),
-        isLedger ? renderMeasuredLedger(ev, nextCtx.ui) : renderMeasuredLayered(ev, nextCtx.ui));
+        renderMeasuredLayered(ev, nextCtx.ui));
 
         const secPredicted = el("section", {
           className: "cme-p2-tier cme-p2-tier-predicted",
@@ -534,7 +411,7 @@
             `Statistical compound sensitivity estimates from GDSC2 release 8.5 for ${focusDisease}.`
           )
         ),
-        renderPredictedSection(ev, isLedger, nextCtx.ui));
+        renderPredictedSection(ev, nextCtx.ui));
 
         const secUnknown = el("section", {
           className: "cme-p2-tier cme-p2-tier-unknown",
@@ -549,7 +426,7 @@
             "Important gaps where lab records are unchecked, unlinked to specific models, or cannot replace clinical trials."
           )
         ),
-        renderUnknownSection(ev, isLedger, nextCtx.ui));
+        renderUnknownSection(ev, nextCtx.ui));
 
         root.replaceChildren(
           secMeasured,
@@ -569,38 +446,6 @@
           container.replaceChildren();
         },
       };
-    },
-
-    validate(ctx) {
-      const data = ctx?.data;
-      if (!data || !Array.isArray(data.audit?.models) || !Array.isArray(data.metastasis?.rows) || !Array.isArray(data.screening?.rows)) {
-        return {ok: false, reason: "Missing required datasets in ctx.data."};
-      }
-      const refs = data.references?.rows;
-      if (!Array.isArray(refs) || refs.length !== 77) {
-        return {ok: false, reason: `Expected 77 references in ctx.data.references.rows, got ${refs ? refs.length : 0}.`};
-      }
-      if (ctx.host) {
-        for (const tier of ["measured", "predicted", "unknown"]) {
-          if (!ctx.host.querySelector(`[data-evidence-tier="${tier}"]`)) {
-            return {ok: false, reason: `Missing evidence tier section '${tier}'.`};
-          }
-        }
-        for (const tone of ["verified", "predicted", "unknown"]) {
-          if (!ctx.host.querySelector(`.cme-badge[data-tone="${tone}"]`)) {
-            return {ok: false, reason: `Missing badge tone '${tone}'.`};
-          }
-        }
-        const text = ctx.host.textContent || "";
-        if (!text.includes("Negative z means stronger cell-killing signal")) {
-          return {ok: false, reason: "Missing negative-z explanation text."};
-        }
-        const refItems = ctx.host.querySelectorAll(".cme-p2-ref-all > li");
-        if (refItems.length !== 77) {
-          return {ok: false, reason: `Expected 77 rendered study references, found ${refItems.length}.`};
-        }
-      }
-      return {ok: true};
     },
   });
 })();

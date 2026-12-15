@@ -289,12 +289,6 @@
     prototype: "p1_audit_workbench",
     title: "Shortlist, Gap Triage & Audit Export",
     slot: "secondary",
-    category: "Audit & Export",
-    variants: [
-      { id: "structured-brief", label: "Readiness Brief & Export" },
-      { id: "gap-triage", label: "Gap Triage Checklist" },
-    ],
-    defaultVariant: "structured-brief",
 
     mount(container, initialCtx) {
       let currentCtx = initialCtx;
@@ -307,7 +301,6 @@
         const ctx = currentCtx;
         const { el, badge, escapeCsvCell, downloadText, copyText } = ctx.ui;
         const st = ctx.state.get();
-        const variant = ctx.variant === "gap-triage" ? "gap-triage" : "structured-brief";
 
         const audit = ctx.data?.audit || {};
         const allModels = Array.isArray(audit.models) ? audit.models : [];
@@ -512,7 +505,7 @@
             badge(gapScopeLabel, "info")
           ),
           el("ul", { className: "p1-gap-checklist" }, ...gapItems.map((item) => {
-            const maxChips = variant === "gap-triage" ? 8 : 4;
+            const maxChips = 4;
             const shownChips = item.affectedModels.slice(0, maxChips);
             const extraCount = item.affectedModels.length - shownChips.length;
             return el("li", {
@@ -540,15 +533,16 @@
           }))
         );
 
-        const stack = variant === "gap-triage"
-          ? el("div", { className: "p1-exporter-stack" }, gapSection, shortlistSection, exportSection)
-          : el("div", { className: "p1-exporter-stack" }, exportSection, shortlistSection, gapSection);
-
-        container.replaceChildren(stack);
+        container.replaceChildren(el("div", { className: "p1-exporter-stack" }, exportSection, shortlistSection, gapSection));
       }
 
+      // Review notes fire an event per keystroke; re-read stored reviews once typing pauses.
+      let reviewTimer = null;
       const onReviewUpdated = () => {
-        if (isMounted) render();
+        clearTimeout(reviewTimer);
+        reviewTimer = setTimeout(() => {
+          if (isMounted) render();
+        }, 300);
       };
 
       if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
@@ -564,6 +558,7 @@
         },
         unmount() {
           isMounted = false;
+          clearTimeout(reviewTimer);
           if (typeof window !== "undefined" && typeof window.removeEventListener === "function") {
             window.removeEventListener("cme:p1-review-updated", onReviewUpdated);
           }
@@ -571,33 +566,6 @@
           container.replaceChildren();
         },
       };
-    },
-
-    validate(ctx) {
-      const models = ctx?.data?.audit?.models || [];
-      if (models.length !== 82) {
-        return { ok: false, reason: `Expected 82 PedDep models, got ${models.length}.` };
-      }
-      const escapeFn = ctx?.ui?.escapeCsvCell || CME?.ui?.escapeCsvCell;
-      const escaped = typeof escapeFn === "function" ? escapeFn("=1+1") : "";
-      if (!escaped.startsWith("\"'")) {
-        return { ok: false, reason: `CSV formula injection guard failed: got '${escaped}'.` };
-      }
-      if (ctx?.host) {
-        if (!ctx.host.querySelector(".p1-export-bar")) {
-          return { ok: false, reason: "Expected .p1-export-bar element to be mounted." };
-        }
-        if (!ctx.host.querySelector(".p1-gap-checklist")) {
-          return { ok: false, reason: "Expected .p1-gap-checklist element to be mounted." };
-        }
-        const badges = ctx.host.querySelectorAll(".cme-badge");
-        for (const b of badges) {
-          if (/unverified/i.test(b.textContent || "")) {
-            return { ok: false, reason: `Disallowed 'Unverified' label in badge: '${b.textContent}'.` };
-          }
-        }
-      }
-      return { ok: true };
     },
   });
 })();

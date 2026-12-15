@@ -258,20 +258,6 @@
       const rockMatrixMedia = (mediaMatrix.rows || []).filter((r) => Boolean(r.flags?.[rockIngredient])).map((r) => r.medium);
       const rockReagentRows = (mediaComposition.rows || []).filter((r) => /27632|rock/i.test(r.reagent) || /27632|rock/i.test(r.reagentRaw));
 
-      // Also check for any other reagent/medium keywords in query
-      const customReagentHits = [];
-      if (!targets.intents.media) {
-        // Keep light unless media queried
-      } else {
-        const queryTokens = targets.normQuery.split(" ").filter((t) => t.length >= 3 && !["media", "medium", "culture", "success", "and", "with"].includes(t));
-        for (const r of mediaComposition.rows || []) {
-          const hay = normalizeText(data, `${r.medium} ${r.sop} ${r.reagent} ${r.manufacturer} ${r.fullName}`);
-          if (queryTokens.some((tok) => hay.includes(tok)) && !rockReagentRows.includes(r)) {
-            customReagentHits.push(r);
-          }
-        }
-      }
-
       return {
         totalMedia: (mediaMatrix.rows || []).length,
         totalIngredients: (mediaMatrix.ingredients || []).length,
@@ -279,7 +265,6 @@
         rockIngredient,
         rockMatrixMedia,
         rockReagentRows,
-        customReagentHits: customReagentHits.slice(0, 6),
       };
     }, logTelemetry);
     toolsExecuted.push({
@@ -293,15 +278,10 @@
     const embStep = runLocalTool(data, "query_embedding_cohort", "embedding.csv", embedding.models.length, () => {
       const peddepModels = (embedding.models || []).filter((m) => m.inPeddep);
       const inCatalogPeddep = peddepModels.filter((m) => m.inCatalog).length;
-      const diseaseEmbeddingCounts = targets.effectiveDiseases.map((disease) => ({
-        disease,
-        count: (embedding.models || []).filter((m) => matchesDisease(data, m.disease, disease)).length,
-      })).filter((d) => d.count > 0);
       return {
         totalEmbeddingModels: (embedding.models || []).length,
         peddepMappedCount: peddepModels.length,
         inCatalogPeddep,
-        diseaseEmbeddingCounts,
       };
     }, logTelemetry);
     toolsExecuted.push({
@@ -625,7 +605,7 @@
     );
   }
 
-  function buildTierSections(ui, synthesis, compact = false) {
+  function buildTierSections(ui, synthesis) {
     const verifiedSection = ui.el("section", {
       className: "p5-tier-card",
       dataset: {evidenceTier: "verified"},
@@ -633,7 +613,7 @@
     ui.el("div", {className: "p5-tier-head"}, ui.el("h3", null, "Verified facts")),
     ui.el("div", {className: "p5-tier-body"},
       ...synthesis.verifiedFacts.map((fact) => buildVerifiedFact(ui, fact, synthesis)),
-      !compact && synthesis.sourceLinks.length
+      synthesis.sourceLinks.length
         ? citationDetails(ui, "All audit sources", synthesis.sourceLinks)
         : null
     ));
@@ -687,12 +667,6 @@
     prototype: "p5_local_copilot_hub",
     title: "Local Citation-Backed Evidence Copilot",
     slot: "primary",
-    category: "Local Assistant",
-    variants: [
-      {id: "guided-synthesis", label: "Structured Evidence Synthesis"},
-      {id: "briefing-memo", label: "Citation Briefing Memo"},
-    ],
-    defaultVariant: "guided-synthesis",
 
     mount(container, ctx) {
       let currentCtx = ctx;
@@ -725,7 +699,6 @@
       function render() {
         if (!mounted) return;
         const ui = currentCtx.ui;
-        const variant = currentCtx.variant || "guided-synthesis";
         const focusDisease = currentCtx?.state?.get?.()?.selectedDisease || "";
         const queryId = currentCtx.uid("query-input");
 
@@ -787,9 +760,7 @@
           }, "Copy Memo")
         );
 
-        const briefTitle = variant === "briefing-memo"
-          ? "Evidence briefing memo"
-          : (userEditedQuery ? "Evidence brief" : "Example evidence brief");
+        const briefTitle = userEditedQuery ? "Evidence brief" : "Example evidence brief";
         const briefHeader = ui.el("header", {className: "p5-brief-header"},
           ui.el("div", null,
             ui.el("h2", {className: "p5-feat-title"}, briefTitle),
@@ -798,10 +769,7 @@
           actionBar
         );
 
-        const root = ui.el("section", {
-          className: "p5-copilot",
-          dataset: {variant},
-        },
+        const root = ui.el("section", {className: "p5-copilot"},
         ui.el("div", {className: "p5-prompt"},
           form,
           presetRow,
@@ -813,17 +781,8 @@
         ),
         briefHeader,
         statusEl,
-        buildTierSections(ui, currentSynthesis, variant === "briefing-memo")
+        buildTierSections(ui, currentSynthesis)
         );
-
-        if (variant === "briefing-memo") {
-          root.appendChild(
-            ui.el("section", {className: "p5-memo-section"},
-              ui.el("h3", null, "Export-Ready Markdown Briefing Memo"),
-              ui.el("pre", {className: "p5-memo-pre"}, memoText)
-            )
-          );
-        }
 
         container.replaceChildren(root);
       }
@@ -834,6 +793,7 @@
         update(nextCtx) {
           if (!mounted) return;
           currentCtx = nextCtx;
+          if (!currentCtx.changed?.includes("selectedDisease")) return;
           const nextFocusDisease = currentCtx?.state?.get?.()?.selectedDisease || "";
           if (!userEditedQuery) {
             activeQuery = nextFocusDisease
@@ -850,35 +810,6 @@
           mounted = false;
           container.replaceChildren();
         },
-      };
-    },
-
-    validate(ctx) {
-      const data = ctx?.data;
-      const missing = [];
-      if (!data?.audit?.models?.length) missing.push("audit");
-      if (!data?.formats?.rows?.length) missing.push("formats");
-      if (!data?.screening?.rows?.length) missing.push("screening");
-      if (!data?.metastasis?.rows?.length) missing.push("metastasis");
-      if (!data?.mediaMatrix?.rows?.length) missing.push("mediaMatrix");
-      if (!data?.mediaComposition?.rows?.length) missing.push("mediaComposition");
-      if (!data?.embedding?.models?.length) missing.push("embedding");
-      if (!data?.references?.rows?.length) missing.push("references");
-      if (missing.length) {
-        return {ok: false, reason: `Missing required datasets: ${missing.join(", ")}.`};
-      }
-
-      const syn = synthesizeEvidence(data, PRESET_QUERIES[0], {logTelemetry: false});
-      if (!syn.verifiedFacts.length || !syn.inSilicoPredictions?.cohorts?.length || !syn.evidenceGaps.length) {
-        return {ok: false, reason: "Deterministic synthesis produced empty evidence tier(s)."};
-      }
-      const telemetry = typeof data.getTelemetry === "function" ? data.getTelemetry() : null;
-      if (!telemetry || telemetry.externalCalls !== 0) {
-        return {ok: false, reason: "Expected zero external network calls."};
-      }
-      return {
-        ok: true,
-        detail: `8/8 datasets verified; ${syn.verifiedFacts.length} verified facts, ${syn.inSilicoPredictions.cohorts.length} predicted cohort(s), ${syn.evidenceGaps.length} gaps; externalCalls=0.`,
       };
     },
   });

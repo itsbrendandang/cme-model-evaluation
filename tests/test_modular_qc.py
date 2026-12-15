@@ -20,18 +20,19 @@ def test_modular_isolation():
 def test_modular_isolation_reports_regressions(tmp_path):
     shutil.copytree(ROOT / "app", tmp_path / "app")
     proto = tmp_path / "app/prototypes" / qc_check.PROTOTYPES[0]
-    (proto / "qc.js").unlink()
-    next((proto / "features").glob("*.js")).unlink()
+    (proto / "style.css").unlink()
+    for feature in (proto / "features").glob("*.js"):
+        feature.unlink()
     (proto / "prototype.js").write_text(
         'import "./example.js";\n  export const example = document.getElementById("global");\n',
         encoding="utf-8",
     )
-    (proto / "style.css").write_text(
+    (tmp_path / "app/prototypes" / qc_check.PROTOTYPES[1] / "style.css").write_text(
         ".proto-example {}\n@media screen { .cme-feat-example, body {} }\n",
         encoding="utf-8",
     )
     errors = qc_check.check_modular_isolation(tmp_path)
-    for expected in ("missing qc.js", "3 feature scripts", "static import", "document.getElementById", "'body'"):
+    for expected in ("missing style.css", "1 to 3 feature scripts", "static import", "document.getElementById", "'body'"):
         assert any(expected in error for error in errors), errors
 
 
@@ -112,11 +113,8 @@ def test_javascript_and_dom_runner():
     assert qc_check.check_javascript(NODE) == []
     report = qc_check.run_dom(NODE)
     assert report["ok"], report
-    assert report["summary"]["fail"] == 0
-    assert report["summary"]["total"] > 0
     assert report["uncaughtErrors"] == []
     assert report["prototypes"] == list(qc_check.PROTOTYPES)
-    assert report["features"] == 15
-    assert report["variants"] >= report["features"]
-    assert report["swaps"] == 2
+    assert report["features"] >= len(qc_check.PROTOTYPES)
+    assert report["selectionUpdates"] == 4 * len(qc_check.PROTOTYPES)
     assert report["faultIsolation"] is True

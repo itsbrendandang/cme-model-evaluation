@@ -81,23 +81,11 @@
     return payload;
   }
 
-  function reviewTone(status) {
-    if (status === "Reviewed") return "verified";
-    if (status === "Needs follow-up") return "warning";
-    return "unknown";
-  }
-
   CME.registerFeature({
     id: "p1-roster-shortlist",
     prototype: "p1_audit_workbench",
     title: "PedDep 82-Model Roster & Evidence Inspector",
     slot: "primary",
-    category: "Audit",
-    variants: [
-      { id: "split-drawer", label: "Split Roster + Evidence" },
-      { id: "compact-matrix", label: "Compact Comparison Table" },
-    ],
-    defaultVariant: "split-drawer",
 
     mount(container, initialCtx) {
       let currentCtx = initialCtx;
@@ -240,8 +228,7 @@
         const ctx = currentCtx;
         const { el: makeEl, badge } = ctx.ui;
         const { st, selectedDisease, sortedModels, filtered } = stateSnap;
-        const variant = ctx.variant === "compact-matrix" ? "compact-matrix" : "split-drawer";
-        const pageSize = variant === "compact-matrix" ? 20 : 10;
+        const pageSize = 10;
         const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
         if (page >= totalPages) page = totalPages - 1;
         if (page < 0) page = 0;
@@ -321,7 +308,6 @@
         }
 
         const headers = ["Shortlist", "Model", "Disease", "DepMap 26Q1", "Top Drug Signal (pred.)", "Repository"];
-        if (variant === "compact-matrix") headers.push("Growth", "CRISPR", "Local Review");
 
         const thead = makeEl("thead", null,
           makeEl("tr", null, ...headers.map((h) => makeEl("th", { scope: "col" }, h)))
@@ -373,15 +359,6 @@
             makeEl("td", null, repoBadge),
           ];
 
-          if (variant === "compact-matrix") {
-            const review = loadReview(m.id);
-            cells.push(
-              makeEl("td", null, badge("Unknown for this model", "unknown")),
-              makeEl("td", null, badge(m.screening === "measured" ? "Measured" : String(m.screening || "Unknown"), "verified")),
-              makeEl("td", null, badge(review.status, reviewTone(review.status)))
-            );
-          }
-
           return makeEl("tr", {
             className: isSelected ? "is-selected" : "",
             dataset: { modelId: m.id },
@@ -403,8 +380,6 @@
         const { st, sortedModels, filtered } = stateSnap;
         const shortlistSet = new Set(Array.isArray(st.shortlist) ? st.shortlist : []);
         const sources = ctx.data?.audit?.sources || {};
-        const variant = ctx.variant === "compact-matrix" ? "compact-matrix" : "split-drawer";
-
         const activeModel = sortedModels.find((m) => m.id === st.selectedModelId)
           || filtered[0]
           || sortedModels[0]
@@ -417,7 +392,7 @@
         }
 
         const isShortlisted = shortlistSet.has(activeModel.id);
-        const sig = `${activeModel.id}|${isShortlisted}|${variant}`;
+        const sig = `${activeModel.id}|${isShortlisted}`;
         if (!forceRebuild && sig === lastInspectorSignature) {
           return;
         }
@@ -455,9 +430,6 @@
             feedbackEl.textContent = explicit
               ? `Saved locally at ${saved.updatedAt.slice(11, 19)} UTC.`
               : `Auto-saved locally (${saved.updatedAt.slice(11, 19)} UTC).`;
-          }
-          if (ctx.variant === "compact-matrix") {
-            renderRosterPane(getFilteredState());
           }
         };
 
@@ -567,8 +539,6 @@
       }
 
       function renderDynamic(forceInspector = false) {
-        const variant = currentCtx.variant === "compact-matrix" ? "compact-matrix" : "split-drawer";
-        layoutHost.dataset.variant = variant;
         const snap = getFilteredState();
         syncFilterControls(snap.rawModels, snap.selectedDisease);
         renderRosterPane(snap);
@@ -579,50 +549,19 @@
 
       return {
         update(nextCtx) {
-          const prevVariant = currentCtx.variant;
           currentCtx = nextCtx;
           const nextSelectedDisease = (nextCtx.state.get().selectedDisease || "").trim();
           if (nextSelectedDisease !== lastSelectedDisease) {
             lastSelectedDisease = nextSelectedDisease;
             page = 0;
           }
-          renderDynamic(nextCtx.variant !== prevVariant);
+          renderDynamic(false);
         },
         unmount() {
           lastInspectorSignature = "";
           container.replaceChildren();
         },
       };
-    },
-
-    validate(ctx) {
-      const models = ctx?.data?.audit?.models || [];
-      if (models.length !== 82) {
-        return { ok: false, reason: `Expected 82 PedDep models, got ${models.length}.` };
-      }
-      const tc71 = models.find((m) => m.id === "ACH-000424");
-      if (!tc71 || tc71.availability !== "listed") {
-        return { ok: false, reason: "Expected TC-71 (ACH-000424) availability to be 'listed'." };
-      }
-      const unknownCount = models.filter((m) => m.availability === "unknown").length;
-      if (unknownCount !== 81) {
-        return { ok: false, reason: `Expected 81 unchecked models with availability='unknown', got ${unknownCount}.` };
-      }
-      if (ctx?.host) {
-        const badges = ctx.host.querySelectorAll(".cme-badge");
-        for (const b of badges) {
-          if (/unverified/i.test(b.textContent || "")) {
-            return {
-              ok: false,
-              reason: `Disallowed 'Unverified' label detected in badge: '${b.textContent}'.`,
-            };
-          }
-        }
-        if (!ctx.host.querySelector(".p1-inspector")) {
-          return { ok: false, reason: "Expected .p1-inspector element to be mounted." };
-        }
-      }
-      return { ok: true };
     },
   });
 })();

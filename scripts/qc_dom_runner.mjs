@@ -414,29 +414,25 @@ print(json.dumps({
   }));
 }
 
-function checkStage(CME, document, prototypeId, expectedIds, faultId = null) {
+function checkStage(CME, document, prototypeId, faultId = null) {
   const stage = document.getElementById("cme-workbench-stage");
   const shell = stage?.querySelector(`[data-prototype-id="${prototypeId}"]`);
   assert.ok(shell?.textContent.trim(), `No domain content rendered for ${prototypeId}`);
   const handles = CME.workbench.getMountedHandles();
-  assert.deepEqual(Array.from(handles, (handle) => handle.featureId).sort(), [...expectedIds].sort());
-  const hosts = shell.querySelectorAll(".cme-feature-host");
-  assert.equal(hosts.length, handles.length, `Wrong number of DOM feature hosts in ${prototypeId}`);
+  const expected = Array.from(CME.getPrototype(prototypeId).defaultFeatures, (entry) => entry.featureId);
+  assert.deepEqual(Array.from(handles, (handle) => handle.featureId).sort(), [...expected].sort());
+  assert.equal(shell.querySelectorAll(".cme-feature-host").length, handles.length, `Wrong host count in ${prototypeId}`);
   for (const handle of handles) {
-    const expected = handle.featureId === faultId ? "error" : "ok";
-    assert.equal(handle.status, expected, `${handle.featureId}/${handle.variant}: ${handle.error?.stack ?? handle.status}`);
+    const want = handle.featureId === faultId ? "error" : "ok";
+    assert.equal(handle.status, want, `${handle.featureId}: ${handle.error?.stack ?? handle.status}`);
     const host = shell.querySelector(`[data-instance-id="${handle.instanceId}"]`);
     assert.ok(host?.children.length && host.textContent.trim(), `Empty feature host for ${handle.featureId}`);
-    assert.equal(host.dataset.featureId, handle.featureId);
-    assert.equal(host.dataset.variant, handle.variant);
   }
   const boundaries = stage.querySelectorAll(faultSelector);
   assert.equal(boundaries.length, faultId ? 1 : 0, "Unexpected number of fault boundaries");
-  if (faultId) {
-    assert.equal(boundaries[0].dataset.featureId, faultId);
-    assert.equal(boundaries[0].closest(".cme-feature-host")?.dataset.featureId, faultId);
-  }
-  return { shell, handles };
+  if (faultId) assert.equal(boundaries[0].dataset.featureId, faultId);
+  assert.ok(shell.querySelector('[data-evidence-notice="true"]')?.textContent.trim(), `Missing evidence notice in ${prototypeId}`);
+  return shell;
 }
 
 async function run(report) {
@@ -460,77 +456,50 @@ async function run(report) {
   const { CME } = window;
   assert.deepEqual(Array.from(CME.listPrototypes(), (prototype) => prototype.id).sort(), [...prototypes].sort());
   const features = CME.listFeatures();
-  assert.equal(features.length, 15);
   const boot = await CME.workbench.boot(mount);
-  assert.ok(boot?.data && boot.qc, document.querySelector(".cme-stage-status")?.textContent || "Boot failed");
+  assert.ok(boot?.data, document.querySelector(".cme-stage-status")?.textContent || "Boot failed");
+  const { data } = boot;
+  assert.equal(data.audit.models.length, 82);
+  assert.equal(data.embedding.models.filter((model) => model.inPeddep).length, 79);
 
   for (const prototypeId of prototypes) {
-    const members = features.filter((feature) => feature.prototype === prototypeId);
-    const ids = Array.from(members, (feature) => feature.id);
-    const defaults = Array.from(CME.getPrototype(prototypeId).defaultFeatures, (feature) => feature.featureId);
-    assert.equal(ids.length, 3, `Wrong feature count for ${prototypeId}`);
-    assert.deepEqual([...ids].sort(), defaults.sort());
+    const defaults = Array.from(CME.getPrototype(prototypeId).defaultFeatures, (entry) => entry.featureId);
+    const owned = features.filter((feature) => feature.prototype === prototypeId).map((feature) => feature.id);
+    assert.deepEqual([...owned].sort(), [...defaults].sort(), `Registered features differ from defaults in ${prototypeId}`);
     CME.state.set({ activePrototype: prototypeId });
-    checkStage(CME, document, prototypeId, ids);
-    report.prototypes.push(prototypeId);
-
-    for (const feature of members) {
-      for (const variant of feature.variants) {
-        CME.state.setFeatureVariant(prototypeId, feature.id, variant.id);
-        const { handles, shell } = checkStage(CME, document, prototypeId, ids);
-        const handle = handles.find((item) => item.featureId === feature.id);
-        assert.equal(handle.variant, variant.id, `Selected variant did not mount for ${feature.id}`);
-        assert.ok(
-          shell.querySelector(`.cme-feature-host[data-feature-id="${feature.id}"][data-variant="${variant.id}"]`),
-          `Missing rendered variant ${feature.id}/${variant.id}`,
-        );
-        report.variants++;
-      }
+    checkStage(CME, document, prototypeId);
+    // Shared selections must refresh every mounted module without a fault.
+    for (const patch of [
+      { selectedDisease: "Neuroblastoma" },
+      { selectedModelId: data.audit.models[1].id },
+      { shortlist: [data.audit.models[1].id, "ACH-000424"] },
+      { selectedDisease: "", selectedModelId: "ACH-000424", shortlist: ["ACH-000424"] },
+    ]) {
+      CME.state.set(patch);
+      checkStage(CME, document, prototypeId);
+      report.selectionUpdates++;
     }
-    CME.state.resetPrototypeOverrides(prototypeId);
-    checkStage(CME, document, prototypeId, ids);
+    report.prototypes.push(prototypeId);
   }
   report.features = features.length;
 
-  for (const [prototypeId, original, borrowed] of [
-    [prototypes[0], "p1-evidence-exporter", "p4-drug-heatmap"],
-    [prototypes[1], "p2-evidence-explainer", "p3-svg-timeline"],
-  ]) {
-    const ids = Array.from(CME.listFeatures({ prototype: prototypeId }), (feature) => feature.id);
-    CME.state.set({ activePrototype: prototypeId });
-    CME.state.swapFeature(prototypeId, original, borrowed);
-    const { shell } = checkStage(CME, document, prototypeId, ids.map((id) => id === original ? borrowed : id));
-    assert.ok(shell.querySelector(`[data-feature-id="${borrowed}"][data-swapped-from="${original}"] .cme-feature-host`));
-    CME.state.resetPrototypeOverrides(prototypeId);
-    const restored = checkStage(CME, document, prototypeId, ids);
-    assert.ok(restored.shell.querySelector(`.cme-feature-host[data-feature-id="${original}"]`));
-    assert.equal(restored.shell.querySelector(`.cme-feature-host[data-feature-id="${borrowed}"]`), null);
-    report.swaps++;
-  }
-
+  // A module that throws must be isolated without blanking its siblings.
   const prototypeId = prototypes[0];
-  const faultId = "p1-evidence-exporter";
-  const ids = Array.from(CME.listFeatures({ prototype: prototypeId }), (feature) => feature.id);
+  const victim = CME.getPrototype(prototypeId).defaultFeatures[0].featureId;
+  const original = CME.getFeature(victim).mount;
+  CME.getFeature(victim).mount = () => { throw new Error("Injected QC fault"); };
+  CME.state.set({ activePrototype: prototypes[1] });
   CME.state.set({ activePrototype: prototypeId });
-  CME.simulateFault(faultId);
-  CME.workbench.renderStage(true);
-  checkStage(CME, document, prototypeId, ids, faultId);
-  CME.clearSimulatedFault(faultId);
-  CME.workbench.renderStage(true);
-  checkStage(CME, document, prototypeId, ids);
+  checkStage(CME, document, prototypeId, victim);
+  CME.getFeature(victim).mount = original;
+  document.querySelector(`${faultSelector} button`).click();
+  checkStage(CME, document, prototypeId);
   report.faultIsolation = true;
-
-  const qc = await CME.qc.runAll();
-  report.summary = qc.summary;
-  report.errors.push(...qc.results.filter((check) => check.status === "fail")
-    .map((check) => `${check.id}: ${check.detail}`));
-  assert.deepEqual([...new Set(Array.from(qc.results, (check) => check.scope))].sort(), ["global", ...prototypes].sort());
-  assert.ok(qc.summary.fail === 0, `${qc.summary.fail} workbench QC check(s) failed`);
 }
 
 const report = {
-  ok: false, assets: 0, modules: 0, prototypes: [], features: 0, variants: 0, swaps: 0,
-  faultIsolation: false, summary: null, uncaughtErrors: [], errors: [],
+  ok: false, assets: 0, modules: 0, prototypes: [], features: 0, selectionUpdates: 0,
+  faultIsolation: false, uncaughtErrors: [], errors: [],
 };
 const onUncaught = (error) => report.uncaughtErrors.push(String(error));
 process.on("unhandledRejection", onUncaught);

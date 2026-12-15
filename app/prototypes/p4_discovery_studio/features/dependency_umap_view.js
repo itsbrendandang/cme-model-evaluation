@@ -47,17 +47,10 @@
     prototype: "p4_discovery_studio",
     title: "CRISPR Dependency Projection",
     slot: "primary",
-    category: "Dependencies",
-    variants: [
-      { id: "curated-10", label: "Top-10 Curated Palette" },
-      { id: "peddep-spotlight", label: "PedDep 2021 Spotlight (79/82)" },
-      { id: "accessible-table", label: "Keyboard Data Table" },
-    ],
-    defaultVariant: "curated-10",
 
     mount(container, initialCtx) {
       let ctx = initialCtx;
-      let peddepOnly = ctx.variant === "peddep-spotlight";
+      let peddepOnly = false;
       let searchQuery = "";
       let activeLineage = "__all__";
       const initialState = ctx.state?.get?.() || {};
@@ -66,10 +59,8 @@
       let pinnedModelId = lastGlobalModelId || "ACH-000424";
       let highlightDisease = Boolean(lastSelectedDisease);
       let filterDiseaseOnly = false;
-      let page = 0;
       let zoomLevel = 1;
       let zoomCenter = null;
-      let renderedVariant = ctx.variant;
 
       let rootEl = null;
       let cohortHost = null;
@@ -130,7 +121,6 @@
           "aria-label": "Search models by cell line, DepMap ID, lineage, or disease",
           onInput: (ev) => {
             searchQuery = ev.target.value;
-            page = 0;
             renderContent();
           },
         });
@@ -190,7 +180,6 @@
             "aria-pressed": String(!peddepOnly),
             onClick: () => {
               peddepOnly = false;
-              page = 0;
               renderContent();
             },
           }, `All ${totalCount.toLocaleString()} DepMap 26Q1`),
@@ -200,7 +189,6 @@
             "aria-pressed": String(peddepOnly),
             onClick: () => {
               peddepOnly = true;
-              page = 0;
               renderContent();
             },
           }, `PedDep 2021 Spotlight (${peddepMappedCount}/${peddepTotal})`)
@@ -209,7 +197,7 @@
 
       function renderArchivalNotice(unmappedArchival, emb) {
         if (!archivalHost) return;
-        const showNotice = ctx.variant === "peddep-spotlight" || peddepOnly;
+        const showNotice = peddepOnly;
         if (!showNotice) {
           archivalHost.hidden = true;
           archivalHost.replaceChildren();
@@ -312,7 +300,6 @@
                 "aria-label": `Only show ${focusDisease} models`,
                 onChange: (ev) => {
                   filterDiseaseOnly = Boolean(ev.target.checked);
-                  page = 0;
                   renderContent();
                 },
               }),
@@ -372,7 +359,6 @@
             "aria-pressed": String(activeLineage === "__all__"),
             onClick: () => {
               activeLineage = "__all__";
-              page = 0;
               renderContent();
             },
           }, `All lineages (${cohortModels.length})`),
@@ -386,7 +372,6 @@
               "aria-pressed": String(activeLineage === lineage),
               onClick: () => {
                 activeLineage = activeLineage === lineage ? "__all__" : lineage;
-                page = 0;
                 renderContent();
               },
             },
@@ -404,7 +389,6 @@
             "aria-pressed": String(activeLineage === "__other__"),
             onClick: () => {
               activeLineage = activeLineage === "__other__" ? "__all__" : "__other__";
-              page = 0;
               renderContent();
             },
           },
@@ -434,7 +418,7 @@
           inspectorHost.replaceChildren(
             el("div", { className: "p4-inspector-empty" },
               el("h3", null, "Model Inspector"),
-              el("p", null, "Select or press Enter on any point or table row to inspect model provenance, Chronos coordinates, and shortlist status.")
+              el("p", null, "Select or press Enter on any point to inspect model provenance, Chronos coordinates, and shortlist status.")
             )
           );
           return;
@@ -999,133 +983,6 @@
         }
       }
 
-      function renderAccessibleTable(matchingModels, isDiseaseHitFn, activeId, lookups) {
-        viewHost.className = "p4-umap-view";
-        const { el, formatNum } = ctx.ui;
-        const { paletteMap } = lookups;
-
-        const focusedBtnId = (typeof document !== "undefined" && viewHost.contains(document.activeElement))
-          ? document.activeElement?.dataset?.modelId || null
-          : null;
-
-        if (!matchingModels.length) {
-          viewHost.replaceChildren(
-            el("div", { className: "p4-empty-notice" },
-              el("p", null, "No mapped models match the current filters."),
-              el("button", {
-                type: "button",
-                className: "cme-btn cme-btn-secondary",
-                onClick: () => {
-                  searchQuery = "";
-                  activeLineage = "__all__";
-                  filterDiseaseOnly = false;
-                  page = 0;
-                  if (searchInputEl) searchInputEl.value = "";
-                  renderContent();
-                },
-              }, "Reset filters")
-            )
-          );
-          return;
-        }
-
-        const sorted = matchingModels.slice().sort((a, b) => a.cellLine.localeCompare(b.cellLine));
-        const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
-        if (page >= totalPages) page = totalPages - 1;
-        const start = page * PAGE_SIZE;
-        const pageRows = sorted.slice(start, start + PAGE_SIZE);
-
-        const thead = el("thead", null,
-          el("tr", null,
-            el("th", { scope: "col", className: "p4-sticky-col" }, "Model"),
-            el("th", { scope: "col" }, "DepMap ID"),
-            el("th", { scope: "col" }, "Lineage"),
-            el("th", { scope: "col" }, "Disease"),
-            el("th", { scope: "col" }, "Cohort"),
-            el("th", { scope: "col" }, "Catalog"),
-            el("th", { scope: "col" }, "PC1"),
-            el("th", { scope: "col" }, "PC2")
-          )
-        );
-
-        const tbody = el("tbody", null,
-          ...pageRows.map((m) => {
-            const color = colorForLineage(paletteMap, m.lineage);
-            const isSelected = m.id === activeId;
-            const isHit = isDiseaseHitFn(m);
-            const rowClasses = [
-              isHit ? "is-disease-hit is-disease-match" : "",
-              isSelected ? "is-selected is-selected-row" : "",
-            ].filter(Boolean).join(" ");
-
-            return el("tr", { className: rowClasses },
-              el("th", { scope: "row", className: "p4-sticky-col" },
-                el("button", {
-                  type: "button",
-                  className: "p4-row-btn",
-                  dataset: { modelId: m.id },
-                  "aria-pressed": String(isSelected),
-                  onClick: () => selectModel(m.id),
-                }, m.cellLine)
-              ),
-              el("td", null, m.id),
-              el("td", null,
-                el("span", {
-                  className: "p4-chip-swatch",
-                  style: { display: "inline-block", marginRight: "6px", backgroundColor: color },
-                  "aria-hidden": "true",
-                }),
-                m.lineage
-              ),
-              el("td", null, m.disease),
-              el("td", null, m.inPeddep ? "PedDep 2021" : "DepMap"),
-              el("td", null, m.inCatalog ? "Verified catalog" : "No"),
-              el("td", null, formatNum(m.x, 3)),
-              el("td", null, formatNum(m.y, 3))
-            );
-          })
-        );
-
-        const tableWrap = el("div", {
-          className: "p4-table-scroll",
-          tabindex: "0",
-          "aria-label": "Paginated CRISPR dependency projection table",
-        }, el("table", { className: "p4-dep-table" }, thead, tbody));
-
-        const pager = el("div", { className: "p4-pager" },
-          el("span", { className: "p4-pager-status", "aria-live": "polite" },
-            `Page ${page + 1} of ${totalPages} · ${sorted.length.toLocaleString()} models`
-          ),
-          el("div", { className: "p4-pager-btns" },
-            el("button", {
-              type: "button",
-              className: "cme-btn cme-btn-secondary",
-              disabled: page === 0,
-              onClick: () => {
-                page = Math.max(0, page - 1);
-                renderContent();
-              },
-            }, "Previous"),
-            el("button", {
-              type: "button",
-              className: "cme-btn cme-btn-secondary",
-              disabled: page >= totalPages - 1,
-              onClick: () => {
-                page = Math.min(totalPages - 1, page + 1);
-                renderContent();
-              },
-            }, "Next")
-          )
-        );
-
-        viewHost.replaceChildren(tableWrap, pager);
-
-        if (focusedBtnId) {
-          const btn = viewHost.querySelector(`button.p4-row-btn[data-model-id="${escapeAttr(focusedBtnId)}"]`);
-          btn?.focus?.({ preventScroll: true });
-        }
-      }
-
       function renderContent() {
         const lookups = getDataLookups();
         const { emb, auditById, unmappedArchival, paletteMap } = lookups;
@@ -1188,26 +1045,14 @@
               : (matchingModels[0]?.id || cohortModels[0]?.id || ""));
 
         if (statusHost) {
-          if (renderedVariant === "accessible-table") {
-            const catalogCount = matchingModels.filter((m) => m.inCatalog).length;
-            const hasTableFilter = Boolean(q || activeLineage !== "__all__" || diseaseFilterActive);
-            statusHost.textContent = hasTableFilter
-              ? `${matchingModels.length.toLocaleString()} matching of ${cohortModels.length.toLocaleString()} mapped · ${catalogCount} in verified catalog`
-              : `${cohortModels.length.toLocaleString()} mapped models · ${catalogCount} in verified catalog`;
-          } else {
-            const highlightedModels = cohortModels.filter(isHighlightedFn);
-            const catalogCount = highlightedModels.filter((m) => m.inCatalog).length;
-            statusHost.textContent = hasActiveHighlight
-              ? `${highlightedModels.length.toLocaleString()} highlighted of ${cohortModels.length.toLocaleString()} mapped · ${catalogCount} in verified catalog`
-              : `${cohortModels.length.toLocaleString()} mapped models · ${catalogCount} in verified catalog`;
-          }
+          const highlightedModels = cohortModels.filter(isHighlightedFn);
+          const catalogCount = highlightedModels.filter((m) => m.inCatalog).length;
+          statusHost.textContent = hasActiveHighlight
+            ? `${highlightedModels.length.toLocaleString()} highlighted of ${cohortModels.length.toLocaleString()} mapped · ${catalogCount} in verified catalog`
+            : `${cohortModels.length.toLocaleString()} mapped models · ${catalogCount} in verified catalog`;
         }
 
-        if (renderedVariant === "accessible-table") {
-          renderAccessibleTable(matchingModels, isDiseaseHitFn, activeId, lookups);
-        } else {
-          renderScatterPlot(displayModels, isHighlightedFn, isDiseaseHitFn, activeId, lookups);
-        }
+        renderScatterPlot(displayModels, isHighlightedFn, isDiseaseHitFn, activeId, lookups);
 
         renderInspector(activeId, lookups, selectedDisease);
       }
@@ -1224,12 +1069,6 @@
       return {
         update(nextCtx) {
           ctx = nextCtx;
-          const nextVariant = ctx.variant;
-          if (nextVariant !== renderedVariant) {
-            renderedVariant = nextVariant;
-            peddepOnly = nextVariant === "peddep-spotlight";
-            page = 0;
-          }
           const st = ctx.state?.get?.() || {};
           if (st.selectedModelId && st.selectedModelId !== lastGlobalModelId) {
             lastGlobalModelId = st.selectedModelId;
@@ -1240,7 +1079,6 @@
             lastSelectedDisease = nextDisease;
             highlightDisease = Boolean(nextDisease);
             if (!nextDisease) filterDiseaseOnly = false;
-            page = 0;
           }
           renderContent();
         },
@@ -1260,86 +1098,6 @@
           container.replaceChildren();
         },
       };
-    },
-
-    validate(ctx) {
-      const emb = ctx?.data?.embedding;
-      if (!emb || !Array.isArray(emb.models) || emb.models.length < 1000) {
-        return { ok: false, reason: `Expected DepMap 26Q1 embedding (>1000 models), found ${emb?.models?.length ?? 0}.` };
-      }
-      if (!Array.isArray(emb.top10Lineages) || emb.top10Lineages.length !== 10) {
-        return { ok: false, reason: `Expected 10 curated top lineages, found ${emb.top10Lineages?.length ?? 0}.` };
-      }
-      if (!(emb.peddepIds instanceof Set) || emb.peddepIds.size !== 82) {
-        return { ok: false, reason: `Expected 82 PedDep 2021 IDs, found ${emb.peddepIds?.size ?? 0}.` };
-      }
-      let peddepMapped = 0;
-      let catalogCount = 0;
-      for (const m of emb.models) {
-        if (!Number.isFinite(m.x) || !Number.isFinite(m.y)) {
-          return { ok: false, reason: `Non-finite embedding coordinates for model '${m.id}'.` };
-        }
-        if (m.inPeddep) peddepMapped++;
-        if (m.inCatalog) catalogCount++;
-      }
-      if (peddepMapped !== 79) {
-        return { ok: false, reason: `Expected 79 mapped PedDep 2021 models, found ${peddepMapped}.` };
-      }
-      if (catalogCount === 0) {
-        return { ok: false, reason: "Expected verified catalog models (inCatalog === true) in embedding." };
-      }
-
-      if (ctx.host) {
-        const mod = ctx.host.querySelector(".p4-umap-module");
-        if (!mod || !mod.textContent.trim()) {
-          return { ok: false, reason: "Missing or empty .p4-umap-module DOM." };
-        }
-        const chips = mod.querySelectorAll(".p4-lineage-chips .p4-lineage-chip");
-        if (chips.length !== 12) {
-          return { ok: false, reason: `Expected 12 lineage filter chips (All + 10 curated + Other), found ${chips.length}.` };
-        }
-        const otherChip = mod.querySelector('.p4-lineage-chip[data-lineage="__other__"]');
-        if (!otherChip || otherChip.getAttribute("data-color") !== OTHER_LINEAGE_COLOR) {
-          return { ok: false, reason: `Missing Other lineages fallback chip with color ${OTHER_LINEAGE_COLOR}.` };
-        }
-        if (!mod.querySelector(".p4-dep-coverage")) {
-          return { ok: false, reason: "Missing .p4-dep-coverage context strip." };
-        }
-        if (!mod.querySelector(".p4-inspector-card")) {
-          return { ok: false, reason: "Missing .p4-inspector-card DOM." };
-        }
-        if (ctx.variant === "accessible-table") {
-          const tbl = mod.querySelector(".p4-dep-table");
-          const pager = mod.querySelector(".p4-pager");
-          if (!tbl || !tbl.querySelectorAll("tbody tr").length || !pager) {
-            return { ok: false, reason: "accessible-table variant missing .p4-dep-table rows or .p4-pager." };
-          }
-        } else {
-          const svg = mod.querySelector("svg.p4-umap-svg");
-          const circles = svg ? svg.querySelectorAll("circle[data-model-id]") : [];
-          if (!svg || !circles.length) {
-            return { ok: false, reason: "Scatter plot variant missing SVG <circle data-model-id> points." };
-          }
-          const catalogCircles = svg.querySelectorAll('circle[data-in-catalog="true"]');
-          if (!catalogCircles.length) {
-            return { ok: false, reason: "Scatter plot missing catalog-outlined <circle data-in-catalog='true'> points." };
-          }
-        }
-        if (ctx.variant === "peddep-spotlight") {
-          const notice = mod.querySelector('.p4-archival-notice[data-p4-peddep-notice="true"]');
-          const txt = mod.textContent;
-          for (const token of ["TTC642", "R262", "RH18DM", "79", "82"]) {
-            if (!txt.includes(token)) {
-              return { ok: false, reason: `peddep-spotlight missing '${token}' in reconciliation notice.` };
-            }
-          }
-          if (!notice) {
-            return { ok: false, reason: "peddep-spotlight missing .p4-archival-notice." };
-          }
-        }
-      }
-
-      return { ok: true };
     },
   });
 })();

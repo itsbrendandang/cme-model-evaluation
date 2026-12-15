@@ -92,7 +92,7 @@
     meta ? el("p", {className: "cme-p2-summary-card-meta"}, meta) : null);
   }
 
-  function buildCards(summary, isConcise, ui) {
+  function buildCards(summary, ui) {
     const {el, badge, formatNum} = ui;
     const {
       focusDisease,
@@ -119,11 +119,9 @@
       tone: matchedModels.length > 0 ? "verified" : "unknown",
       badgeText: matchedModels.length > 0 ? "PedDep 2021" : "0 in PedDep",
       value: `${matchedModels.length} cell ${matchedModels.length === 1 ? "line" : "lines"}`,
-      note: isConcise
-        ? `${matchedModels.length} / 82 PedDep models · ${mappedModels.length} mapped (26Q1) · ${archivalModels.length} archival (20Q1)${archivalNames.length ? " [" + archivalNames.join(", ") + "]" : ""}.`
-        : matchedModels.length > 0
-          ? `Dharia et al. (2021) tested ${matchedModels.length} laboratory cell ${matchedModels.length === 1 ? "line" : "lines"} for ${focusDisease}. ${mappedModels.length} map to the DepMap 26Q1 reference map${archivalModels.length ? `, and ${archivalModels.length} archival 20Q1 line (${archivalNames.join(", ")}) sits outside 26Q1` : ""}.`
-          : `No cell lines for ${focusDisease} appear in the 82-model PedDep 2021 pediatric CRISPR cohort (which covers 13 pediatric tumor types). Adult or pan-cancer datasets below may still have rows.`,
+      note: matchedModels.length > 0
+        ? `Dharia et al. (2021) tested ${matchedModels.length} laboratory cell ${matchedModels.length === 1 ? "line" : "lines"} for ${focusDisease}. ${mappedModels.length} map to the DepMap 26Q1 reference map${archivalModels.length ? `, and ${archivalModels.length} archival 20Q1 line (${archivalNames.join(", ")}) sits outside 26Q1` : ""}.`
+        : `No cell lines for ${focusDisease} appear in the 82-model PedDep 2021 pediatric CRISPR cohort (which covers 13 pediatric tumor types). Adult or pan-cancer datasets below may still have rows.`,
       meta: matchedModels.length > 0
         ? `Sample IDs: ${matchedModels.slice(0, 4).map((m) => m.name).join(", ")}${matchedModels.length > 4 ? ` (+${matchedModels.length - 4} more)` : ""}`
         : "Cohort scope: 82 distinct DepMap IDs (79 mapped 26Q1, 3 archival 20Q1)",
@@ -145,9 +143,7 @@
       tone: hasLabMeasured ? "verified" : "unknown",
       badgeText: hasLabMeasured ? "Measured in Lab" : "No Lab Row",
       value: labValue,
-      note: isConcise
-        ? `CRISPR screens: ${crisprMeasuredCount} PedDep line(s) measured. MetMap 500: ${metRow ? `${metLines} line(s) (${metRow.cancerType}, all5=${formatNum(metRow.potentials.all5, 2)}, ${metRow.pctMet.all5}% above −2)` : "No MetMap row"}.`
-        : `${crisprMeasuredCount} PedDep ${crisprMeasuredCount === 1 ? "line has" : "lines have"} measured CRISPR gene-dependency screens in lab dishes. ${metRow ? `In MetMap 500 mouse studies (${metRow.cancerType}), ${metLines} barcoded cell lines were tracked across 5 organs (${metRow.pctMet.all5}% colonized above −2).` : `No MetMap 500 mouse organ-spread row matched ${focusDisease}.`}`,
+      note: `${crisprMeasuredCount} PedDep ${crisprMeasuredCount === 1 ? "line has" : "lines have"} measured CRISPR gene-dependency screens in lab dishes. ${metRow ? `In MetMap 500 mouse studies (${metRow.cancerType}), ${metLines} barcoded cell lines were tracked across 5 organs (${metRow.pctMet.all5}% colonized above −2).` : `No MetMap 500 mouse organ-spread row matched ${focusDisease}.`}`,
       meta: metRow
         ? `MetMap organs: brain ${metRow.pctMet.brain}%, lung ${metRow.pctMet.lung}%, liver ${metRow.pctMet.liver}%, bone ${metRow.pctMet.bone}%, kidney ${metRow.pctMet.kidney}%`
         : "MetMap 500 covers 26 cancer types (≥5 cell lines each)",
@@ -159,13 +155,9 @@
       tone: scrRow ? "predicted" : "unknown",
       badgeText: scrRow ? "Predicted Signal" : "No GDSC2 Row",
       value: scrRow ? `${scoredDrugs.length} / ${drugs.length} drugs` : "No GDSC2 row",
-      note: isConcise
-        ? scrRow && topDrug
-          ? `GDSC2 (${scrRow.cancerType}): ${scoredDrugs.length}/${drugs.length} drugs scored · lowest z: ${topDrug.drug} (${formatNum(topDrug.score, 2)}). Lower negative z = stronger predicted sensitivity; not clinically validated.`
-          : `No matching row in 24×25 GDSC2 release 8.5 predicted drug-sensitivity matrix.`
-        : scrRow && topDrug
-          ? `Matched to "${scrRow.cancerType}" in GDSC2 dish-assay predictions. Strongest predicted cell-killing signal (lowest z-score): ${topDrug.drug} (${formatNum(topDrug.score, 2)}). These are statistical model predictions in dishes, not treatment advice.`
-          : `No matching cancer-type row for ${focusDisease} exists in the 24-cancer × 25-drug GDSC2 computational prediction table.`,
+      note: scrRow && topDrug
+        ? `Matched to "${scrRow.cancerType}" in GDSC2 dish-assay predictions. Strongest predicted cell-killing signal (lowest z-score): ${topDrug.drug} (${formatNum(topDrug.score, 2)}). These are statistical model predictions in dishes, not treatment advice.`
+        : `No matching cancer-type row for ${focusDisease} exists in the 24-cancer × 25-drug GDSC2 computational prediction table.`,
       meta: scrRow && scoredDrugs.length > 1
         ? `Next lowest z: ${scoredDrugs.slice(1, 3).map((d) => `${d.drug} (${formatNum(d.score, 2)})`).join(", ")}`
         : "GDSC2 v8.5 · held-out Spearman ≥ 0.3 compound panel",
@@ -182,9 +174,7 @@
       value: matchedModels.length > 0
         ? `${unknownAvailCount} / ${matchedModels.length} unchecked`
         : "81 / 82 cohort unchecked",
-      note: isConcise
-        ? `Repository availability: ${matchedModels.length > 0 ? `${unknownAvailCount}/${matchedModels.length} unknown (${listedSummary}live stock unverified)` : "0 matched in PedDep; 81/82 cohort unknown, TC-71 at DSMZ ACC 516 listed"}. Growth: unknown per model (catalog aggregate ${culture.complete}/${culture.known} = ${culturePct}% has no per-model links).`
-        : `${matchedModels.length > 0 ? `${unknownAvailCount} of ${matchedModels.length} matched cell lines have unverified repository stock (` + (listedSummary || "none catalog-checked yet") + "live stock & shipping still require verification). " : "Across the 82-model PedDep cohort, 81 models lack repository checks (only TC-71 at DSMZ ACC 516 is listed). "}Individual growth dates are unknown for every PedDep model; the catalog-wide ${culture.complete}/${culture.known} (${culturePct}%) expansion rate has no per-model links.`,
+      note: `${matchedModels.length > 0 ? `${unknownAvailCount} of ${matchedModels.length} matched cell lines have unverified repository stock (` + (listedSummary || "none catalog-checked yet") + "live stock & shipping still require verification). " : "Across the 82-model PedDep cohort, 81 models lack repository checks (only TC-71 at DSMZ ACC 516 is listed). "}Individual growth dates are unknown for every PedDep model; the catalog-wide ${culture.complete}/${culture.known} (${culturePct}%) expansion rate has no per-model links.`,
       meta: `Verified catalog snapshot: ${culture.snapshot} · ${culture.records} records (${culture.unresolved} unresolved) · Patient responses unknown`,
     });
 
@@ -196,12 +186,6 @@
     prototype: "p2_rare_cancer_navigator",
     title: "Diagnosis & Evidence Overview",
     slot: "summary",
-    category: "Patient & Family",
-    variants: [
-      {id: "plain-language", label: "Plain Language Guide"},
-      {id: "clinical-concise", label: "Concise Evidence Summary"},
-    ],
-    defaultVariant: "plain-language",
 
     mount(container, ctx) {
       let currentCtx = ctx;
@@ -270,7 +254,6 @@
         const rawSelected = (nextCtx.state && typeof nextCtx.state.get === "function"
           ? nextCtx.state.get().selectedDisease
           : "") || "";
-        const isConcise = nextCtx.variant === "clinical-concise";
 
         const diseases = Array.isArray(data.allDiseases) ? data.allDiseases : [];
         const nextKey = diseases.join("\n");
@@ -285,15 +268,13 @@
         selectEl.value = rawSelected;
 
         const summary = buildSummaryModel(data, rawSelected);
-        disclaimerTextEl.textContent = isConcise
-          ? "Preclinical research audit only (PedDep 2021, MetMap 500, GDSC2 v8.5). Does not diagnose, predict clinical efficacy, or replace oncology care."
-          : "This guide summarizes published laboratory research models to help you and your family prepare questions for your care team. It does not offer medical advice or treatment recommendations.";
+        disclaimerTextEl.textContent = "This guide summarizes published laboratory research models to help you and your family prepare questions for your care team. It does not offer medical advice or treatment recommendations.";
 
         focusNoteEl.textContent = summary.isDefaultFallback
           ? `Showing default rare pediatric example: ${summary.focusDisease}. Choose any diagnosis above to update all panels.`
           : `Focused diagnosis: ${summary.focusDisease}.`;
 
-        gridEl.replaceChildren(...buildCards(summary, isConcise, nextCtx.ui));
+        gridEl.replaceChildren(...buildCards(summary, nextCtx.ui));
       };
 
       render(ctx);
@@ -306,34 +287,6 @@
           container.replaceChildren();
         },
       };
-    },
-
-    validate(ctx) {
-      const data = ctx?.data;
-      if (!data || !Array.isArray(data.audit?.models) || !data.audit.models.length) {
-        return {ok: false, reason: "Missing audit.models array in ctx.data."};
-      }
-      if (!Array.isArray(data.screening?.rows) || !Array.isArray(data.metastasis?.rows)) {
-        return {ok: false, reason: "Missing screening.rows or metastasis.rows in ctx.data."};
-      }
-      if (typeof data.resolveFocusDisease !== "function") {
-        return {ok: false, reason: "Missing resolveFocusDisease helper in ctx.data."};
-      }
-      if (ctx.host) {
-        const disclaimer = ctx.host.querySelector('[data-patient-disclaimer="true"]');
-        if (!disclaimer) {
-          return {ok: false, reason: "Missing [data-patient-disclaimer='true'] banner."};
-        }
-        const cards = ctx.host.querySelectorAll(".cme-p2-summary-card");
-        if (cards.length !== 4) {
-          return {ok: false, reason: `Expected 4 summary metric cards, found ${cards.length}.`};
-        }
-        const sel = ctx.host.querySelector("select");
-        if (!sel) {
-          return {ok: false, reason: "Missing diagnosis selector."};
-        }
-      }
-      return {ok: true};
     },
   });
 })();

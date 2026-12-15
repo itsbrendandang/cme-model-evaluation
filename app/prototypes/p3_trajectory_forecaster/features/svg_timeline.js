@@ -330,21 +330,13 @@
     prototype: PROTOTYPE_ID,
     title: "Multi-Track Milestone Timeline",
     slot: "primary",
-    category: "Trajectory",
-    variants: [
-      { id: "svg-axis", label: "SVG Multi-Track Axis" },
-      { id: "audit-list", label: "Chronological Audit List" },
-    ],
-    defaultVariant: "svg-axis",
 
     mount(container, initialCtx) {
       let currentCtx = initialCtx;
-      let externalVariant = initialCtx.variant || "svg-axis";
-      let activeMode = externalVariant;
       let unmounted = false;
       let importSeq = 0;
 
-      const saved = !initialCtx.sandbox ? readLocalState() : null;
+      const saved = readLocalState();
       let isFictional = saved ? saved.isFictional : true;
       let modifiedDemo = saved ? saved.modifiedDemo : false;
       let records = saved ? saved.records : cloneDemoRecords();
@@ -364,9 +356,7 @@
       container.replaceChildren(root);
 
       function saveIfPersistent() {
-        if (!currentCtx.sandbox) {
-          writeLocalState(isFictional, modifiedDemo, records);
-        }
+        writeLocalState(isFictional, modifiedDemo, records);
       }
 
       function getSortedModelNames() {
@@ -722,28 +712,6 @@
             el("p", { className: "p3-panel-subtitle" },
               "Select a milestone to inspect its date, source, and verification."
             )
-          ),
-          el("div", { className: "p3-mode-switch", role: "group", "aria-label": "Timeline view mode" },
-            el("button", {
-              type: "button",
-              className: "p3-mode-btn",
-              "aria-pressed": String(activeMode === "svg-axis"),
-              onClick: () => {
-                activeMode = "svg-axis";
-                render();
-                root.querySelector('.p3-mode-btn[aria-pressed="true"]')?.focus?.();
-              },
-            }, "SVG Multi-Track Axis"),
-            el("button", {
-              type: "button",
-              className: "p3-mode-btn",
-              "aria-pressed": String(activeMode === "audit-list"),
-              onClick: () => {
-                activeMode = "audit-list";
-                render();
-                root.querySelector('.p3-mode-btn[aria-pressed="true"]')?.focus?.();
-              },
-            }, "Chronological Audit List")
           )
         );
 
@@ -846,7 +814,7 @@
             el("div", { className: "p3-model-status-readout" },
               el("strong", { className: "p3-selected-model-id" }, selectedModel || "Not documented"),
               badge(currentModelStatus, statusTone(currentModelStatus)),
-              el("span", { className: "p3-model-event-count p3-num", style: { fontVariantNumeric: "tabular-nums" } },
+              el("span", { className: "p3-model-event-count p3-num" },
                 `${modelRows.length} event${modelRows.length === 1 ? "" : "s"}`
               )
             )
@@ -886,22 +854,22 @@
         },
         el("div", { className: "p3-delta-card" },
           el("span", { className: "p3-kpi-label" }, "First recorded lab observation to public release"),
-          el("strong", { className: "p3-kpi-value p3-num", style: { fontVariantNumeric: "tabular-nums" } }, obsToReleaseText),
-          el("span", { className: "p3-kpi-sub p3-num", style: { fontVariantNumeric: "tabular-nums" } }, obsToReleaseSub)
+          el("strong", { className: "p3-kpi-value p3-num" }, obsToReleaseText),
+          el("span", { className: "p3-kpi-sub p3-num" }, obsToReleaseSub)
         ),
         el("div", { className: "p3-delta-card" },
           el("span", { className: "p3-kpi-label" }, "Earliest recorded event to latest recorded event"),
-          el("strong", { className: "p3-kpi-value p3-num", style: { fontVariantNumeric: "tabular-nums" } }, totalSpanText),
-          el("span", { className: "p3-kpi-sub p3-num", style: { fontVariantNumeric: "tabular-nums" } }, totalSpanSub)
+          el("strong", { className: "p3-kpi-value p3-num" }, totalSpanText),
+          el("span", { className: "p3-kpi-sub p3-num" }, totalSpanSub)
         ),
         el("div", { className: "p3-delta-card" },
           el("span", { className: "p3-kpi-label" }, "Separate record tracks"),
-          el("strong", { className: "p3-kpi-value p3-num", style: { fontVariantNumeric: "tabular-nums" } }, `Lab ${obsCount} · Workflow ${wfCount} · Release ${relCount}`),
+          el("strong", { className: "p3-kpi-value p3-num" }, `Lab ${obsCount} · Workflow ${wfCount} · Release ${relCount}`),
           el("span", { className: "p3-kpi-sub" }, "A ticket date does not prove when growth was observed")
         ),
         el("div", { className: "p3-delta-card" },
           el("span", { className: "p3-kpi-label" }, "Verification status"),
-          el("strong", { className: "p3-kpi-value p3-num", style: { fontVariantNumeric: "tabular-nums" } }, `${verifiedCount} of ${modelRows.length} source verified`),
+          el("strong", { className: "p3-kpi-value p3-num" }, `${verifiedCount} of ${modelRows.length} source verified`),
           el("span", { className: "p3-kpi-sub" }, modelRows.length - verifiedCount === 0 ? "All milestones verified" : `${modelRows.length - verifiedCount} pending review`)
         ));
 
@@ -937,7 +905,7 @@
           el("dl", { className: "p3-evidence-dl" },
             el("div", { className: "p3-evidence-row" },
               el("dt", null, "Recorded date"),
-              el("dd", { className: "p3-num", style: { fontVariantNumeric: "tabular-nums" } }, dateText)
+              el("dd", { className: "p3-num" }, dateText)
             ),
             el("div", { className: "p3-evidence-row" },
               el("dt", null, "Record type"),
@@ -958,7 +926,7 @@
             ),
             el("div", { className: "p3-evidence-row" },
               el("dt", null, "Endpoint interval"),
-              el("dd", { className: "p3-num", style: { fontVariantNumeric: "tabular-nums" } }, intervalText)
+              el("dd", { className: "p3-num" }, intervalText)
             )
           ),
           el("div", { className: "p3-inspector-actions" },
@@ -982,82 +950,29 @@
           el("p", null, "Not documented. Select a milestone on the timeline or add one below to inspect its date, source, and verification status."));
         }
 
-        let viewSection;
-        if (activeMode === "audit-list") {
-          const trackLegend = el("div", { className: "p3-track-legend" },
-            el("span", { className: "p3-track-pill", dataset: { track: "observation" } }, `Lab observation (${obsCount})`),
-            el("span", { className: "p3-track-pill", dataset: { track: "workflow" } }, `Workflow record (${wfCount})`),
-            el("span", { className: "p3-track-pill", dataset: { track: "release" } }, `Public release (${relCount})`)
-          );
+        const svgElNode = buildTimelineSvg(modelRows, firstObs, firstRelease, ui);
+        const svgWrap = el("div", { className: "p3-svg-wrap" }, svgElNode);
 
-          const auditList = el("ol", { className: "p3-audit-list" },
-            ...(modelRows.length
-              ? modelRows.map((rec) => {
-                const isVerified = rec.review === "verified";
-                const isSelected = Boolean(selectedNode && rec._uid === selectedNode._uid);
-                const deltaFromObs = firstObs
-                  ? `${formatSignedDays(diffDaysUtc(firstObs.date, rec.date))} from 1st lab obs (${firstObs.date})`
-                  : "Interval not documented";
-                return el("li", {
-                  className: "p3-audit-item",
-                  dataset: { track: rec.basis, review: rec.review, selected: isSelected ? "true" : "false" },
-                },
-                el("div", { className: "p3-audit-item-head" },
-                  el("div", { className: "p3-audit-meta" },
-                    el("time", { className: "p3-num", dateTime: rec.date, style: { fontVariantNumeric: "tabular-nums" } }, rec.date),
-                    badge(BASIS_LABELS[rec.basis], rec.basis === "observation" ? "verified" : rec.basis === "workflow" ? "info" : "warning"),
-                    el("span", { className: "p3-delta-chip p3-num", style: { fontVariantNumeric: "tabular-nums" } }, deltaFromObs)
-                  ),
-                  el("div", { className: "p3-audit-review" },
-                    badge(isVerified ? "Source verified" : "Pending review", isVerified ? "verified" : "warning")
-                  )
-                ),
-                el("h3", { className: "p3-audit-milestone" }, rec.milestone),
-                el("p", { className: "p3-audit-source" }, `Source: ${rec.source || "Not documented"}`),
-                el("div", { className: "p3-audit-actions" },
-                  el("button", {
-                    type: "button",
-                    className: `cme-btn ${isSelected ? "cme-btn-primary" : "cme-btn-secondary"}`,
-                    "aria-pressed": String(isSelected),
-                    onClick: () => selectMilestone(rec),
-                  }, isSelected ? "Viewing evidence" : "View evidence"),
-                  el("button", {
-                    type: "button",
-                    className: "cme-btn cme-btn-secondary",
-                    onClick: () => toggleReview(rec._uid),
-                  }, isVerified ? "Mark pending review" : "Mark source verified")
-                ));
-              })
-              : [el("li", { className: "p3-empty-note" }, "No milestones recorded for this model yet.")])
-          );
+        const quickSelect = modelRows.length
+          ? el("div", { className: "p3-milestone-picker", role: "group", "aria-label": "Select a milestone to view evidence" },
+            el("span", { className: "p3-picker-label" }, "View milestone evidence:"),
+            ...modelRows.map((rec) => {
+              const isSelected = Boolean(selectedNode && rec._uid === selectedNode._uid);
+              return el("button", {
+                type: "button",
+                className: `p3-milestone-chip${isSelected ? " is-selected" : ""}`,
+                "aria-pressed": String(isSelected),
+                dataset: { track: rec.basis },
+                onClick: () => selectMilestone(rec),
+              },
+              el("span", { className: "p3-num" }, rec.date),
+              el("span", null, rec.milestone));
+            })
+          )
+          : null;
 
-          const listPane = el("div", { className: "p3-timeline-main" }, trackLegend, auditList);
-          viewSection = el("div", { className: "p3-audit-section p3-timeline-workspace" }, listPane, inspector);
-        } else {
-          const svgElNode = buildTimelineSvg(modelRows, firstObs, firstRelease, ui);
-          const svgWrap = el("div", { className: "p3-svg-wrap" }, svgElNode);
-
-          const quickSelect = modelRows.length
-            ? el("div", { className: "p3-milestone-picker", role: "group", "aria-label": "Select a milestone to view evidence" },
-              el("span", { className: "p3-picker-label" }, "View milestone evidence:"),
-              ...modelRows.map((rec) => {
-                const isSelected = Boolean(selectedNode && rec._uid === selectedNode._uid);
-                return el("button", {
-                  type: "button",
-                  className: `p3-milestone-chip${isSelected ? " is-selected" : ""}`,
-                  "aria-pressed": String(isSelected),
-                  dataset: { track: rec.basis },
-                  onClick: () => selectMilestone(rec),
-                },
-                el("span", { className: "p3-num", style: { fontVariantNumeric: "tabular-nums" } }, rec.date),
-                el("span", null, rec.milestone));
-              })
-            )
-            : null;
-
-          const svgPane = el("div", { className: "p3-timeline-main" }, svgWrap, quickSelect);
-          viewSection = el("div", { className: "p3-svg-section p3-timeline-workspace" }, svgPane, inspector);
-        }
+        const svgPane = el("div", { className: "p3-timeline-main" }, svgWrap, quickSelect);
+        const viewSection = el("div", { className: "p3-svg-section p3-timeline-workspace" }, svgPane, inspector);
 
         const fModelId = uid("form-model");
         const fDateId = uid("form-date");
@@ -1183,9 +1098,7 @@
           className: "p3-status-msg",
           role: "status",
           "aria-live": "polite",
-        }, statusMessage || (currentCtx.sandbox
-          ? "Sandbox preview active (browser storage disabled during QC)."
-          : "Timeline changes save locally in this browser; export JSON to archive or share."));
+        }, statusMessage || "Timeline changes save locally in this browser; export JSON to archive or share.");
 
         root.replaceChildren(toolbar, header, banner, viewSection, deltaStrip, statusNode, form);
       }
@@ -1194,13 +1107,8 @@
 
       return {
         update(nextCtx) {
+          // The timeline keeps its own records and does not follow the shared selection.
           currentCtx = nextCtx;
-          const nextExternalVariant = nextCtx.variant || "svg-axis";
-          if (nextExternalVariant !== externalVariant) {
-            externalVariant = nextExternalVariant;
-            activeMode = nextExternalVariant;
-          }
-          render();
         },
         unmount() {
           unmounted = true;
@@ -1208,45 +1116,6 @@
           container.replaceChildren();
         },
       };
-    },
-
-    validate({ variant, host }) {
-      const panel = host?.querySelector(".p3-timeline-panel");
-      if (!panel) {
-        return { ok: false, reason: "Missing .p3-timeline-panel root element." };
-      }
-      const banner = panel.querySelector(".p3-demo-banner");
-      if (!banner) {
-        return { ok: false, reason: "Missing .p3-demo-banner fictional/local status banner." };
-      }
-      if (!panel.querySelector(".p3-delta-strip")) {
-        return { ok: false, reason: "Missing .p3-delta-strip lead-time cards." };
-      }
-      if (!panel.querySelector(".p3-timeline-form")) {
-        return { ok: false, reason: "Missing .p3-timeline-form milestone entry form." };
-      }
-
-      for (const track of TRACK_ORDER) {
-        if (!panel.querySelector(`[data-track="${track}"]`)) {
-          return { ok: false, reason: `Missing required timeline track '${track}'.` };
-        }
-      }
-
-      if (variant === "audit-list") {
-        const items = panel.querySelectorAll(".p3-audit-list .p3-audit-item");
-        if (!items.length) {
-          return { ok: false, reason: "Chronological audit list rendered 0 milestone items." };
-        }
-      } else {
-        const svg = panel.querySelector("svg.p3-timeline-svg");
-        const nodes = panel.querySelectorAll(".p3-svg-node");
-        const inspector = panel.querySelector(".p3-node-inspector");
-        if (!svg || !nodes.length || !inspector) {
-          return { ok: false, reason: "SVG multi-track timeline missing SVG element, nodes, or inspector." };
-        }
-      }
-
-      return { ok: true };
     },
   });
 })();

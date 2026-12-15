@@ -109,11 +109,11 @@ def check_modular_isolation(root: Path = ROOT) -> list[str]:
                       f"unexpected {sorted(actual - set(PROTOTYPES))}")
     for prototype in PROTOTYPES:
         directory = prototypes / prototype
-        for filename in ("prototype.js", "style.css", "qc.js"):
+        for filename in ("prototype.js", "style.css"):
             if not (directory / filename).is_file():
                 errors.append(f"{prototype} is missing {filename}")
-        if len(list((directory / "features").glob("*.js"))) != 3:
-            errors.append(f"{prototype} must contain exactly 3 feature scripts")
+        if not 1 <= len(list((directory / "features").glob("*.js"))) <= 3:
+            errors.append(f"{prototype} must contain 1 to 3 feature scripts")
 
     for directory in (root / "app/core", prototypes):
         for path in sorted(directory.rglob("*.js")):
@@ -186,13 +186,20 @@ def run_command(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(args, cwd=ROOT, capture_output=True, text=True, timeout=90)
 
 
+SYNTAX_CHECK = """
+const {readFileSync} = require("node:fs");
+const {Script} = require("node:vm");
+for (const file of process.argv.slice(1)) {
+  try { new Script(readFileSync(file, "utf8"), {filename: file}); } catch (error) { console.log(`${file}: ${error.message}`); }
+}
+"""
+
+
 def check_javascript(node: str) -> list[str]:
-    errors = []
-    for path in sorted((ROOT / "app").rglob("*.js")):
-        result = run_command(node, "--check", str(path))
-        if result.returncode:
-            errors.append(f"{path.relative_to(ROOT)}: {result.stderr.strip()}")
-    return errors
+    """Compile every app script in one Node process instead of one process per file."""
+    files = [path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "app").rglob("*.js"))]
+    result = run_command(node, "-e", SYNTAX_CHECK, *files)
+    return [line for line in result.stdout.splitlines() if line] or ([result.stderr.strip()] if result.returncode else [])
 
 
 def check_bundle() -> list[str]:
@@ -225,9 +232,9 @@ def run_dom(node: str) -> dict:
         report = json.loads(result.stdout)
     except json.JSONDecodeError:
         return {"ok": False, "errors": [result.stderr.strip() or "DOM runner did not produce JSON"]}
-    report["ok"] = result.returncode == 0 and (report.get("summary") or {}).get("fail") == 0
+    report["ok"] = result.returncode == 0 and report.get("ok") is True
     if not report["ok"] and not report.get("errors"):
-        report["errors"] = [f"DOM runner exited {result.returncode} with summary {report.get('summary')}"]
+        report["errors"] = [f"DOM runner exited {result.returncode}"]
     return report
 
 

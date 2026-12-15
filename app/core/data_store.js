@@ -92,9 +92,7 @@
   }
 
   function buildFormats(csvText) {
-    const raw = parseCsv(csvText);
-    const headers = raw[0];
-    const rows = raw.slice(1).map((cols) => {
+    const rows = parseCsv(csvText).slice(1).map((cols) => {
       const [lineage, format, records, uniqueModels, unresolved, completeKnown, completion, outcomeFlags, snapshot] = cols;
       const parts = String(completeKnown || "").split("/").map((s) => Number(s.trim()));
       const complete = Number.isFinite(parts[0]) ? parts[0] : 0;
@@ -113,7 +111,6 @@
         completionPct: Number.isFinite(pct) ? pct : null,
         outcomeFlags: Number(outcomeFlags),
         snapshot,
-        raw: cols,
       };
     });
     const lineages = [];
@@ -126,7 +123,7 @@
       byLineage.get(r.lineage).push(r);
     }
     const overall = rows.find((r) => r.lineage === "All lineages" && r.format === "All formats") || null;
-    return {headers, raw, rows, lineages, byLineage, overall};
+    return {rows, lineages, byLineage, overall};
   }
 
   function buildScreening(csvText) {
@@ -144,14 +141,11 @@
       });
       return {cancerType, scores, values};
     });
-    return {headers, drugs, rows};
+    return {drugs, rows};
   }
 
   function buildMetastasis(csvText) {
-    const raw = parseCsv(csvText);
-    const headers = raw[0];
-    const organs = ["brain", "lung", "liver", "bone", "kidney", "all5"];
-    const rows = raw.slice(1).map((cols) => ({
+    const rows = parseCsv(csvText).slice(1).map((cols) => ({
       cancerType: cols[0],
       potentials: {
         brain: Number(cols[1]),
@@ -171,7 +165,7 @@
       },
       nLines: Number(cols[13]),
     }));
-    return {headers, organs, rows};
+    return {rows};
   }
 
   function buildMediaMatrix(csvText) {
@@ -193,14 +187,12 @@
       byMedium.set(medium, present);
       return {medium, flags, presentCount: present.size};
     });
-    return {headers, ingredients, media, rows, byMedium};
+    return {ingredients, media, rows, byMedium};
   }
 
   function buildMediaComposition(csvText) {
-    const raw = parseCsv(csvText);
-    const headers = raw[0];
     const byMedium = new Map();
-    const rows = raw.slice(1).map((cols) => {
+    const rows = parseCsv(csvText).slice(1).map((cols) => {
       const item = {
         medium: cols[0],
         sop: cols[1],
@@ -218,16 +210,12 @@
       byMedium.get(item.medium).push(item);
       return item;
     });
-    return {headers, rows, byMedium};
+    return {rows, byMedium};
   }
 
-  function buildEmbedding(csvText, peddepIdsArray) {
-    const raw = parseCsv(csvText);
-    const headers = raw[0];
-    const peddepIds = new Set(Array.isArray(peddepIdsArray) ? peddepIdsArray : []);
-    const byId = new Map();
+  function buildEmbedding(csvText, peddepIds) {
     const lineageMap = new Map();
-    const models = raw.slice(1).map((cols) => {
+    const models = parseCsv(csvText).slice(1).map((cols) => {
       const model = {
         id: cols[0],
         cellLine: cols[1],
@@ -238,7 +226,6 @@
         y: Number(cols[6]),
         inPeddep: peddepIds.has(cols[0]),
       };
-      byId.set(model.id, model);
       lineageMap.set(model.lineage, (lineageMap.get(model.lineage) || 0) + 1);
       return model;
     });
@@ -246,19 +233,17 @@
       .map(([lineage, count]) => ({lineage, count}))
       .sort((a, b) => b.count - a.count || a.lineage.localeCompare(b.lineage));
     const top10Lineages = lineageCounts.slice(0, 10).map((d) => d.lineage);
-    return {headers, models, byId, peddepIds, lineageCounts, top10Lineages};
+    return {models, byId: new Map(models.map((m) => [m.id, m])), peddepIds, lineageCounts, top10Lineages};
   }
 
   function buildReferences(csvText) {
-    const raw = parseCsv(csvText);
-    const headers = raw[0];
-    const rows = raw.slice(1).map((cols) => ({
+    const rows = parseCsv(csvText).slice(1).map((cols) => ({
       number: Number(cols[0]),
       pmc: cols[1],
       citation: cols[2],
       url: cols[3],
     }));
-    return {headers, rows};
+    return {rows};
   }
 
   function recordQuery(toolName, dataset, rowCount, ms = 0) {
@@ -313,9 +298,7 @@
         mediaText,
         mediaCompText,
         embeddingText,
-        peddepIdsText,
         referencesText,
-        exampleText,
         organs3dText,
       ] = await Promise.all([
         loadText("/audit.json"),
@@ -325,22 +308,19 @@
         loadText("/media.csv"),
         loadText("/media_composition.csv"),
         loadText("/embedding.csv"),
-        loadText("/peddep_2021_ids.json"),
         loadText("/peddep_2021_references.csv"),
-        loadText("/example.json"),
         loadText("/hra_organs_3d.json"),
       ]);
 
       const audit = JSON.parse(auditText);
-      const peddepIds = JSON.parse(peddepIdsText);
-      const exampleReview = JSON.parse(exampleText);
       const organs3d = JSON.parse(organs3dText);
       const formats = buildFormats(formatsText);
       const screening = buildScreening(screeningText);
       const metastasis = buildMetastasis(metastasisText);
       const mediaMatrix = buildMediaMatrix(mediaText);
       const mediaComposition = buildMediaComposition(mediaCompText);
-      const embedding = buildEmbedding(embeddingText, peddepIds);
+      // The PedDep 2021 roster is exactly the audit's model list.
+      const embedding = buildEmbedding(embeddingText, new Set(audit.models.map((m) => m.id)));
       const references = buildReferences(referencesText);
 
       const diseaseSet = new Set();
@@ -370,10 +350,8 @@
         mediaComposition,
         embedding,
         references,
-        exampleReview,
         organs3d,
         allDiseases,
-        cloneExampleReview: () => JSON.parse(JSON.stringify(exampleReview)),
         normalizeDisease,
         matchDisease,
         resolveFocusDisease,
@@ -402,6 +380,5 @@
     recordQuery,
     getTelemetry,
     subscribeTelemetry,
-    getCached: () => cachedData,
   };
 })();

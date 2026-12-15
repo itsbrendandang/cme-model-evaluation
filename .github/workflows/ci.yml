@@ -36,9 +36,6 @@ jobs:
         with:
           node-version: "22"
 
-      - name: JavaScript syntax
-        run: find app -name '*.js' -exec node --check {} +
-
       - name: Tests without the data stack
         run: python -m pytest
 

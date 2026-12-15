@@ -283,12 +283,6 @@
     prototype: "p4_discovery_studio",
     title: "MetMap 500 Organ Tropism",
     slot: "summary",
-    category: "Metastasis",
-    variants: [
-      { id: "organ-matrix", label: "Organ Potential Matrix" },
-      { id: "cancer-profile", label: "Focus Disease Organ Profile" },
-    ],
-    defaultVariant: "organ-matrix",
 
     mount(container, initialCtx) {
       let ctx = initialCtx;
@@ -319,8 +313,6 @@
       let tablePaneHost = null;
       let metInspectorHost = null;
       let rootEl = null;
-      let renderedVariant = null;
-      let renderedPrototypeId = null;
 
       function disconnectOrganObserver() {
         if (activeOrganObserver && typeof activeOrganObserver.disconnect === "function") {
@@ -626,8 +618,18 @@
           }
         }
 
-        // Pointer drag-to-rotate + click hit-test
+        // Pointer drag-to-rotate + click hit-test; redraw at most once per animation frame.
         let dragState = null;
+        let frameQueued = false;
+        const scheduleDraw = () => {
+          if (typeof requestAnimationFrame !== "function") return draw3D();
+          if (frameQueued) return;
+          frameQueued = true;
+          requestAnimationFrame(() => {
+            frameQueued = false;
+            draw3D();
+          });
+        };
         canvas.addEventListener("pointerdown", (ev) => {
           if (ev.button !== 0) return;
           dragState = { x: ev.clientX, y: ev.clientY, yaw: viewYaw, pitch: viewPitch, moved: false };
@@ -643,7 +645,7 @@
           if (dragState.moved) {
             viewYaw = dragState.yaw + dx * 0.012;
             viewPitch = Math.max(-0.95, Math.min(0.95, dragState.pitch + dy * 0.01));
-            draw3D();
+            scheduleDraw();
           }
         });
         canvas.addEventListener("pointerup", (ev) => {
@@ -762,13 +764,9 @@
         );
 
         updateOrganReadoutAndPills();
-        if (typeof requestAnimationFrame === "function") {
-          requestAnimationFrame(() => draw3D());
-        } else {
-          draw3D();
-        }
+        scheduleDraw();
         if (typeof ResizeObserver === "function") {
-          activeOrganObserver = new ResizeObserver(() => draw3D());
+          activeOrganObserver = new ResizeObserver(scheduleDraw);
           activeOrganObserver.observe(stageWrap);
         }
 
@@ -1100,40 +1098,6 @@
         return el("div", { className: "p4-met-matrix-shell" }, toolbar, buildLegend(ctx.ui), bodyHost);
       }
 
-      function buildProfileShell() {
-        const { el } = ctx.ui;
-        const selectId = ctx.uid("met-focus-select");
-        const rows = ctx.data?.metastasis?.rows || [];
-
-        focusSelectEl = el("select", {
-          id: selectId,
-          className: "p4-focus-select",
-          "aria-label": "Select MetMap 500 cancer type to inspect",
-          onChange: (ev) => {
-            ctx.state.set({ selectedDisease: ev.target.value });
-          },
-        },
-        el("option", { value: "" }, "— Choose a MetMap 500 group —"),
-        ...rows.map((r) =>
-          el("option", { value: r.cancerType }, `${r.cancerType} (n=${r.nLines})`)
-        ));
-
-        toolbarMetaHost = el("span", { className: "p4-stat-chip p4-toolbar-count", "aria-live": "polite" });
-
-        const toolbar = el("div", { className: "p4-toolbar" },
-          el("div", { className: "p4-control" },
-            el("label", { htmlFor: selectId }, "Inspect MetMap group"),
-            focusSelectEl
-          ),
-          toolbarMetaHost
-        );
-
-        tablePaneHost = null;
-        metInspectorHost = null;
-        bodyHost = el("div", { className: "p4-met-body" });
-        return el("div", { className: "p4-met-profile-shell" }, toolbar, buildLegend(ctx.ui), bodyHost);
-      }
-
       function renderMetInspector(rows, selectedDisease, focusDisease) {
         if (!metInspectorHost) return;
         const { el, badge, formatNum } = ctx.ui;
@@ -1312,143 +1276,27 @@
         }
       }
 
-      function renderProfileBody(rows, selectedDisease, focusDisease) {
-        const { el, badge, formatNum } = ctx.ui;
-        const matchedRow = findFocusRow(rows, ctx.data, focusDisease);
-
-        renderFocusControls(selectedDisease, matchedRow ? 1 : 0);
-
-        if (focusSelectEl) {
-          focusSelectEl.value = matchedRow ? matchedRow.cancerType : "";
-        }
-        if (toolbarMetaHost) {
-          toolbarMetaHost.textContent = matchedRow
-            ? `Showing ${matchedRow.cancerType} (n=${matchedRow.nLines})`
-            : `No exact MetMap match for "${focusDisease}"`;
-        }
-
-        if (!matchedRow) {
-          const sampleRows = rows.slice(0, 3);
-          bodyHost.replaceChildren(
-            el("div", { className: "p4-empty-notice" },
-              el("h3", null, `No MetMap 500 row matched "${focusDisease}"`),
-              el("p", null, "MetMap 500 covers 26 solid-tumor groups with at least 5 cell lines per group. Choose a listed MetMap 500 cancer type from the switcher above or inspect a representative group below:"),
-              el("div", { className: "p4-empty-actions" },
-                ...sampleRows.map((r) =>
-                  el("button", {
-                    type: "button",
-                    className: "cme-btn cme-btn-secondary",
-                    onClick: () => ctx.state.set({ selectedDisease: r.cancerType }),
-                  }, `Inspect ${r.cancerType}`)
-                ),
-                selectedDisease ? el("button", {
-                  type: "button",
-                  className: "cme-btn cme-btn-primary",
-                  onClick: () => ctx.state.set({ selectedDisease: "" }),
-                }, "Clear disease focus (default to Ewing's Sarcoma)") : null
-              )
-            )
-          );
-          return;
-        }
-
-        const strongest = getStrongestOrgan(matchedRow);
-        const all5Val = matchedRow.potentials.all5;
-        const all5Pct = matchedRow.pctMet.all5;
-        const organ3dCard = buildOrgan3DPanel(matchedRow, focusDisease, 290);
-
-        const profileDetails = el("div", { className: "p4-profile-details" },
-          el("div", { className: "p4-kv-grid p4-profile-summary" },
-            el("div", { className: "p4-kv-item" },
-              el("span", null, "Strongest organ"),
-              el("strong", null, `${strongest.organ.label} · ${formatNum(strongest.value, 2)}`),
-              el("small", null, `${strongest.pct}% high spread`)
-            ),
-            el("div", { className: "p4-kv-item" },
-              el("span", null, "Overall (all 5 organs)"),
-              el("strong", null, formatNum(all5Val, 2)),
-              el("small", null, `${all5Pct}% high spread`)
-            ),
-            el("div", { className: "p4-kv-item" },
-              el("span", null, "Cell lines tested"),
-              el("strong", null, `${matchedRow.nLines} cell lines`),
-              el("small", null, "Meets ≥ 5 cell line minimum")
-            )
-          ),
-          buildOrganBars(ctx.ui, matchedRow)
-        );
-
-        const profileCard = el("section", {
-          className: "p4-profile-card",
-          "aria-label": `Organ profile for ${matchedRow.cancerType}`,
-        },
-        el("div", { className: "p4-profile-head" },
-          el("div", null,
-            el("p", { className: "p4-profile-kicker" }, selectedDisease ? "Active disease focus" : "Default focus disease (Ewing Sarcoma)"),
-            el("h3", { className: "p4-profile-title" }, matchedRow.cancerType)
-          ),
-          el("div", { className: "p4-profile-badges" },
-            badge(`n_lines = ${matchedRow.nLines} (≥ 5)`, "verified"),
-            badge(`Strongest organ: ${strongest.organ.label} (${formatNum(strongest.value, 2)})`, "info")
-          )
-        ),
-        organ3dCard
-          ? el("div", { className: "p4-profile-grid" }, organ3dCard, profileDetails)
-          : profileDetails);
-
-        bodyHost.replaceChildren(profileCard);
-      }
-
       function renderDynamicBody() {
         const rows = ctx.data?.metastasis?.rows || [];
         const selectedDisease = ctx.state?.get?.().selectedDisease || "";
         const focusDisease = ctx.data.resolveFocusDisease(selectedDisease);
-        if (renderedPrototypeId === "p4_discovery_studio") {
-          renderSourceBrief(selectedDisease, focusDisease);
-        }
-        if (renderedVariant === "cancer-profile") {
-          renderProfileBody(rows, selectedDisease, focusDisease);
-        } else {
-          renderMatrixBody(rows, selectedDisease, focusDisease);
-        }
-      }
-
-      function buildForVariant(variant) {
-        renderedVariant = variant === "cancer-profile" ? "cancer-profile" : "organ-matrix";
-        renderedPrototypeId = ctx.prototypeId || "";
-        const shell = renderedVariant === "cancer-profile" ? buildProfileShell() : buildMatrixShell();
-        const metSection = el("section", { className: "p4-met-section", tabindex: "-1" }, buildHeader(), shell);
-        if (renderedPrototypeId === "p4_discovery_studio") {
-          sourceBriefHost = buildSourceBriefShell();
-          rootEl.replaceChildren(sourceBriefHost, metSection);
-        } else {
-          sourceBriefHost = null;
-          cancerSelectEl = null;
-          customOptionEl = null;
-          canonicalOptions = [];
-          quickCancersHost = null;
-          briefNoteHost = null;
-          sourceGridHost = null;
-          rootEl.replaceChildren(metSection);
-        }
-        renderDynamicBody();
+        renderSourceBrief(selectedDisease, focusDisease);
+        renderMatrixBody(rows, selectedDisease, focusDisease);
       }
 
       const { el } = ctx.ui;
       rootEl = el("div", { className: "p4-module p4-met-module" });
       container.replaceChildren(rootEl);
-      buildForVariant(ctx.variant);
+      sourceBriefHost = buildSourceBriefShell();
+      rootEl.replaceChildren(sourceBriefHost,
+        el("section", { className: "p4-met-section", tabindex: "-1" }, buildHeader(), buildMatrixShell()));
+      renderDynamicBody();
 
       return {
         update(nextCtx) {
           ctx = nextCtx;
-          const nextVariant = ctx.variant === "cancer-profile" ? "cancer-profile" : "organ-matrix";
-          const nextPrototypeId = ctx.prototypeId || "";
-          if (nextVariant !== renderedVariant || nextPrototypeId !== renderedPrototypeId) {
-            buildForVariant(nextVariant);
-          } else {
-            renderDynamicBody();
-          }
+          // The 3D canvas and matrix depend only on the cancer focus.
+          if (ctx.changed?.includes("selectedDisease")) renderDynamicBody();
         },
         unmount() {
           disconnectOrganObserver();
@@ -1476,49 +1324,6 @@
           container.replaceChildren();
         },
       };
-    },
-
-    validate(ctx) {
-      const met = ctx?.data?.metastasis;
-      if (!met || !Array.isArray(met.rows) || met.rows.length !== 26) {
-        return { ok: false, reason: `Expected 26 MetMap 500 rows, found ${met?.rows?.length ?? 0}.` };
-      }
-      const organKeys = ["brain", "lung", "liver", "bone", "kidney", "all5"];
-      for (const row of met.rows) {
-        if (!Number.isFinite(row.nLines) || row.nLines < 5) {
-          return { ok: false, reason: `Invalid nLines (${row.nLines}) for '${row.cancerType}' (expected >= 5).` };
-        }
-        for (const k of organKeys) {
-          if (!Number.isFinite(row.potentials?.[k]) || !Number.isFinite(row.pctMet?.[k])) {
-            return { ok: false, reason: `Non-finite MetMap value for '${row.cancerType}' (${k}).` };
-          }
-        }
-      }
-
-      if (ctx.host) {
-        const mod = ctx.host.querySelector(".p4-met-module");
-        if (!mod || !mod.textContent.trim()) {
-          return { ok: false, reason: "Missing or empty .p4-met-module DOM." };
-        }
-        const steps = mod.querySelectorAll(".p4-legend .p4-legend-step");
-        if (steps.length !== 5) {
-          return { ok: false, reason: `Expected 5 legend steps, found ${steps.length}.` };
-        }
-        if (ctx.variant === "cancer-profile") {
-          const hasProfile = Boolean(mod.querySelector(".p4-profile-card .p4-organ-bars"));
-          const hasEmpty = Boolean(mod.querySelector(".p4-empty-notice"));
-          if (!hasProfile && !hasEmpty) {
-            return { ok: false, reason: "cancer-profile variant missing .p4-profile-card (.p4-organ-bars) or .p4-empty-notice." };
-          }
-        } else {
-          const trCount = mod.querySelectorAll(".p4-met-table tbody tr").length;
-          if (trCount !== 26) {
-            return { ok: false, reason: `Expected 26 rows in .p4-met-table, rendered ${trCount}.` };
-          }
-        }
-      }
-
-      return { ok: true };
     },
   });
 })();

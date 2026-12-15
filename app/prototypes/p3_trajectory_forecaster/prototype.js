@@ -12,8 +12,6 @@
     name: "Culture Outcomes & Timelines",
     tagline:
       "Review lab observations, workflow records, and public releases for a research model.",
-    audience:
-      "Lab operations & model-development leads tracking attempt timelines, culture expansion success rates, and media recipes.",
     layout: "stacked",
     slots: [
       { id: "primary", label: "Model Timeline & Evidence" },
@@ -21,9 +19,9 @@
       { id: "secondary", label: "Culture Media & Research Methods" },
     ],
     defaultFeatures: [
-      { slot: "summary", featureId: "p3-culture-outcomes", variant: "bars-dashboard" },
-      { slot: "primary", featureId: "p3-svg-timeline", variant: "svg-axis" },
-      { slot: "secondary", featureId: "p3-media-recommender", variant: "recipe-compare" },
+      { slot: "summary", featureId: "p3-culture-outcomes" },
+      { slot: "primary", featureId: "p3-svg-timeline" },
+      { slot: "secondary", featureId: "p3-media-recommender" },
     ],
     evidenceDisclaimer:
       "Culture expansion baselines reflect verified direct-patient catalog records (462 / 553 = 83.5% known completion across 650 records, July 28, 2026 snapshot; excludes unverified samples that failed early growth), and media formulations derive from 24 public recipe SOPs (186 lines; media selection is confounded with tumor type). The timeline workspace opens with a fictional illustrative cohort (DEMO-EWING-01, DEMO-MB-02, DEMO-RMS-03) keeping lab observation, workflow ticket, and public release dates strictly separate; imported private timeline JSON stays locally in your browser.",

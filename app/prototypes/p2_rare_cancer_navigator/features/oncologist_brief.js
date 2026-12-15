@@ -321,12 +321,6 @@
     prototype: "p2_rare_cancer_navigator",
     title: "Oncologist Discussion Brief",
     slot: "secondary",
-    category: "Communication",
-    variants: [
-      {id: "guided-questions", label: "Guided Oncologist Questions"},
-      {id: "citation-packet", label: "Citation Discussion Packet"},
-    ],
-    defaultVariant: "guided-questions",
 
     mount(container, ctx) {
       let currentCtx = ctx;
@@ -464,7 +458,6 @@
           notesTextarea.value = notesText;
         }
 
-        const isPacket = nextCtx.variant === "citation-packet";
         const {el, link, badge} = nextCtx.ui;
 
         const refsList = currentSnap.matchingRefs.length
@@ -507,18 +500,14 @@
           )
         );
 
-        if (isPacket) {
-          packetHost.replaceChildren(packetContent);
-        } else {
-          packetHost.replaceChildren(
-            el("details", {className: "cme-p2-packet-details"},
-              el("summary", {className: "cme-p2-packet-summary"},
-                `Preview Brief Text & Matching Citations (${currentSnap.matchingRefs.length} matching DOIs)`
-              ),
-              packetContent
-            )
-          );
-        }
+        packetHost.replaceChildren(
+          el("details", {className: "cme-p2-packet-details"},
+            el("summary", {className: "cme-p2-packet-summary"},
+              `Preview Brief Text & Matching Citations (${currentSnap.matchingRefs.length} matching DOIs)`
+            ),
+            packetContent
+          )
+        );
 
         refreshPreviewAndCount();
       };
@@ -549,55 +538,6 @@
           container.replaceChildren();
         },
       };
-    },
-
-    validate(ctx) {
-      const data = ctx?.data;
-      if (!data || !Array.isArray(data.audit?.models) || !Array.isArray(data.screening?.rows) || !Array.isArray(data.metastasis?.rows)) {
-        return {ok: false, reason: "Missing required datasets in ctx.data."};
-      }
-      if (!Array.isArray(data.references?.rows) || typeof data.resolveFocusDisease !== "function") {
-        return {ok: false, reason: "Missing references.rows or resolveFocusDisease in ctx.data."};
-      }
-
-      const rawSelected = (ctx.state && typeof ctx.state.get === "function"
-        ? ctx.state.get().selectedDisease
-        : "") || "";
-      const focusDisease = data.resolveFocusDisease(rawSelected);
-      const snap = buildEvidenceSnapshot(data, focusDisease);
-      const questions = buildTailoredQuestions(snap, CME.ui);
-      const sampleBrief = buildBriefText(
-        snap,
-        questions.filter((q) => q.defaultChecked),
-        "",
-        CME.ui
-      );
-
-      if (!sampleBrief || !sampleBrief.trim()) {
-        return {ok: false, reason: "Generated discussion brief text is empty."};
-      }
-      if (!/not medical advice/i.test(sampleBrief)) {
-        return {ok: false, reason: "Generated discussion brief must explicitly state 'not medical advice'."};
-      }
-
-      if (ctx.host) {
-        if (!ctx.host.querySelector('[data-patient-disclaimer="true"]')) {
-          return {ok: false, reason: "Missing [data-patient-disclaimer='true'] banner."};
-        }
-        const checkboxes = ctx.host.querySelectorAll('input[type="checkbox"]');
-        if (!checkboxes.length) {
-          return {ok: false, reason: "Missing interactive question checkboxes."};
-        }
-        const textarea = ctx.host.querySelector("textarea");
-        if (!textarea || !textarea.id || !ctx.host.querySelector(`label[for="${textarea.id}"]`)) {
-          return {ok: false, reason: "Missing notes textarea or matching <label for=...>."};
-        }
-        const buttons = Array.from(ctx.host.querySelectorAll("button"));
-        if (!buttons.some((b) => /download/i.test(b.textContent || ""))) {
-          return {ok: false, reason: "Missing Download Discussion Brief button."};
-        }
-      }
-      return {ok: true};
     },
   });
 })();

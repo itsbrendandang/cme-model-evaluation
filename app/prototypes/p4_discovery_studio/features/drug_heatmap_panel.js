@@ -23,14 +23,6 @@
   ];
 
   const TIGHT_BREAKS = [-0.75, -0.25, 0.25, 0.75];
-  const STANDARD_BREAKS = [-1.0, -0.5, 0.5, 1.0];
-  const RANK_BAR_DOMAIN = 2.2;
-
-  function breaksForVariant(variant, rankedBandMode) {
-    if (variant === "standard-bands") return STANDARD_BREAKS;
-    if (variant === "ranked-cards" && rankedBandMode === "standard") return STANDARD_BREAKS;
-    return TIGHT_BREAKS;
-  }
 
   function getSignedStep(value, breaks, formatNum) {
     const idx = breaks.filter((b) => value >= b).length;
@@ -84,21 +76,12 @@
     prototype: "p4_discovery_studio",
     title: "Virtual Drug Screening Heatmap",
     slot: "secondary",
-    category: "Drug Screening",
-    variants: [
-      { id: "tight-bands", label: "Tight Bands (±0.25 / ±0.75)" },
-      { id: "standard-bands", label: "Standard Bands (±0.50 / ±1.00)" },
-      { id: "ranked-cards", label: "Ranked Sensitivity Cards" },
-    ],
-    defaultVariant: "tight-bands",
 
     mount(container, initialCtx) {
       let ctx = initialCtx;
       let searchQuery = "";
-      let rankedBandMode = "tight";
       let selectedCell = null;
       let lastGlobalDisease = initialCtx.state?.get?.().selectedDisease || "";
-      let renderedVariant = ctx.variant;
 
       let rootEl = null;
       let focusControlsHost = null;
@@ -262,7 +245,7 @@
               "aria-label": `${item.drug} (${formatNum(item.z, 2)}) — rank #${idx + 1} lowest predicted z for ${focusRow.cancerType}`,
               onClick: () => {
                 const q = searchQuery.trim().toLowerCase();
-                if (renderedVariant !== "ranked-cards" && q && !focusRow.cancerType.toLowerCase().includes(q)) {
+                if (q && !focusRow.cancerType.toLowerCase().includes(q)) {
                   searchQuery = "";
                   if (searchInputEl) searchInputEl.value = "";
                 }
@@ -292,7 +275,7 @@
           inspectorHost.replaceChildren(
             el("div", { className: "p4-inspector-empty" },
               el("h3", null, "Drug Prediction Inspector"),
-              el("p", null, "Click any heatmap cell, quick-inspect pill, or ranked card to inspect its predicted mean z-score, sensitivity tier, and within-cancer rank.")
+              el("p", null, "Click any heatmap cell, or quick-inspect pill to inspect its predicted mean z-score, sensitivity tier, and within-cancer rank.")
             )
           );
           return;
@@ -395,60 +378,6 @@
         inspectorHost = el("aside", { className: "p4-inspector-card", "aria-label": "Drug Prediction Inspector" });
 
         return el("div", { className: "p4-drug-matrix-shell" },
-          toolbar,
-          legendHost,
-          focusStripHost,
-          el("div", { className: "p4-drug-workspace" }, mainViewHost, inspectorHost)
-        );
-      }
-
-      function buildRankedShell() {
-        const { el } = ctx.ui;
-        const selectId = ctx.uid("drug-focus-select");
-        const bandId = ctx.uid("drug-band-select");
-        const rows = ctx.data?.screening?.rows || [];
-
-        focusSelectEl = el("select", {
-          id: selectId,
-          className: "p4-focus-select",
-          "aria-label": "Select cancer type for ranked sensitivity cards",
-          onChange: (ev) => ctx.state.set({ selectedDisease: ev.target.value }),
-        },
-        el("option", { value: "" }, "— Choose a GDSC2 cancer type —"),
-        ...rows.map((r) => el("option", { value: r.cancerType }, r.cancerType)));
-
-        const bandSelect = el("select", {
-          id: bandId,
-          className: "p4-band-select",
-          "aria-label": "Choose z-score band scale",
-          onChange: (ev) => {
-            rankedBandMode = ev.target.value === "standard" ? "standard" : "tight";
-            renderContent();
-          },
-        },
-        el("option", { value: "tight", selected: rankedBandMode === "tight" }, "Tight Bands (±0.25 / ±0.75)"),
-        el("option", { value: "standard", selected: rankedBandMode === "standard" }, "Standard Bands (±0.50 / ±1.00)"));
-
-        toolbarMetaHost = el("span", { className: "p4-stat-chip p4-toolbar-count", "aria-live": "polite" });
-
-        const toolbar = el("div", { className: "p4-toolbar" },
-          el("div", { className: "p4-control" },
-            el("label", { htmlFor: selectId }, "Cancer type"),
-            focusSelectEl
-          ),
-          el("div", { className: "p4-control" },
-            el("label", { htmlFor: bandId }, "Tier scale"),
-            bandSelect
-          ),
-          toolbarMetaHost
-        );
-
-        legendHost = el("div", { className: "p4-legend", dataset: { p4DrugLegend: "true" } });
-        focusStripHost = el("section", { className: "p4-drug-focus-strip", "aria-label": "Focus cancer top drug predictions" });
-        mainViewHost = el("div", { className: "p4-drug-view" });
-        inspectorHost = el("aside", { className: "p4-inspector-card", "aria-label": "Drug Prediction Inspector" });
-
-        return el("div", { className: "p4-drug-ranked-shell" },
           toolbar,
           legendHost,
           focusStripHost,
@@ -587,188 +516,29 @@
         }
       }
 
-      function renderRankedView(rows, drugs, breaks, selectedDisease) {
-        const { el, formatNum } = ctx.ui;
-        const focusDisease = ctx.data.resolveFocusDisease(selectedDisease);
-        const matchedRow = findFocusRow(rows, ctx.data, focusDisease);
-
-        renderFocusControls(selectedDisease, matchedRow ? 1 : 0);
-
-        if (focusSelectEl) {
-          focusSelectEl.value = matchedRow ? matchedRow.cancerType : "";
-        }
-        if (toolbarMetaHost) {
-          toolbarMetaHost.textContent = matchedRow
-            ? `${matchedRow.cancerType} · ${drugs.length} compounds ranked`
-            : `No GDSC2 group matched "${focusDisease}"`;
-        }
-
-        if (!matchedRow) {
-          renderFocusStrip(rows, drugs, selectedDisease, null);
-          const sampleRows = [
-            findFocusRow(rows, ctx.data, "Ewing's Sarcoma") || rows[0],
-            findFocusRow(rows, ctx.data, "Neuroblastoma") || rows[1],
-            findFocusRow(rows, ctx.data, "Rhabdomyosarcoma") || rows[2],
-          ].filter(Boolean);
-
-          mainViewHost.replaceChildren(
-            el("div", { className: "p4-empty-notice" },
-              el("h3", null, `No GDSC2 v8.5 screening row matched "${focusDisease}"`),
-              el("p", null, "This screening matrix spans 24 cancer type groups across 25 compounds. Choose one of the 24 GDSC2 cancer types above or inspect a pediatric-relevant group below:"),
-              el("div", { className: "p4-empty-actions" },
-                ...sampleRows.map((r) =>
-                  el("button", {
-                    type: "button",
-                    className: "cme-btn cme-btn-secondary",
-                    onClick: () => ctx.state.set({ selectedDisease: r.cancerType }),
-                  }, `Inspect ${r.cancerType}`)
-                ),
-                selectedDisease ? el("button", {
-                  type: "button",
-                  className: "cme-btn cme-btn-primary",
-                  onClick: () => ctx.state.set({ selectedDisease: "" }),
-                }, "Clear disease focus (default to Ewing's Sarcoma)") : null
-              )
-            )
-          );
-          renderInspector(null, drugs, breaks, selectedDisease);
-          return;
-        }
-
-        const ranked = rankDrugsForRow(matchedRow, drugs);
-        const activeCell = resolveActiveCell([matchedRow], drugs, selectedDisease);
-        renderFocusStrip(rows, drugs, selectedDisease, activeCell);
-
-        const activeFocusedDrug = (typeof document !== "undefined" && mainViewHost.contains(document.activeElement))
-          ? document.activeElement?.dataset?.drug || null
-          : null;
-
-        const grid = el("div", { className: "p4-ranked-grid" },
-          ...ranked.map((item, idx) => {
-            const rankNum = idx + 1;
-            const step = getSignedStep(item.z, breaks, formatNum);
-            const isSelected = Boolean(activeCell && activeCell.drug === item.drug);
-            const halfSpanPct = Math.min(50, (Math.abs(item.z) / RANK_BAR_DOMAIN) * 50);
-            const barLeftPct = item.z < 0 ? (50 - halfSpanPct) : 50;
-
-            return el("button", {
-              type: "button",
-              className: `p4-rank-card${isSelected ? " is-selected is-selected-row" : ""}`,
-              dataset: {
-                cancer: matchedRow.cancerType,
-                drug: item.drug,
-                z: String(item.z),
-              },
-              "aria-pressed": String(isSelected),
-              "aria-label": `Rank #${rankNum} ${item.drug}: predicted mean z-score ${formatNum(item.z, 2)}, ${step.tier}`,
-              onClick: () => {
-                selectedCell = { cancerType: matchedRow.cancerType, drug: item.drug };
-                renderContent();
-              },
-            },
-            el("div", { className: "p4-rank-card-top" },
-              el("span", { className: "p4-rank-num" }, `#${rankNum}`),
-              el("strong", { className: "p4-rank-drug" }, item.drug),
-              el("span", { className: "p4-rank-score" }, formatNum(item.z, 2))
-            ),
-            el("div", { className: "p4-rank-bar-wrap", "aria-hidden": "true" },
-              el("div", {
-                className: "p4-rank-bar-track",
-                style: { position: "relative" },
-              },
-              el("span", {
-                className: "p4-rank-zero",
-                style: { position: "absolute", left: "50%", top: "0", bottom: "0" },
-              }),
-              el("span", {
-                className: "p4-rank-bar-fill",
-                style: {
-                  position: "absolute",
-                  left: `${barLeftPct.toFixed(1)}%`,
-                  width: `${Math.max(1.5, halfSpanPct).toFixed(1)}%`,
-                  top: "0",
-                  bottom: "0",
-                  backgroundColor: step.bg,
-                  border: "1px solid rgba(36, 35, 44, 0.25)",
-                },
-              }))
-            ),
-            el("div", { className: "p4-rank-card-foot" },
-              el("span", {
-                className: "p4-tier-pill",
-                style: { backgroundColor: step.bg, color: step.fg },
-              }, step.tier)
-            ));
-          })
-        );
-
-        const axisNote = el("div", { className: "p4-rank-axis-header" },
-          el("span", null, `← Stronger sensitivity (${formatNum(-RANK_BAR_DOMAIN, 2)})`),
-          el("span", null, "Baseline (0.00)"),
-          el("span", null, `Stronger resistance (+${formatNum(RANK_BAR_DOMAIN, 2)}) →`)
-        );
-
-        mainViewHost.replaceChildren(
-          el("div", { className: "p4-ranked-header" },
-            el("h3", null, `${matchedRow.cancerType} — 25 Compounds Ranked`),
-            el("span", { className: "p4-ranked-sub" }, selectedDisease ? "Synced to global disease focus" : "Default focus: Ewing Sarcoma")
-          ),
-          axisNote,
-          grid
-        );
-        renderInspector(activeCell, drugs, breaks, selectedDisease);
-
-        if (activeFocusedDrug) {
-          const btn = mainViewHost.querySelector(
-            `button.p4-rank-card[data-drug="${escapeAttr(activeFocusedDrug)}"]`
-          );
-          btn?.focus?.({ preventScroll: true });
-        }
-      }
-
       function renderContent() {
         const scr = ctx.data?.screening || { drugs: [], rows: [] };
         const st = ctx.state?.get?.() || {};
         const selectedDisease = st.selectedDisease || "";
-        const breaks = breaksForVariant(renderedVariant, rankedBandMode);
-
-        renderLegend(breaks);
-        if (renderedVariant === "ranked-cards") {
-          renderRankedView(scr.rows, scr.drugs, breaks, selectedDisease);
-        } else {
-          renderMatrixView(scr.rows, scr.drugs, breaks, selectedDisease);
-        }
-      }
-
-      function buildForVariant(variant) {
-        renderedVariant = ["tight-bands", "standard-bands", "ranked-cards"].includes(variant)
-          ? variant
-          : "tight-bands";
-        const shell = renderedVariant === "ranked-cards" ? buildRankedShell() : buildMatrixShell();
-        rootEl.replaceChildren(buildHeader(), shell);
-        renderContent();
+        renderLegend(TIGHT_BREAKS);
+        renderMatrixView(scr.rows, scr.drugs, TIGHT_BREAKS, selectedDisease);
       }
 
       rootEl = ctx.ui.el("div", { className: "p4-module p4-drug-module" });
       container.replaceChildren(rootEl);
-      buildForVariant(ctx.variant);
+      rootEl.replaceChildren(buildHeader(), buildMatrixShell());
+      renderContent();
 
       return {
         update(nextCtx) {
           ctx = nextCtx;
+          if (!ctx.changed?.includes("selectedDisease")) return;
           const nextDisease = ctx.state?.get?.().selectedDisease || "";
           if (nextDisease !== lastGlobalDisease) {
             lastGlobalDisease = nextDisease;
             selectedCell = null;
           }
-          const nextVariant = ["tight-bands", "standard-bands", "ranked-cards"].includes(ctx.variant)
-            ? ctx.variant
-            : "tight-bands";
-          if (nextVariant !== renderedVariant) {
-            buildForVariant(nextVariant);
-          } else {
-            renderContent();
-          }
+          renderContent();
         },
         unmount() {
           rootEl = null;
@@ -784,64 +554,6 @@
           container.replaceChildren();
         },
       };
-    },
-
-    validate(ctx) {
-      const scr = ctx?.data?.screening;
-      if (!scr || !Array.isArray(scr.rows) || scr.rows.length !== 24 || !Array.isArray(scr.drugs) || scr.drugs.length !== 25) {
-        return { ok: false, reason: `Expected 24×25 GDSC2 screening matrix, found ${scr?.rows?.length ?? 0}×${scr?.drugs?.length ?? 0}.` };
-      }
-      for (const row of scr.rows) {
-        for (const drug of scr.drugs) {
-          if (!Number.isFinite(row.scores?.[drug])) {
-            return { ok: false, reason: `Non-finite z-score for '${row.cancerType}' / '${drug}'.` };
-          }
-        }
-      }
-
-      if (ctx.host) {
-        const mod = ctx.host.querySelector(".p4-drug-module");
-        if (!mod || !mod.textContent.trim()) {
-          return { ok: false, reason: "Missing or empty .p4-drug-module DOM." };
-        }
-        const focusStrip = mod.querySelector(".p4-drug-focus-strip");
-        if (!focusStrip || !focusStrip.textContent.trim()) {
-          return { ok: false, reason: "Missing or empty .p4-drug-focus-strip." };
-        }
-        const legend = mod.querySelector('.p4-legend[data-p4-drug-legend="true"]');
-        if (!legend) {
-          return { ok: false, reason: "Missing .p4-legend[data-p4-drug-legend='true']." };
-        }
-        const legendText = legend.textContent;
-        if (!legendText.includes("GDSC2 v8.5") || !legendText.includes("Predicted mean z-score")) {
-          return { ok: false, reason: "Legend missing required GDSC2 v8.5 / Predicted mean z-score disclosure." };
-        }
-        const steps = legend.querySelectorAll(".p4-legend-step");
-        if (steps.length !== 5) {
-          return { ok: false, reason: `Expected 5 signed legend steps, found ${steps.length}.` };
-        }
-        if (!/[−-]?\d+\.\d{2}/.test(mod.textContent)) {
-          return { ok: false, reason: "Expected 2-decimal formatted z-scores in rendered DOM." };
-        }
-        if (ctx.variant === "ranked-cards") {
-          const cards = mod.querySelectorAll(".p4-ranked-grid .p4-rank-card");
-          const emptyNotice = mod.querySelector(".p4-empty-notice");
-          if (cards.length !== 25 && !emptyNotice) {
-            return { ok: false, reason: `ranked-cards variant expected 25 .p4-rank-card items or .p4-empty-notice, found ${cards.length}.` };
-          }
-        } else {
-          const hint = mod.querySelector('.p4-scroll-hint[data-p4-scroll-hint="true"]');
-          const cells = mod.querySelectorAll(".p4-drug-table .p4-cell-btn");
-          if (!hint) {
-            return { ok: false, reason: "Heatmap variant missing horizontal scroll hint (.p4-scroll-hint)." };
-          }
-          if (!cells.length) {
-            return { ok: false, reason: "Heatmap variant missing .p4-cell-btn matrix cells." };
-          }
-        }
-      }
-
-      return { ok: true };
     },
   });
 })();

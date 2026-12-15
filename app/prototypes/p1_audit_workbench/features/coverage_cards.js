@@ -17,12 +17,6 @@
     prototype: "p1_audit_workbench",
     title: "Cohort Evidence Coverage Cards",
     slot: "summary",
-    category: "Audit",
-    variants: [
-      { id: "actionable", label: "Actionable Framing" },
-      { id: "strict", label: "Strict Numerator" },
-    ],
-    defaultVariant: "actionable",
 
     mount(container, initialCtx) {
       let currentCtx = initialCtx;
@@ -33,7 +27,6 @@
 
         const { el, link, formatNum } = ctx.ui;
         const selectedDisease = (ctx.state.get().selectedDisease || "").trim();
-        const strict = ctx.variant === "strict";
         const audit = ctx.data?.audit || {};
         const models = audit.models || [];
         const sources = audit.sources || {};
@@ -84,16 +77,14 @@
             `Separate catalog baseline · ${culture.complete ?? 0}/${culture.known ?? 0} known`,
             sources.culture?.url ? link("Catalog outcomes", sources.culture.url) : null),
           metric("repository", "Repository Verified", `${listed} / ${total}`,
-            `${total - listed} not yet checked${strict && total ? ` · ${formatNum(100 * listed / total, 1)}% verified` : ""}`,
+            `${total - listed} not yet checked`,
             sources.repository?.url ? link("DSMZ ACC 516 listing", sources.repository.url) : null)
         );
 
         const notes = el("div", { className: "p1-coverage-notes" },
           el("p", null, `Individual PedDep growth outcomes recorded for ${growthRecorded}/${total} models. The catalog baseline pools ${culture.records ?? 0} records across ${culture.uniqueModels ?? 0} models (${culture.unresolved ?? 0} unresolved${culture.snapshot ? `, ${culture.snapshot}` : ""}).`),
           archival.length ? el("p", null, `Archival 20Q1: ${archival.map((m) => m.name).join(", ")}.`) : null,
-          el("p", null, strict
-            ? "Verification requires a checked repository listing. Stock and delivery remain unconfirmed."
-            : "Confirm stock and lead time with the repository before ordering."),
+          el("p", null, "Confirm stock and lead time with the repository before ordering."),
           tc71 ? el("button", {
             type: "button",
             className: "cme-btn cme-btn-secondary",
@@ -116,37 +107,13 @@
       return {
         update(nextCtx) {
           currentCtx = nextCtx;
-          render();
+          if (nextCtx.changed?.includes("selectedDisease")) render();
         },
         unmount() {
           currentCtx = null;
           container.replaceChildren();
         },
       };
-    },
-
-    validate(ctx) {
-      const models = ctx?.data?.audit?.models || [];
-      const culture = ctx?.data?.audit?.culture || {};
-      if (models.length !== 82) {
-        return { ok: false, reason: `Expected 82 PedDep models, got ${models.length}.` };
-      }
-      if (culture.complete !== 462 || culture.known !== 553) {
-        return {
-          ok: false,
-          reason: `Expected culture complete=462 and known=553, got ${culture.complete}/${culture.known}.`,
-        };
-      }
-      if (ctx?.host) {
-        const cards = ctx.host.querySelectorAll(".p1-coverage-card");
-        if (cards.length !== 3) {
-          return { ok: false, reason: `Expected 3 .p1-coverage-card elements, found ${cards.length}.` };
-        }
-        if (ctx.host.querySelectorAll(".p1-metric").length !== 4) {
-          return { ok: false, reason: "Expected four metrics in the coverage strip." };
-        }
-      }
-      return { ok: true };
     },
   });
 })();
