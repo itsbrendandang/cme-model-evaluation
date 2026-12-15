@@ -1,6 +1,6 @@
 /* Prototype 4: Screening & Maps
- * Calm flat white SaaS workspace, pure #FFFFFF SVG projection frame,
- * crisp 1px hairlines, and exact preservation of SIGNED_PALETTE heat-cell fills.
+ * Calm flat white workspace, pure #FFFFFF SVG map frame, crisp 1px hairlines,
+ * and one clinical blue ramp (set inline by the features) for both heat tables and the 3D organs.
  * Strictly scoped under .proto-p4_discovery_studio and .cme-feat-p4-*
  */
 
@@ -55,8 +55,8 @@
 
 .proto-p4_discovery_studio .cme-proto-hero .cme-proto-title {
   color: var(--p4-ink);
-  font-size: var(--p4-text-heading);
-  line-height: 1.18;
+  font-size: 24px;
+  line-height: 1.25;
   font-weight: 600;
   letter-spacing: -0.025em;
 }
@@ -224,8 +224,17 @@
   box-shadow: none;
 }
 
-.proto-p4_discovery_studio .p4-search-input {
-  min-width: 220px;
+.proto-p4_discovery_studio .p4-toolbar .p4-control input[type="search"] {
+  width: 240px;
+  max-width: 100%;
+}
+
+.cme-feat-p4-dependency-map .p4-toolbar .p4-control input[type="search"] {
+  width: 340px;
+}
+
+.proto-p4_discovery_studio .p4-toolbar .p4-toggle-label {
+  min-height: 36px;
 }
 
 .proto-p4_discovery_studio .p4-toggle-label {
@@ -295,8 +304,8 @@
 }
 
 .cme-feat-p4-metastasis-tropism .p4-cancer-switcher .p4-control {
-  flex: 0 1 280px;
-  min-width: 220px;
+  flex: 0 1 220px;
+  min-width: 200px;
 }
 
 .proto-p4_discovery_studio .p4-cancer-select {
@@ -307,9 +316,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex: 1 1 360px;
   min-width: 0;
+  min-height: 36px;
 }
 
 .proto-p4_discovery_studio .p4-quick-pill {
@@ -318,12 +328,13 @@
   border-radius: 999px;
   border: 1px solid var(--p4-border);
   background: var(--p4-surface);
-  padding: 5px 11px;
-  font-size: 12.5px;
+  padding: 5px 9px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.3;
   color: var(--p4-ink-secondary);
   cursor: pointer;
+  white-space: nowrap;
   transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
 }
 
@@ -352,11 +363,16 @@
 }
 
 .proto-p4_discovery_studio .p4-brief-note {
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--p4-ink-secondary);
   margin: 0;
   line-height: 1.5;
-  max-width: 88ch;
+  max-width: 96ch;
+}
+
+.proto-p4_discovery_studio .p4-brief-note strong {
+  color: var(--p4-ink);
+  font-weight: 600;
 }
 
 .proto-p4_discovery_studio .p4-source-grid {
@@ -463,9 +479,10 @@
 .proto-p4_discovery_studio .p4-legend-note,
 .proto-p4_discovery_studio .p4-legend-disclosure {
   margin: 0;
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.5;
-  color: var(--p4-muted);
+  color: #4B5563;
+  max-width: 110ch;
 }
 
 .proto-p4_discovery_studio .p4-reading-guide {
@@ -481,25 +498,59 @@
   color: var(--p4-accent);
 }
 
-.proto-p4_discovery_studio .p4-legend-steps {
+.proto-p4_discovery_studio .p4-scale {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px 12px;
   flex-wrap: wrap;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-scale-end {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--p4-ink);
+  white-space: nowrap;
+}
+
+.proto-p4_discovery_studio .p4-legend-steps {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  flex: 1 1 420px;
+  min-width: 0;
+  border: 1px solid rgba(15, 41, 66, 0.2);
+  border-radius: 8px;
+  overflow: hidden;
 }
 
 .proto-p4_discovery_studio .p4-legend-step {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  border-radius: 6px;
+  justify-content: center;
+  gap: 1px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 5px 6px;
   font-size: 11.5px;
-  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
   font-variant-numeric: tabular-nums;
-  border: 1px solid rgba(17, 24, 39, 0.12);
-  white-space: nowrap;
-  max-width: 100%;
+}
+
+.proto-p4_discovery_studio .p4-legend-step + .p4-legend-step {
+  border-left: 1px solid rgba(15, 41, 66, 0.14);
+}
+
+.proto-p4_discovery_studio .p4-legend-step strong {
+  font-weight: 600;
+}
+
+.proto-p4_discovery_studio .p4-legend-range {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.92;
 }
 
 /* 5. Scroll Hint & Scrollable Matrix / Table Containers */
@@ -531,6 +582,10 @@
   border-radius: 10px;
   background: var(--p4-surface);
   position: relative;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-table-scroll {
+  max-height: none;
 }
 
 .proto-p4_discovery_studio .p4-table-scroll:focus-visible,
@@ -607,9 +662,20 @@
   border-bottom: 1px solid var(--p4-border);
 }
 
-.proto-p4_discovery_studio .p4-drug-col-head {
+.proto-p4_discovery_studio .p4-drug-table thead th.p4-drug-col-head {
   text-align: center;
-  min-width: 72px;
+  vertical-align: bottom;
+  min-width: 0;
+  padding: 8px 2px 7px;
+}
+
+/* Upright column labels keep all 25 drug columns narrow enough to compare at a glance. */
+.proto-p4_discovery_studio .p4-drug-col-label {
+  display: inline-block;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  line-height: 1.2;
 }
 
 .proto-p4_discovery_studio .p4-met-table th:first-child,
@@ -627,6 +693,40 @@
 .proto-p4_discovery_studio thead .p4-sticky-col {
   z-index: 4;
   background: var(--p4-surface-subtle);
+}
+
+.proto-p4_discovery_studio .p4-met-table th.p4-sticky-col,
+.proto-p4_discovery_studio .p4-drug-table th.p4-sticky-col {
+  text-align: left;
+}
+
+.proto-p4_discovery_studio .p4-met-table tbody th.p4-sticky-col,
+.proto-p4_discovery_studio .p4-drug-table tbody th.p4-sticky-col {
+  white-space: normal;
+  padding: 4px 6px;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-met-table tbody th.p4-sticky-col {
+  max-width: 190px;
+}
+
+.cme-feat-p4-drug-heatmap .p4-drug-table tbody th.p4-sticky-col {
+  min-width: 170px;
+  max-width: 210px;
+}
+
+.proto-p4_discovery_studio .p4-met-table thead th {
+  text-align: center;
+  padding: 8px 6px;
+}
+
+.proto-p4_discovery_studio .p4-met-table thead th.is-sorted {
+  color: var(--p4-accent-hover);
+  box-shadow: inset 0 -2px 0 var(--p4-accent);
+}
+
+.proto-p4_discovery_studio .p4-met-table thead th.is-sorted::after {
+  content: " ↓";
 }
 
 .proto-p4_discovery_studio .p4-nlines-cell {
@@ -652,9 +752,16 @@
   cursor: pointer;
 }
 
+.proto-p4_discovery_studio .p4-row-btn {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 3px 8px;
+  font-size: inherit;
+  line-height: 1.35;
+}
+
 .proto-p4_discovery_studio .p4-row-label {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .proto-p4_discovery_studio .p4-row-pill {
@@ -694,13 +801,21 @@
 }
 
 .cme-feat-p4-metastasis-tropism .p4-met-table td.p4-heat-cell {
-  padding: 6px 8px;
+  padding: 5px 6px;
+  min-width: 58px;
   border-bottom: 1px solid var(--p4-surface);
   border-right: 1px solid var(--p4-surface);
+  box-shadow: inset 0 0 0 1px rgba(15, 41, 66, 0.05);
+}
+
+.proto-p4_discovery_studio .p4-met-table td.p4-nlines-cell {
+  text-align: center;
+  padding: 5px 8px;
 }
 
 .cme-feat-p4-drug-heatmap .p4-drug-table td.p4-heat-cell {
-  padding: 3px;
+  min-width: 0;
+  padding: 2px;
   border-bottom: 1px solid var(--p4-border-subtle);
   border-right: 1px solid var(--p4-surface);
   border-radius: 0;
@@ -730,8 +845,8 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-width: 58px;
-  padding: 6px 5px;
+  min-width: 46px;
+  padding: 7px 3px;
   border: 1px solid transparent;
   border-radius: 5px;
   color: inherit;
@@ -743,8 +858,12 @@
   cursor: pointer;
 }
 
+.proto-p4_discovery_studio .p4-cell-btn {
+  box-shadow: inset 0 0 0 1px rgba(15, 41, 66, 0.08);
+}
+
 .proto-p4_discovery_studio .p4-cell-btn:hover {
-  border-color: rgba(17, 24, 39, 0.45);
+  border-color: var(--p4-ink);
 }
 
 .proto-p4_discovery_studio .p4-cell-btn:focus-visible {
@@ -755,9 +874,9 @@
 .proto-p4_discovery_studio .p4-cell-btn.is-selected-cell,
 .cme-feat-p4-drug-heatmap .p4-cell-btn.is-selected,
 .cme-feat-p4-drug-heatmap .p4-heat-cell.is-cell-selected .p4-cell-btn {
-  outline: 2px solid var(--p4-ink);
+  outline: 2.5px solid #F59E0B;
   outline-offset: -1px;
-  box-shadow: inset 0 0 0 1.5px var(--p4-surface);
+  box-shadow: inset 0 0 0 2px var(--p4-surface);
   font-weight: 700;
 }
 
@@ -837,9 +956,16 @@
   min-width: 0;
 }
 
+.proto-p4_discovery_studio .p4-drug-quick-rank {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
 .proto-p4_discovery_studio .p4-drug-quick-btn {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   border-radius: 999px;
   border: 1px solid var(--p4-border);
   background: var(--p4-surface);
@@ -922,11 +1048,33 @@
 }
 
 .proto-p4_discovery_studio .p4-organ3d-stage {
-  border: 1px solid var(--p4-border-subtle);
+  position: relative;
+  border: 1px solid var(--p4-border);
   border-radius: 8px;
   background: var(--p4-surface);
   overflow: hidden;
   min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-hint {
+  position: absolute;
+  left: 8px;
+  bottom: 7px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--p4-border);
+  font-size: 11px;
+  font-weight: 500;
+  color: #4B5563;
+  pointer-events: none;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--p4-muted);
+  margin-right: 2px;
 }
 
 .proto-p4_discovery_studio .p4-organ3d-canvas {
@@ -963,18 +1111,29 @@
 }
 
 .proto-p4_discovery_studio .p4-organ3d-btn {
-  padding: 3px 8px;
+  min-height: 26px;
+  padding: 3px 9px;
   font-size: 11.5px;
   font-weight: 600;
   border: 1px solid var(--p4-border);
   border-radius: 6px;
-  background: var(--p4-surface-subtle);
+  background: var(--p4-surface);
   color: var(--p4-ink-secondary);
   cursor: pointer;
 }
 
+.proto-p4_discovery_studio .p4-organ3d-btn[aria-pressed="true"] {
+  background: var(--p4-accent-soft);
+  border-color: #BFDBFE;
+  color: var(--p4-accent-hover);
+}
+
+.proto-p4_discovery_studio .p4-organ3d-reset {
+  margin-left: 4px;
+}
+
 .proto-p4_discovery_studio .p4-organ3d-btn:hover {
-  background: var(--p4-surface);
+  background: var(--p4-surface-subtle);
   border-color: #D1D5DB;
   color: var(--p4-ink);
 }
@@ -992,6 +1151,7 @@
 .proto-p4_discovery_studio .p4-organ3d-pills {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 5px;
   min-width: 0;
 }
@@ -1000,7 +1160,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 9px;
+  min-height: 26px;
+  padding: 3px 8px;
   border-radius: 999px;
   border: 1px solid var(--p4-border);
   background: var(--p4-surface);
@@ -1030,10 +1191,10 @@
 
 .proto-p4_discovery_studio .p4-organ3d-swatch {
   display: inline-block;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  border: 1px solid rgba(15, 41, 66, 0.22);
+  border: 1px solid rgba(15, 41, 66, 0.35);
   flex: none;
 }
 
@@ -1041,9 +1202,13 @@
   border-color: rgba(255, 255, 255, 0.7);
 }
 
+.proto-p4_discovery_studio .p4-organ3d-readout strong {
+  font-weight: 600;
+}
+
 .proto-p4_discovery_studio .p4-organ3d-readout {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 12.5px;
+  font-weight: 400;
   line-height: 1.4;
   color: var(--p4-ink);
   background: var(--p4-surface-subtle);
@@ -1055,9 +1220,11 @@
 
 .proto-p4_discovery_studio .p4-organ3d-credit {
   margin: 0;
-  font-size: 11px;
-  line-height: 1.4;
-  color: var(--p4-muted);
+  padding-top: 8px;
+  border-top: 1px solid var(--p4-border-subtle);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #4B5563;
 }
 
 .proto-p4_discovery_studio .p4-organ-bars {
@@ -1066,17 +1233,25 @@
   min-width: 0;
 }
 
+.proto-p4_discovery_studio .p4-organ-bars-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--p4-ink);
+}
+
 .proto-p4_discovery_studio .p4-organ-axis {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  font-family: var(--p4-font-sans);
-  font-size: 11px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 4px;
+  font-size: 10.5px;
   color: var(--p4-muted);
-  padding-bottom: 5px;
-  border-bottom: 1px solid var(--p4-border-subtle);
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.proto-p4_discovery_studio .p4-organ-axis span:last-child {
+  text-align: right;
 }
 
 .proto-p4_discovery_studio .p4-organ-bar-row {
@@ -1089,8 +1264,12 @@
 }
 
 .proto-p4_discovery_studio .p4-met-inspector .p4-organ-bar-row {
-  grid-template-columns: minmax(90px, 118px) minmax(0, 1fr) auto;
+  grid-template-columns: 100px minmax(0, 1fr) 52px;
   gap: 8px;
+}
+
+.proto-p4_discovery_studio .p4-organ-bar-val {
+  text-align: right;
 }
 
 .proto-p4_discovery_studio .p4-organ-bar-row.is-all5 {
@@ -1113,10 +1292,22 @@
 }
 
 .proto-p4_discovery_studio .p4-organ-track {
-  height: 9px;
-  background: var(--p4-border-subtle);
+  position: relative;
+  height: 10px;
+  background: #EEF1F4;
   border-radius: 999px;
   overflow: hidden;
+}
+
+/* Marks the -2 high-spread cutoff at the middle of the -4 to 0 track. */
+.proto-p4_discovery_studio .p4-organ-track::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1.5px;
+  background: rgba(17, 24, 39, 0.45);
 }
 
 .proto-p4_discovery_studio .p4-organ-fill {
@@ -1124,6 +1315,7 @@
   height: 100%;
   border-radius: 999px;
   background: #2E6BA8;
+  border: 1px solid rgba(15, 41, 66, 0.25);
   transition: width 160ms ease;
 }
 
@@ -1181,6 +1373,11 @@
   overflow-wrap: anywhere;
 }
 
+.proto-p4_discovery_studio .p4-dep-coverage-text strong {
+  color: var(--p4-ink);
+  font-weight: 600;
+}
+
 .proto-p4_discovery_studio .p4-dep-coverage-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1190,24 +1387,27 @@
 }
 
 .proto-p4_discovery_studio .p4-cohort-toggle {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   flex-wrap: wrap;
+  padding: 3px;
+  background: #F3F4F6;
+  border-radius: 10px;
 }
 
 .proto-p4_discovery_studio .p4-cohort-btn {
-  background: var(--p4-surface);
-  border: 1px solid var(--p4-border);
+  background: transparent;
+  border: 1px solid transparent;
   color: var(--p4-ink-secondary);
-  font-size: 12px;
-  padding: 5px 11px;
-  border-radius: 8px;
+  font-size: 12.5px;
+  padding: 5px 12px;
+  border-radius: 7px;
+  cursor: pointer;
 }
 
 .proto-p4_discovery_studio .p4-cohort-btn:hover {
-  background: var(--p4-surface-subtle);
-  border-color: #D1D5DB;
+  background: rgba(255, 255, 255, 0.7);
   color: var(--p4-ink);
 }
 
@@ -1251,9 +1451,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
-  font-family: var(--p4-font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   list-style: none;
+}
+
+.proto-p4_discovery_studio .p4-archival-head strong {
+  font-weight: 500;
+  flex: 1 1 320px;
 }
 
 .proto-p4_discovery_studio .p4-archival-chip {
@@ -1262,7 +1466,7 @@
   border: 1px solid var(--p4-border);
   border-radius: 7px;
   padding: 4px 9px;
-  font-size: 11.5px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -1290,6 +1494,13 @@
   gap: 6px;
   align-items: center;
   min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-chips-label {
+  flex: 1 1 100%;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--p4-ink-secondary);
 }
 
 .proto-p4_discovery_studio .p4-lineage-chip {
@@ -1327,8 +1538,8 @@
 
 .proto-p4_discovery_studio .p4-chip-swatch {
   display: inline-block;
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   flex: none;
   border: 1px solid rgba(17, 24, 39, 0.22);
@@ -1358,7 +1569,11 @@ Pure #FFFFFF SVG Canvas & Interactive Points */
 }
 
 .proto-p4_discovery_studio .p4-umap-workspace {
-  grid-template-columns: minmax(0, 1.85fr) minmax(270px, 315px);
+  grid-template-columns: minmax(0, 1.85fr) minmax(260px, 300px);
+}
+
+.proto-p4_discovery_studio .p4-drug-workspace {
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 290px);
 }
 
 .proto-p4_discovery_studio .p4-umap-plotbar {
@@ -1374,8 +1589,8 @@ Pure #FFFFFF SVG Canvas & Interactive Points */
 }
 
 .proto-p4_discovery_studio .p4-umap-peek {
-  font-size: 12.5px;
-  color: var(--p4-ink-secondary);
+  font-size: 12px;
+  color: var(--p4-muted);
   font-variant-numeric: tabular-nums;
   flex: 1 1 240px;
   min-width: 0;
@@ -1465,19 +1680,74 @@ Pure #FFFFFF SVG Canvas & Interactive Points */
 
 .proto-p4_discovery_studio .p4-umap-svg.is-zoomed {
   cursor: grab;
+  touch-action: none;
 }
 
-.proto-p4_discovery_studio .p4-umap-svg.is-zoomed:active {
+.proto-p4_discovery_studio .p4-umap-svg.is-zoomed:active,
+.proto-p4_discovery_studio .p4-umap-svg.is-dragging {
   cursor: grabbing;
 }
 
-.proto-p4_discovery_studio .p4-umap-svg > rect:first-of-type {
-  fill: var(--p4-surface);
-  stroke: var(--p4-border);
+.proto-p4_discovery_studio .p4-umap-svg.is-dragging .p4-umap-dot {
+  pointer-events: none;
 }
 
-.proto-p4_discovery_studio .p4-umap-svg > line {
-  stroke: var(--p4-border);
+.proto-p4_discovery_studio .p4-umap-svg text {
+  font-family: var(--p4-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-p4_discovery_studio .p4-umap-stage {
+  position: relative;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-umap-tip {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  gap: 1px;
+  width: max-content;
+  max-width: min(260px, 80%);
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #111827;
+  color: #FFFFFF;
+  font-size: 12px;
+  line-height: 1.35;
+  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.22);
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 14px));
+}
+
+.proto-p4_discovery_studio .p4-umap-tip.is-below {
+  transform: translate(-50%, 16px);
+}
+
+.proto-p4_discovery_studio .p4-umap-tip.is-start {
+  transform: translate(-12px, calc(-100% - 14px));
+}
+
+.proto-p4_discovery_studio .p4-umap-tip.is-end {
+  transform: translate(calc(-100% + 12px), calc(-100% - 14px));
+}
+
+.proto-p4_discovery_studio .p4-umap-tip.is-below.is-start {
+  transform: translate(-12px, 16px);
+}
+
+.proto-p4_discovery_studio .p4-umap-tip.is-below.is-end {
+  transform: translate(calc(-100% + 12px), 16px);
+}
+
+.proto-p4_discovery_studio .p4-umap-tip strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.proto-p4_discovery_studio .p4-umap-tip-meta {
+  color: #CBD5E1;
+  font-size: 11.5px;
 }
 
 .proto-p4_discovery_studio .p4-umap-dot {
@@ -1486,8 +1756,10 @@ Pure #FFFFFF SVG Canvas & Interactive Points */
 }
 
 .proto-p4_discovery_studio .p4-umap-dot:hover {
-  stroke-width: 2.4;
-  opacity: 1;
+  stroke: var(--p4-ink);
+  stroke-width: 2.2;
+  stroke-opacity: 1;
+  fill-opacity: 1;
 }
 
 .proto-p4_discovery_studio .p4-umap-dot:focus-visible {
@@ -1553,6 +1825,23 @@ Pure #FFFFFF SVG Canvas & Interactive Points */
   border-radius: 50%;
   background: transparent;
   border: 2.4px solid var(--p4-accent);
+  display: inline-block;
+}
+
+.proto-p4_discovery_studio .p4-key-lineage {
+  width: 26px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+  background: linear-gradient(to right, #0072B2 0 25%, #D55E00 25% 50%, #009E73 50% 75%, #CC79A7 75% 100%);
+}
+
+.proto-p4_discovery_studio .p4-key-disease {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #8a9992;
+  border: 2px solid var(--p4-accent);
   display: inline-block;
 }
 
@@ -1650,7 +1939,46 @@ Pure #FFFFFF SVG Canvas & Interactive Points */
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--p4-muted);
+  color: #4B5563;
+}
+
+.proto-p4_discovery_studio .p4-inspector-empty p {
+  margin: 6px 0 0;
+}
+
+.proto-p4_discovery_studio .p4-kv-grid.p4-kv-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  background: var(--p4-surface);
+  border-radius: 8px;
+  padding: 2px 11px;
+}
+
+.proto-p4_discovery_studio .p4-kv-list .p4-kv-item {
+  grid-template-columns: minmax(84px, 0.8fr) minmax(0, 1.6fr);
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.proto-p4_discovery_studio .p4-kv-list .p4-kv-item + .p4-kv-item {
+  border-top: 1px solid var(--p4-border-subtle);
+}
+
+.proto-p4_discovery_studio .p4-kv-list .p4-kv-item strong {
+  font-weight: 600;
+}
+
+.proto-p4_discovery_studio .p4-kv-list .p4-chip-swatch {
+  margin-right: 6px;
+}
+
+.proto-p4_discovery_studio .p4-inspector-actions .cme-btn:focus-visible,
+.proto-p4_discovery_studio .p4-empty-notice .cme-btn:focus-visible {
+  outline: 2px solid var(--p4-accent);
+  outline-offset: 2px;
 }
 
 .proto-p4_discovery_studio .p4-kv-grid {
@@ -1688,11 +2016,20 @@ Pure #FFFFFF SVG Canvas & Interactive Points */
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
-  border: 1px solid rgba(17, 24, 39, 0.12);
+  border: 1px solid rgba(15, 41, 66, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-p4_discovery_studio .p4-organ-fill,
+  .proto-p4_discovery_studio .p4-umap-dot,
+  .proto-p4_discovery_studio .p4-quick-pill,
+  .proto-p4_discovery_studio .p4-drug-quick-btn {
+    transition: none;
+  }
 }
 
 /* 14. Responsive Breakpoints (100% scoped, covers 320px phones & 200% zoom at 1280px = 640px) */
@@ -1715,11 +2052,16 @@ Pure #FFFFFF SVG Canvas & Interactive Points */
   .cme-feat-p4-drug-heatmap .p4-drug-workspace .p4-inspector-card {
     position: static;
   }
+
+  /* On narrow screens the 3D organ map leads and the full table follows. */
+  .cme-feat-p4-metastasis-tropism .p4-met-inspector {
+    order: -1;
+  }
 }
 
 @media (max-width: 680px) {
   .proto-p4_discovery_studio .cme-proto-hero .cme-proto-title {
-    font-size: 26px;
+    font-size: 22px;
   }
 
   .proto-p4_discovery_studio .p4-module,
@@ -1769,18 +2111,56 @@ Pure #FFFFFF SVG Canvas & Interactive Points */
     max-width: 100%;
   }
 
-  .proto-p4_discovery_studio .p4-legend-step {
-    white-space: normal;
-    word-break: break-word;
-  }
-  .proto-p4_discovery_studio .p4-organ-axis {
-    flex-wrap: wrap;
+  .proto-p4_discovery_studio .p4-legend-steps {
+    flex: 1 1 100%;
+    order: 3;
   }
 
-  .proto-p4_discovery_studio .p4-organ-bar-row,
-  .proto-p4_discovery_studio .p4-met-inspector .p4-organ-bar-row {
+  .proto-p4_discovery_studio .p4-scale {
+    justify-content: space-between;
+  }
+
+  .proto-p4_discovery_studio .p4-legend-step {
+    padding: 5px 3px;
+    font-size: 10.5px;
+    overflow-wrap: anywhere;
+  }
+
+  .proto-p4_discovery_studio .p4-legend-range {
+    font-size: 10px;
+  }
+
+  .proto-p4_discovery_studio .p4-quick-pill {
+    padding: 7px 12px;
+  }
+
+  .proto-p4_discovery_studio .p4-scale-end {
+    font-size: 11px;
+  }
+
+  .proto-p4_discovery_studio .p4-toolbar .p4-control input[type="search"],
+  .cme-feat-p4-dependency-map .p4-toolbar .p4-control input[type="search"] {
+    width: 100%;
+  }
+
+  .proto-p4_discovery_studio .p4-toolbar .p4-control {
     grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
+  }
+
+  .cme-feat-p4-drug-heatmap .p4-drug-table tbody th.p4-sticky-col {
+    min-width: 124px;
+  }
+
+  .proto-p4_discovery_studio .p4-zoom-btn,
+  .proto-p4_discovery_studio .p4-organ3d-btn,
+  .proto-p4_discovery_studio .p4-organ3d-pill {
+    min-height: 34px;
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .proto-p4_discovery_studio .p4-umap-canvas-wrap {
+    padding: 6px;
   }
 
   .proto-p4_discovery_studio .p4-toolbar-count,

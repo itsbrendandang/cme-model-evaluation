@@ -27,39 +27,40 @@
 
   function buildKpiCard(ui, label, value, detail) {
     return ui.el("div", {className: "p5-kpi-card"},
-      ui.el("div", {className: "p5-kpi-value"}, value),
-      ui.el("div", {className: "p5-kpi-label"}, label),
-      ui.el("div", {className: "p5-kpi-sub"}, detail)
+      ui.el("dt", {className: "p5-kpi-label"}, label),
+      ui.el("dd", {className: "p5-kpi-value"}, value),
+      ui.el("dd", {className: "p5-kpi-sub"}, detail)
     );
   }
 
   function renderBibliographyItems(ui, listEl, statusEl, allRows, query) {
-    const matches = filterReferences(allRows, query);
+    const term = String(query || "").trim();
+    const matches = filterReferences(allRows, term);
     if (statusEl) {
-      statusEl.textContent = query.trim()
-        ? `Showing ${matches.length} of ${allRows.length} matching PedDep 2021 works`
-        : `Showing all ${allRows.length} indexed PedDep 2021 works`;
+      statusEl.textContent = term
+        ? `${matches.length} of ${allRows.length} references match “${term}”.`
+        : `Showing all ${allRows.length} references.`;
     }
     if (!matches.length) {
       listEl.replaceChildren(
-        ui.el("li", {className: "p5-bib-item p5-bib-empty"}, "No references matched your filter.")
+        ui.el("li", {className: "p5-bib-item p5-bib-empty"},
+          "No reference matches. Try an author surname, a word from the title, a journal or a year.")
       );
       return;
     }
     listEl.replaceChildren(...matches.map((row) => {
-      const linkNode = isSafeHttpUrl(row.url)
-        ? ui.link("DOI ↗", row.url)
-        : ui.badge("DOI unavailable", "unknown");
-      return ui.el("li", {
-        className: "p5-bib-item",
-        value: Number.isFinite(row.number) ? String(row.number) : undefined,
-      },
-      ui.el("div", {className: "p5-bib-item-meta"},
-        ui.badge(`Journal #${row.number}`, "info"),
-        ui.badge(`PMC #${row.pmc || row.number}`, "unknown"),
-        linkNode
-      ),
-      ui.el("span", {className: "p5-bib-citation"}, row.citation || "Untitled reference")
+      const number = Number.isFinite(row.number) ? row.number : null;
+      const pmcDiffers = row.pmc && String(row.pmc) !== String(row.number);
+      return ui.el("li", {className: "p5-bib-item"},
+        ui.el("span", {className: "p5-bib-number"}, number === null ? "–" : `${number}.`),
+        ui.el("span", {className: "p5-bib-citation"},
+          row.citation || "Untitled reference",
+          pmcDiffers ? ui.el("span", {className: "p5-bib-pmc"}, ` (no. ${row.pmc} in the PMC copy)`) : null,
+          " ",
+          isSafeHttpUrl(row.url)
+            ? ui.link(`Open reference${number === null ? "" : ` ${number}`} ↗`, row.url)
+            : ui.el("span", {className: "p5-bib-pmc"}, "No link available")
+        )
       );
     }));
   }
@@ -67,60 +68,66 @@
   CME.registerFeature({
     id: FEATURE_ID,
     prototype: "p5_local_copilot_hub",
-    title: "Platform Snapshot & Bibliography",
+    title: "Data at a glance",
     slot: "summary",
 
     mount(container, ctx) {
       const {ui, data} = ctx;
+      const count = (n) => (Number(n) || 0).toLocaleString("en-US");
       const refs = Array.isArray(data?.references?.rows) ? data.references.rows : [];
       const models = data?.embedding?.models?.length ?? 0;
+      const tissues = data?.embedding?.lineageCounts?.length ?? 0;
       const culture = data?.formats?.overall || data?.audit?.culture;
       const culturePct = culture?.known ? `${ui.formatNum(100 * culture.complete / culture.known, 1)}%` : "—";
       const drugs = data?.screening?.drugs?.length ?? 0;
       const diseaseGroups = data?.screening?.rows?.length ?? 0;
       const media = data?.mediaMatrix?.rows?.length ?? 0;
-      const externalCountEl = ui.el("span", {className: "p5-ext-counter"});
-      const privacyBannerEl = ui.el("p", {className: "p5-privacy-banner", role: "status"});
+      const reagentRows = data?.mediaComposition?.rows?.length ?? 0;
+      const privacyBannerEl = ui.el("p", {className: "p5-privacy-banner"});
 
       function showTelemetry(t) {
         const extCount = Number(t?.externalCalls) || 0;
-        externalCountEl.textContent = `${extCount} external calls`;
-        privacyBannerEl.textContent = `External network calls: ${extCount} · Local tool calls: ${Number(t?.queryCount) || 0}` +
-          ` · Rows scanned: ${(Number(t?.totalRowsScanned) || 0).toLocaleString()}`;
+        const lookups = Number(t?.queryCount) || 0;
+        privacyBannerEl.replaceChildren(
+          ui.el("strong", null, "Everything on this page is computed in your browser."),
+          ` External network requests: ${count(extCount)} · local data lookups: ${count(lookups)} · rows read: ${count(t?.totalRowsScanned)}`
+        );
       }
 
       const searchId = ctx.uid("bib-search");
-      const searchLabel = `Filter ${refs.length} PedDep 2021 references`;
       const bibStatusEl = ui.el("p", {className: "p5-bib-status", role: "status"});
-      const bibListEl = ui.el("ol", {className: "p5-bib-list"});
+      const bibListEl = ui.el("ol", {className: "p5-bib-list", tabindex: "0", "aria-label": "References"});
       renderBibliographyItems(ui, bibListEl, bibStatusEl, refs, "");
 
-      container.replaceChildren(ui.el("section", {className: "p5-tool-inspector"},
-        ui.el("div", {className: "p5-kpi-row", "aria-label": "Platform snapshot"},
-          buildKpiCard(ui, "DepMap 26Q1 Models", models > 1180 ? "1,180+" : models.toLocaleString(),
-            `${models.toLocaleString()} projected models`),
-          buildKpiCard(ui, "Culture Expansion", culturePct,
-            culture ? `${culture.complete}/${culture.known} known catalog outcomes` : "Catalog outcomes unavailable"),
-          buildKpiCard(ui, "GDSC2 Drug Screen", `${drugs} × ${diseaseGroups}`, "Drugs × disease groups · predicted"),
-          buildKpiCard(ui, "Media SOPs", String(media), externalCountEl)
+      container.replaceChildren(ui.el("section", {className: "p5-tool-inspector", "aria-label": "Data at a glance"},
+        ui.el("dl", {className: "p5-kpi-row"},
+          buildKpiCard(ui, "Cancer cell models on the map", count(models),
+            `DepMap 26Q1 release${tissues ? ` · ${tissues} tissue types` : ""}`),
+          buildKpiCard(ui, "Patient-sample cultures that expanded", culturePct,
+            culture ? `${count(culture.complete)} of ${count(culture.known)} with a known outcome` : "Catalog outcomes unavailable"),
+          buildKpiCard(ui, "Drugs with predicted sensitivity", count(drugs),
+            `for ${diseaseGroups} cancer types · computer predictions`),
+          buildKpiCard(ui, "Culture media recipes", count(media),
+            `${count(reagentRows)} reagent entries with supplier details`)
         ),
         privacyBannerEl,
         ui.el("details", {className: "p5-bib-details"},
-          ui.el("summary", null, `PedDep 2021 bibliography · ${refs.length} works`),
+          ui.el("summary", null, `Reference list of the pediatric cell-line study (Dharia et al. 2021) · ${refs.length} works`),
           ui.el("div", {className: "p5-bib-content"},
             ui.el("div", {className: "p5-bib-controls"},
-              ui.el("label", {htmlFor: searchId, className: "p5-search-label"}, searchLabel),
+              ui.el("label", {htmlFor: searchId, className: "p5-search-label"}, `Search the ${refs.length} references`),
               ui.el("input", {
                 id: searchId,
                 type: "search",
-                placeholder: "Search author, title, PMC #, or DOI…",
+                autocomplete: "off",
+                placeholder: "Author, title word, journal or year",
                 onInput: (ev) => renderBibliographyItems(ui, bibListEl, bibStatusEl, refs, ev.target.value),
               })
             ),
             ui.el("p", {className: "p5-bib-note"},
-              "Follows the ",
-              ui.link("Nature Genetics journal numbering", NATURE_REFS_URL),
-              ". PMC entries 24 and 27 cite the same Dempster et al. preprint."
+              "Numbered as in the ",
+              ui.link("Nature Genetics article ↗", NATURE_REFS_URL),
+              ". The PubMed Central (PMC) copy numbers some entries differently; that number is shown where it differs."
             ),
             bibStatusEl,
             bibListEl

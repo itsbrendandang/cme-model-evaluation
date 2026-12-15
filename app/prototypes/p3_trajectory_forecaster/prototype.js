@@ -11,19 +11,20 @@
     shortLabel: "Culture & Timelines",
     name: "Culture Outcomes & Timelines",
     tagline:
-      "Review lab observations, workflow records, and public releases for a research model.",
+      "How patient-derived cancer models are grown: how often each culture format reaches full expansion, what goes into the growth media, and how one model's milestones are documented.",
     layout: "stacked",
+    // Real catalog and recipe data come first; the timeline opens on fictional example data.
     slots: [
-      { id: "primary", label: "Model Timeline & Evidence" },
-      { id: "summary", label: "Catalog Totals & Expansion Baseline" },
-      { id: "secondary", label: "Culture Media & Research Methods" },
+      { id: "summary", label: "Culture outcomes by format" },
+      { id: "secondary", label: "Growth media recipes" },
+      { id: "primary", label: "Model derivation timeline" },
     ],
     defaultFeatures: [
       { slot: "summary", featureId: "p3-culture-outcomes" },
-      { slot: "primary", featureId: "p3-svg-timeline" },
       { slot: "secondary", featureId: "p3-media-recommender" },
+      { slot: "primary", featureId: "p3-svg-timeline" },
     ],
     evidenceDisclaimer:
-      "Culture expansion baselines reflect verified direct-patient catalog records (462 / 553 = 83.5% known completion across 650 records, July 28, 2026 snapshot; excludes unverified samples that failed early growth), and media formulations derive from 24 public recipe SOPs (186 lines; media selection is confounded with tumor type). The timeline workspace opens with a fictional illustrative cohort (DEMO-EWING-01, DEMO-MB-02, DEMO-RMS-03) keeping lab observation, workflow ticket, and public release dates strictly separate; imported private timeline JSON stays locally in your browser.",
+      "Culture outcomes are verified catalog records of cultures grown directly from patient tissue (650 records, July 28, 2026 snapshot). The rate uses only the 553 records with a final outcome and cannot estimate the chance of success when starting from fresh tissue. Media recipes come from 24 public SOP sheets (186 recipe lines); the choice of medium is confounded with tumor type, so recipes alone do not show which medium works better. The timeline opens with three fictional example models (DEMO-EWING-01, DEMO-MB-02, DEMO-RMS-03) and keeps lab observations, workflow records and public releases on separate rows; a timeline you import or edit stays in this browser.",
   });
 })();

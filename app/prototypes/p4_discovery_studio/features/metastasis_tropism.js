@@ -150,23 +150,30 @@
 
   function buildLegend(ui) {
     const { el, formatNum } = ui;
-    const steps = el("div", { className: "p4-legend-steps" },
+    const steps = el("div", { className: "p4-legend-steps", role: "list" },
       ...CLINICAL_BLUE_RAMP.map(([bg, fg], idx) => {
         let cutoff;
-        if (idx === 0) cutoff = `< ${formatNum(MET_BREAKS[0], 2)}`;
-        else if (idx === MET_BREAKS.length) cutoff = `≥ ${formatNum(MET_BREAKS[idx - 1], 2)}`;
-        else cutoff = `${formatNum(MET_BREAKS[idx - 1], 2)} to ${formatNum(MET_BREAKS[idx], 2)}`;
+        if (idx === 0) cutoff = `below ${formatNum(MET_BREAKS[0], 1)}`;
+        else if (idx === MET_BREAKS.length) cutoff = `${formatNum(MET_BREAKS[idx - 1], 1)} or above`;
+        else cutoff = `${formatNum(MET_BREAKS[idx - 1], 1)} to ${formatNum(MET_BREAKS[idx], 1)}`;
         return el("span", {
           className: "p4-legend-step",
+          role: "listitem",
           style: { backgroundColor: bg, color: fg },
-        }, `${MET_TIER_NAMES[idx]} (${cutoff})`);
+        },
+        el("strong", null, MET_TIER_NAMES[idx]),
+        el("span", { className: "p4-legend-range" }, cutoff));
       })
     );
     return el("div", { className: "p4-legend", dataset: { p4MetLegend: "true" } },
-      el("p", { className: "p4-legend-disclosure" },
-        "Mouse metastasis strength (log₁₀ scale — closer to 0 means stronger organ spread; ≥ −2.00 marks high spread):"
+      el("div", { className: "p4-scale" },
+        el("span", { className: "p4-scale-end" }, "← Weaker spread"),
+        steps,
+        el("span", { className: "p4-scale-end" }, "Stronger spread →")
       ),
-      steps
+      el("p", { className: "p4-legend-disclosure" },
+        "Colour shows each group's average score (log₁₀ metastatic potential; darker blue = stronger spread). “% high” is the share of that group's cell lines scoring above −2, the MetMap cutoff for a metastatic line. The same colours are used on the 3D organ map."
+      )
     );
   }
 
@@ -229,21 +236,19 @@
       const pctWidth = Math.max(0, Math.min(100, ((val - (-4.0)) / 4.0) * 100));
       return el("div", { className: `p4-organ-bar-row${o.key === "all5" ? " is-all5" : ""}` },
         el("div", { className: "p4-organ-bar-label" },
-          el("strong", null, o.key === "all5" ? "All 5 organs" : o.label),
+          el("strong", null, o.label),
           el("span", { className: "p4-organ-bar-pct" }, `${pct}% high`)
         ),
         el("div", {
           className: "p4-organ-track",
           role: "img",
-          "aria-label": `${o.label}: mean log10 score ${formatNum(val, 2)}, ${pct}% reaching high spread`,
+          "aria-label": `${o.label}: average score ${formatNum(val, 2)}; ${pct}% of cell lines above the high-spread cutoff`,
         },
         el("span", {
           className: "p4-organ-fill",
           style: {
-            display: "block",
             width: `${pctWidth.toFixed(1)}%`,
             backgroundColor: step.bg,
-            border: "1px solid rgba(15, 41, 66, 0.16)",
           },
         })),
         el("div", { className: "p4-organ-bar-val" },
@@ -256,10 +261,15 @@
     });
 
     return el("div", { className: "p4-organ-bars" },
-      el("div", { className: "p4-organ-axis" },
-        el("span", null, "−4.00 (lowest)"),
-        el("span", null, "−2.00 (high spread cutoff)"),
-        el("span", null, "0.00 (strongest)")
+      el("p", { className: "p4-organ-bars-title" }, "Average score by organ"),
+      el("div", { className: "p4-organ-bar-row p4-organ-axis-row", "aria-hidden": "true" },
+        el("span"),
+        el("div", { className: "p4-organ-axis" },
+          el("span", null, "−4"),
+          el("span", null, "−2 (high)"),
+          el("span", null, "0")
+        ),
+        el("span")
       ),
       ...barRows
     );
@@ -295,6 +305,7 @@
       let showBodyShell = true;
       let selectedOrganKey = "";
       let activeOrganObserver = null;
+      let lastInspectorKey = null;
 
       let searchInputEl = null;
       let sortSelectEl = null;
@@ -322,7 +333,7 @@
       }
 
       function buildOrgan3DPanel(focusRow, focusDisease, heightPx = 250) {
-        const { el, badge, formatNum } = ctx.ui;
+        const { el, badge, link, formatNum } = ctx.ui;
         const prepared = getPreparedBundle(ctx.data?.organs3d);
         if (!prepared) return null;
 
@@ -339,13 +350,16 @@
           role: "img",
           style: { height: `${heightPx}px` },
           "aria-label": focusRow
-            ? `Interactive 3D HuBMAP reference organs colored by mouse MetMap 500 spread for ${focusRow.cancerType}. Drag or use arrow keys to rotate; click an organ pill or click an organ to inspect.`
-            : `Interactive 3D HuBMAP reference organs. ${focusDisease} is not documented in MetMap 500; drag or use arrow keys to rotate.`,
+            ? `3D map of five organs coloured by how strongly ${focusRow.cancerType} cell lines spread to each in mice (MetMap 500). Drag or use the arrow keys to rotate, R to reset. Use the organ buttons below to spotlight one organ.`
+            : `3D map of five reference organs. ${focusDisease} is not in MetMap 500, so the organs are not coloured. Drag or use the arrow keys to rotate.`,
         });
         stageWrap.appendChild(canvas);
+        stageWrap.appendChild(el("span", { className: "p4-organ3d-hint", "aria-hidden": "true" },
+          focusRow ? "Drag to rotate · Click an organ" : "Drag to rotate"));
 
         const readoutHost = el("div", { className: "p4-organ3d-readout", "aria-live": "polite" });
         const pillRefs = new Map();
+        const presetRefs = new Map();
 
         function organColorInfo(organKey) {
           if (!focusRow) {
@@ -361,8 +375,12 @@
           for (const [k, btn] of pillRefs.entries()) {
             btn.setAttribute("aria-pressed", String(selectedOrganKey === k));
           }
+          for (const [preset, btn] of presetRefs.entries()) {
+            const isActive = Math.abs(viewYaw - preset.yaw) < 0.001 && Math.abs(viewPitch - preset.pitch) < 0.001;
+            btn.setAttribute("aria-pressed", String(isActive));
+          }
           if (!focusRow) {
-            readoutHost.textContent = `${focusDisease}: Not documented in MetMap 500 (missing coverage is not zero).`;
+            readoutHost.textContent = `${focusDisease} is not in MetMap 500, so the organs are shown in grey. A gap in coverage is not a score of zero.`;
             return;
           }
           const target = selectedOrganKey
@@ -370,8 +388,11 @@
             : strongest.organ;
           const val = focusRow.potentials[target.key];
           const pct = focusRow.pctMet[target.key];
-          const prefix = selectedOrganKey ? "Selected organ" : "Strongest organ";
-          readoutHost.textContent = `${prefix}: ${target.label} · ${formatNum(val, 2)} log₁₀ · ${pct}% high spread · ${focusRow.nLines} cell lines tested`;
+          const prefix = selectedOrganKey ? "Selected organ" : "Strongest spread";
+          readoutHost.replaceChildren(
+            el("strong", null, `${prefix}: ${target.label}`),
+            ` · average score ${formatNum(val, 2)} · ${pct}% of the ${focusRow.nLines} cell lines tested show high spread`
+          );
         }
 
         function draw3D() {
@@ -528,7 +549,7 @@
                 y2,
                 avgZ: (z0 + z1 + z2) / 3,
                 fill: `rgba(${rCol},${gCol},${bCol},${alpha})`,
-                stroke: `rgba(${Math.max(0, rCol - 18)},${Math.max(0, gCol - 18)},${Math.max(0, bCol - 18)},${isDimmed ? 0.14 : 0.45})`,
+                stroke: `rgba(${Math.max(0, rCol - 52)},${Math.max(0, gCol - 40)},${Math.max(0, bCol - 24)},${isDimmed ? 0.14 : 0.6})`,
               });
             }
           }
@@ -646,6 +667,10 @@
             viewYaw = dragState.yaw + dx * 0.012;
             viewPitch = Math.max(-0.95, Math.min(0.95, dragState.pitch + dy * 0.01));
             scheduleDraw();
+            if (!dragState.synced) {
+              dragState.synced = true;
+              updateOrganReadoutAndPills();
+            }
           }
         });
         canvas.addEventListener("pointerup", (ev) => {
@@ -672,36 +697,34 @@
             }
           }
         });
+        canvas.addEventListener("pointercancel", () => {
+          dragState = null;
+        });
         canvas.addEventListener("keydown", (ev) => {
           if (ev.key === "ArrowLeft") {
-            ev.preventDefault();
             viewYaw -= 0.18;
-            draw3D();
           } else if (ev.key === "ArrowRight") {
-            ev.preventDefault();
             viewYaw += 0.18;
-            draw3D();
           } else if (ev.key === "ArrowUp") {
-            ev.preventDefault();
             viewPitch = Math.max(-0.95, viewPitch - 0.14);
-            draw3D();
           } else if (ev.key === "ArrowDown") {
-            ev.preventDefault();
             viewPitch = Math.min(0.95, viewPitch + 0.14);
-            draw3D();
           } else if (ev.key === "r" || ev.key === "R" || ev.key === "0") {
-            ev.preventDefault();
             viewYaw = DEFAULT_3D_YAW;
             viewPitch = DEFAULT_3D_PITCH;
-            draw3D();
+          } else {
+            return;
           }
+          ev.preventDefault();
+          updateOrganReadoutAndPills();
+          draw3D();
         });
 
         const bodyCheckbox = el("input", {
           id: bodyId,
           type: "checkbox",
           checked: showBodyShell,
-          "aria-label": "Show reference upper-body outline",
+          "aria-label": "Show body outline",
           onChange: (ev) => {
             showBodyShell = Boolean(ev.target.checked);
             draw3D();
@@ -709,28 +732,43 @@
         });
 
         const presets = [
-          { label: "Front", aria: "Rotate 3D organs to front 3/4 view", yaw: DEFAULT_3D_YAW, pitch: DEFAULT_3D_PITCH },
-          { label: "Side", aria: "Rotate 3D organs to side view", yaw: Math.PI / 2, pitch: 0.05 },
-          { label: "Back", aria: "Rotate 3D organs to back view", yaw: Math.PI, pitch: 0.06 },
-          { label: "Reset", aria: "Reset 3D organ angle and spotlight", yaw: DEFAULT_3D_YAW, pitch: DEFAULT_3D_PITCH, resetOrgan: true },
+          { label: "Front", aria: "Front view", yaw: DEFAULT_3D_YAW, pitch: DEFAULT_3D_PITCH },
+          { label: "Side", aria: "Side view", yaw: Math.PI / 2, pitch: 0.05 },
+          { label: "Back", aria: "Back view", yaw: Math.PI, pitch: 0.06 },
         ];
 
         const toolbar = el("div", { className: "p4-organ3d-toolbar" },
-          el("div", { className: "p4-organ3d-angles", role: "group", "aria-label": "3D organ camera presets" },
-            ...presets.map((p) =>
-              el("button", {
+          el("div", { className: "p4-organ3d-angles", role: "group", "aria-label": "3D view angle" },
+            el("span", { className: "p4-organ3d-label", "aria-hidden": "true" }, "View"),
+            ...presets.map((p) => {
+              const btn = el("button", {
                 type: "button",
                 className: "p4-organ3d-btn",
                 "aria-label": p.aria,
+                "aria-pressed": "false",
                 onClick: () => {
                   viewYaw = p.yaw;
                   viewPitch = p.pitch;
-                  if (p.resetOrgan) selectedOrganKey = "";
                   updateOrganReadoutAndPills();
                   draw3D();
                 },
-              }, p.label)
-            )
+              }, p.label);
+              presetRefs.set(p, btn);
+              return btn;
+            }),
+            el("button", {
+              type: "button",
+              className: "p4-organ3d-btn p4-organ3d-reset",
+              "aria-label": "Reset the 3D view and clear the organ spotlight",
+              title: "Reset the angle and clear the organ spotlight",
+              onClick: () => {
+                viewYaw = DEFAULT_3D_YAW;
+                viewPitch = DEFAULT_3D_PITCH;
+                selectedOrganKey = "";
+                updateOrganReadoutAndPills();
+                draw3D();
+              },
+            }, "Reset")
           ),
           el("label", { className: "p4-toggle-label p4-organ3d-body-toggle", htmlFor: bodyId },
             bodyCheckbox,
@@ -738,13 +776,18 @@
           )
         );
 
-        const pills = el("div", { className: "p4-organ3d-pills", role: "group", "aria-label": "Spotlight organ in 3D view" },
+        const pills = el("div", { className: "p4-organ3d-pills", role: "group", "aria-label": "Spotlight one organ" },
+          el("span", { className: "p4-organ3d-label", "aria-hidden": "true" }, "Spotlight"),
           ...INDIVIDUAL_ORGANS.map((o) => {
             const info = organColorInfo(o.key);
             const btn = el("button", {
               type: "button",
               className: "p4-organ3d-pill",
               "aria-pressed": String(selectedOrganKey === o.key),
+              "aria-label": info.val === null
+                ? `Spotlight ${o.label}`
+                : `Spotlight ${o.label}, average score ${formatNum(info.val, 2)}`,
+              title: info.val === null ? o.label : `${o.label}: ${formatNum(info.val, 2)} (${info.step.label})`,
               dataset: { organ3d: o.key },
               onClick: () => {
                 selectedOrganKey = selectedOrganKey === o.key ? "" : o.key;
@@ -773,18 +816,20 @@
         return el("section", {
           className: "p4-organ3d-card",
           dataset: { p4Organ3d: "true" },
-          "aria-label": "3D reference organs colored by MetMap 500 spread",
+          "aria-label": "3D organ map coloured by MetMap 500 spread",
         },
         el("div", { className: "p4-organ3d-head" },
-          el("strong", null, "3D Organ Map (MetMap 500)"),
-          badge(focusRow ? focusRow.cancerType : "Not documented", focusRow ? "info" : "unknown")
+          el("strong", null, "3D organ map"),
+          badge(focusRow ? "Coloured by spread in mice" : "Not in MetMap 500", focusRow ? "info" : "unknown")
         ),
         stageWrap,
+        readoutHost,
         toolbar,
         pills,
-        readoutHost,
         el("p", { className: "p4-organ3d-credit" },
-          "3D reference anatomy: HuBMAP Human Reference Atlas (CC BY 4.0). Shows mouse MetMap 500 scores — not an individual patient scan."
+          "3D anatomy: HuBMAP Human Reference Atlas (HRA) 3D Reference Object Library, ",
+          ctx.data?.organs3d?.licenseUrl ? link("CC BY 4.0", ctx.data.organs3d.licenseUrl) : "CC BY 4.0",
+          ". Bone is drawn as the pelvis. Colours are mouse MetMap 500 scores placed on a human reference body, not a scan of any patient."
         ));
       }
 
@@ -797,21 +842,21 @@
         cancerSelectEl = el("select", {
           id: cancerSelectId,
           className: "p4-cancer-select",
-          "aria-label": "Select cancer type for Screening & Maps overview",
+          "aria-label": "Cancer type to focus this page on",
           onChange: (ev) => ctx.state.set({ selectedDisease: ev.target.value }),
         },
-        el("option", { value: "" }, "Ewing Sarcoma (default focus)"),
+        el("option", { value: "" }, "Ewing Sarcoma (default)"),
         ...canonicalOptions.map((d) => el("option", { value: d }, d)));
 
         quickCancersHost = el("div", {
           className: "p4-quick-cancers",
           role: "group",
-          "aria-label": "Quick cancer selection",
+          "aria-label": "Quick picks",
         });
 
         const switcher = el("div", { className: "p4-cancer-switcher" },
           el("div", { className: "p4-control" },
-            el("label", { htmlFor: cancerSelectId }, "Selected cancer type"),
+            el("label", { htmlFor: cancerSelectId }, "Cancer type"),
             cancerSelectEl
           ),
           quickCancersHost
@@ -871,31 +916,35 @@
               type: "button",
               className: "cme-btn cme-btn-secondary p4-clear-focus-btn",
               onClick: () => ctx.state.set({ selectedDisease: "" }),
-            }, "Reset focus")
+            }, "Back to default")
           );
         }
         quickCancersHost.replaceChildren(...pillNodes);
 
-        briefNoteHost.textContent = `Showing three separate sources for ${focusDisease}. Mouse measurements, lab cell-line CRISPR screens, and computer drug predictions answer different questions and are never combined into one score.`;
+        briefNoteHost.replaceChildren(
+          "Three separate sources for ",
+          el("strong", null, focusDisease),
+          ". Mouse experiments, lab cell-line screens and computer predictions answer different questions, so they are shown side by side and never merged into one score."
+        );
 
         const metRows = ctx.data?.metastasis?.rows || [];
         const metRow = findFocusRow(metRows, ctx.data, focusDisease);
         const metStrongest = metRow ? getStrongestOrgan(metRow) : null;
         const metCard = el("article", { className: "p4-source-card", dataset: { source: "metmap" } },
           badge("Measured in mice · MetMap 500", "verified"),
-          el("h3", null, "Organ Metastasis Potential"),
+          el("h3", null, "Spread to organs in mice"),
           metRow
-            ? el("p", { className: "p4-source-value" }, `${metStrongest.organ.label} · ${formatNum(metStrongest.value, 2)}`)
-            : el("p", { className: "p4-source-value is-missing" }, "Not documented"),
+            ? el("p", { className: "p4-source-value" }, `Strongest: ${metStrongest.organ.label} (${formatNum(metStrongest.value, 2)})`)
+            : el("p", { className: "p4-source-value is-missing" }, "Not in MetMap 500"),
           el("p", { className: "p4-source-meta" },
             metRow
-              ? `${metRow.nLines} cell lines tested (≥ 5 required) · Overall all-5 score: ${formatNum(metRow.potentials.all5, 2)} (${metRow.pctMet.all5}% high spread)`
-              : `No MetMap 500 group matches ${focusDisease} (requires ≥ 5 solid-tumor cell lines). Missing coverage is not zero.`
+              ? `${metRow.nLines} cell lines tested · all-organ score ${formatNum(metRow.potentials.all5, 2)} · ${metRow.pctMet.all5}% of lines show high spread`
+              : `No MetMap 500 group matches ${focusDisease}. A group needs at least 5 tested cell lines. A gap in coverage is not a score of zero.`
           ),
           el("p", { className: "p4-source-caveat" },
             metRow
-              ? "Closer to 0 means stronger spread in mice; not a clinical prognosis."
-              : "Explore all 26 available solid-tumor groups below."
+              ? "Scores are log₁₀; closer to 0 means stronger spread in mice. Not a prognosis for patients."
+              : `All ${metRows.length} groups that were tested are listed below.`
           ),
           el("button", {
             type: "button",
@@ -905,7 +954,7 @@
               sec?.scrollIntoView?.({ behavior: "smooth", block: "start" });
               sec?.focus?.({ preventScroll: true });
             },
-          }, "View organ map")
+          }, "See organ map ↓")
         );
 
         const embModels = ctx.data?.embedding?.models || [];
@@ -915,21 +964,21 @@
         const peddepCount = matchedEmb.filter((m) => m.inPeddep).length;
         const catalogCount = matchedEmb.filter((m) => m.inCatalog).length;
         const unmapped = auditModels.filter((m) => !m.mapped && ctx.data.matchDisease(m.disease, focusDisease));
+        const peddepMappedTotal = embModels.filter((m) => m.inPeddep).length;
+        const peddepTotal = auditModels.length;
         const crisprCard = el("article", { className: "p4-source-card", dataset: { source: "crispr" } },
           badge("Measured in cell lines · DepMap 26Q1", "info"),
-          el("h3", null, "CRISPR Gene Dependency"),
+          el("h3", null, "CRISPR gene dependency"),
           mappedCount > 0
-            ? el("p", { className: "p4-source-value" }, `${mappedCount} mapped cell line${mappedCount === 1 ? "" : "s"}`)
-            : el("p", { className: "p4-source-value is-missing" }, "Not documented under this label"),
+            ? el("p", { className: "p4-source-value" }, `${mappedCount} cell line${mappedCount === 1 ? "" : "s"} on the map`)
+            : el("p", { className: "p4-source-value is-missing" }, "No cell lines under this label"),
           el("p", { className: "p4-source-meta" },
             mappedCount > 0
-              ? `${peddepCount} in PedDep 2021 · ${catalogCount} in verified catalog${unmapped.length ? ` · +${unmapped.length} archival 20Q1 (${unmapped.map((u) => u.name).join(", ")})` : ""}`
-              : `No mapped DepMap 26Q1 cell lines matched "${focusDisease}" directly${unmapped.length ? ` (${unmapped.length} archival 20Q1 line${unmapped.length === 1 ? "" : "s"}: ${unmapped.map((u) => u.name).join(", ")})` : ""}. Missing coverage is not zero — explore all ${embModels.length.toLocaleString()} lines by lineage below.`
+              ? `${peddepCount} in PedDep 2021 · ${catalogCount} in the verified catalog${unmapped.length ? ` · plus ${unmapped.length} older (20Q1) line${unmapped.length === 1 ? "" : "s"} not on the map (${unmapped.map((u) => u.name).join(", ")})` : ""}`
+              : `No DepMap 26Q1 cell line is labelled "${focusDisease}"${unmapped.length ? ` (${unmapped.length} older 20Q1 line${unmapped.length === 1 ? "" : "s"} not on the map: ${unmapped.map((u) => u.name).join(", ")})` : ""}. A gap in coverage is not a finding. All ${embModels.length.toLocaleString()} cell lines can be browsed by lineage below.`
           ),
           el("p", { className: "p4-source-caveat" },
-            mappedCount > 0
-              ? "Pooled Chronos viability in lab cell lines; 79 of 82 PedDep 2021 lines have 26Q1 coordinates."
-              : "79 of 82 PedDep 2021 lines are mapped in 26Q1; 3 archival 20Q1 lines lack coordinates."
+            `Shows which genes cell lines need to survive in the lab. ${peddepMappedTotal} of ${peddepTotal} PedDep 2021 models have 26Q1 data.`
           ),
           el("button", {
             type: "button",
@@ -938,7 +987,7 @@
               const target = typeof document !== "undefined" ? document.querySelector(".cme-feat-p4-dependency-map") : null;
               target?.scrollIntoView?.({ behavior: "smooth", block: "start" });
             },
-          }, "View CRISPR map")
+          }, "See CRISPR map ↓")
         );
 
         const scrRows = ctx.data?.screening?.rows || [];
@@ -954,19 +1003,19 @@
         const top3Drugs = rankedDrugs.slice(0, 3);
         const gdscCard = el("article", { className: "p4-source-card", dataset: { source: "gdsc2" } },
           badge("Computer prediction · GDSC2 v8.5", "predicted"),
-          el("h3", null, "Predicted Drug Sensitivity"),
+          el("h3", null, "Predicted drug sensitivity"),
           topDrug
-            ? el("p", { className: "p4-source-value" }, `${topDrug.drug} · ${formatNum(topDrug.z, 2)} z`)
-            : el("p", { className: "p4-source-value is-missing" }, "Not documented"),
+            ? el("p", { className: "p4-source-value" }, `Top: ${topDrug.drug} (${formatNum(topDrug.z, 2)})`)
+            : el("p", { className: "p4-source-value is-missing" }, "Not in this prediction set"),
           el("p", { className: "p4-source-meta" },
             topDrug
-              ? `Most responsive of ${drugs.length} drugs (negative = stronger predicted effect): ${top3Drugs.map((x) => `${x.drug} (${formatNum(x.z, 2)})`).join(", ")} · Held-out Spearman ≥ 0.3`
-              : "No matching cancer group in the 24×25 GDSC2 v8.5 virtual screen. Missing coverage is not zero."
+              ? `Strongest predicted effect of ${drugs.length} drugs${top3Drugs.length > 1 ? `, then ${top3Drugs.slice(1).map((x) => `${x.drug} (${formatNum(x.z, 2)})`).join(" and ")}` : ""}. A lower score means a stronger predicted effect.`
+              : `None of the ${scrRows.length} cancer types in the GDSC2 v8.5 predictions matches ${focusDisease}. A gap in coverage is not a score of zero.`
           ),
           el("p", { className: "p4-source-caveat" },
             topDrug
-              ? "Computer prediction in cell lines — not measured per patient or validated for clinical care."
-              : "These model predictions are not measured per patient."
+              ? "A computer prediction for lab cell lines. Not measured in patients and not treatment advice."
+              : "These are model predictions for lab cell lines, not measurements in patients."
           ),
           el("button", {
             type: "button",
@@ -975,7 +1024,7 @@
               const target = typeof document !== "undefined" ? document.querySelector(".cme-feat-p4-drug-heatmap") : null;
               target?.scrollIntoView?.({ behavior: "smooth", block: "start" });
             },
-          }, "View drug heatmap")
+          }, "See drug heatmap ↓")
         );
 
         sourceGridHost.replaceChildren(metCard, crisprCard, gdscCard);
@@ -993,7 +1042,7 @@
             headerFocusHost
           ),
           el("p", { className: "p4-module-sub" },
-            "How strongly cancer cell lines colonized five organs in mice. Scores closer to 0 mean stronger spread; each cancer group requires at least 5 tested cell lines."
+            "How strongly cancer cell lines spread to five organs after being injected into mice. Scores are on a log₁₀ scale: closer to 0 means stronger spread, and above −2 counts as high spread. Only cancer groups with at least 5 tested cell lines are shown."
           )
         );
       }
@@ -1004,19 +1053,19 @@
         const nodes = [];
         if (selectedDisease) {
           const matchText = typeof matchCount === "number"
-            ? (matchCount === 0 ? " (Not documented in MetMap 500)" : ` (${matchCount} match${matchCount === 1 ? "" : "es"})`)
+            ? (matchCount === 0 ? " · not in MetMap 500" : (matchCount > 1 ? ` · ${matchCount} matching rows` : ""))
             : "";
           nodes.push(
-            badge(`Disease focus: ${selectedDisease}${matchText}`, matchCount === 0 ? "unknown" : "info"),
+            badge(`Cancer focus: ${selectedDisease}${matchText}`, matchCount === 0 ? "unknown" : "info"),
             el("button", {
               type: "button",
               className: "cme-btn cme-btn-secondary p4-clear-focus-btn",
               onClick: () => ctx.state.set({ selectedDisease: "" }),
-            }, "Clear disease focus")
+            }, "Clear focus")
           );
         } else {
           nodes.push(
-            el("span", { className: "p4-focus-hint" }, "Click a cancer type to sync global disease focus.")
+            el("span", { className: "p4-focus-hint" }, "Click a cancer type name to focus the whole page on it.")
           );
         }
         headerFocusHost.replaceChildren(...nodes);
@@ -1050,20 +1099,20 @@
             renderDynamicBody();
           },
         },
-        el("option", { value: "all5", selected: sortKey === "all5" }, "All 5 organs (highest)"),
-        el("option", { value: "brain", selected: sortKey === "brain" }, "Brain score (highest)"),
-        el("option", { value: "lung", selected: sortKey === "lung" }, "Lung score (highest)"),
-        el("option", { value: "liver", selected: sortKey === "liver" }, "Liver score (highest)"),
-        el("option", { value: "bone", selected: sortKey === "bone" }, "Bone score (highest)"),
-        el("option", { value: "kidney", selected: sortKey === "kidney" }, "Kidney score (highest)"),
-        el("option", { value: "nLines", selected: sortKey === "nLines" }, "Cell lines tested (highest)"),
+        el("option", { value: "all5", selected: sortKey === "all5" }, "All 5 organs (strongest first)"),
+        el("option", { value: "brain", selected: sortKey === "brain" }, "Brain (strongest first)"),
+        el("option", { value: "lung", selected: sortKey === "lung" }, "Lung (strongest first)"),
+        el("option", { value: "liver", selected: sortKey === "liver" }, "Liver (strongest first)"),
+        el("option", { value: "bone", selected: sortKey === "bone" }, "Bone (strongest first)"),
+        el("option", { value: "kidney", selected: sortKey === "kidney" }, "Kidney (strongest first)"),
+        el("option", { value: "nLines", selected: sortKey === "nLines" }, "Cell lines tested (most first)"),
         el("option", { value: "cancerType", selected: sortKey === "cancerType" }, "Cancer type (A–Z)"));
 
         pctCheckboxEl = el("input", {
           id: pctId,
           type: "checkbox",
           checked: showPctMet,
-          "aria-label": "Show percentage reaching high spread (at or above minus 2) inline",
+          "aria-label": "Show the percentage of cell lines with high spread in each cell",
           onChange: (ev) => {
             showPctMet = Boolean(ev.target.checked);
             renderDynamicBody();
@@ -1074,16 +1123,16 @@
 
         const toolbar = el("div", { className: "p4-toolbar" },
           el("div", { className: "p4-control" },
-            el("label", { htmlFor: searchId }, "Filter"),
+            el("label", { htmlFor: searchId }, "Filter cancer types"),
             searchInputEl
           ),
           el("div", { className: "p4-control" },
-            el("label", { htmlFor: sortId }, "Sort"),
+            el("label", { htmlFor: sortId }, "Sort by"),
             sortSelectEl
           ),
           el("label", { className: "p4-control p4-toggle-label", htmlFor: pctId },
             pctCheckboxEl,
-            "Show % reaching high spread (≥ −2)"
+            "Show % of cell lines with high spread"
           ),
           toolbarMetaHost
         );
@@ -1091,7 +1140,7 @@
         tablePaneHost = el("div", { className: "p4-met-table-pane" });
         metInspectorHost = el("aside", {
           className: "p4-inspector-card p4-met-inspector",
-          "aria-label": "Focused MetMap 500 organ profile",
+          "aria-label": "Organ profile for the focus cancer",
         });
         const workspace = el("div", { className: "p4-met-workspace" }, tablePaneHost, metInspectorHost);
         bodyHost = el("div", { className: "p4-met-body" }, workspace);
@@ -1107,32 +1156,32 @@
           const quickTargets = METMAP_INSPECT_EXAMPLES
             .map((name) => rows.find((r) => r.cancerType === name))
             .filter(Boolean);
-          const organ3dCard = buildOrgan3DPanel(null, focusDisease, 235);
+          const organ3dCard = buildOrgan3DPanel(null, focusDisease, 260);
           metInspectorHost.replaceChildren(
             el("div", { className: "p4-inspector-head" },
               el("div", null,
-                el("p", { className: "p4-inspector-kicker" }, "MetMap 500 Organ Profile"),
-                el("h3", { className: "p4-inspector-title" }, "Not documented in MetMap 500")
+                el("p", { className: "p4-inspector-kicker" }, "Organ profile · MetMap 500"),
+                el("h3", { className: "p4-inspector-title" }, `${focusDisease}: not in MetMap 500`)
               )
             ),
             el("p", { className: "p4-inspector-empty" },
-              `No MetMap 500 cohort matches "${focusDisease}" (requires ≥ 5 solid-tumor cell lines). Missing coverage is not zero.`
+              `No MetMap 500 group matches ${focusDisease}. A group needs at least 5 tested cell lines. A gap in coverage is not a score of zero. Try one of the groups that was tested:`
             ),
-            organ3dCard,
             el("div", { className: "p4-inspector-actions" },
               ...quickTargets.map((r) =>
                 el("button", {
                   type: "button",
                   className: "cme-btn cme-btn-secondary",
                   onClick: () => ctx.state.set({ selectedDisease: r.cancerType }),
-                }, `Inspect ${r.cancerType}`)
+                }, `Show ${r.cancerType}`)
               ),
               selectedDisease ? el("button", {
                 type: "button",
-                className: "cme-btn cme-btn-primary",
+                className: "cme-btn cme-btn-secondary",
                 onClick: () => ctx.state.set({ selectedDisease: "" }),
-              }, "Reset focus") : null
-            )
+              }, "Back to default") : null
+            ),
+            organ3dCard
           );
           return;
         }
@@ -1140,17 +1189,16 @@
         const strongest = getStrongestOrgan(focusRow);
         const all5Val = focusRow.potentials.all5;
         const all5Pct = focusRow.pctMet.all5;
-        const organ3dCard = buildOrgan3DPanel(focusRow, focusDisease, 250);
+        const organ3dCard = buildOrgan3DPanel(focusRow, focusDisease, 300);
 
         metInspectorHost.replaceChildren(
           el("div", { className: "p4-inspector-head" },
             el("div", null,
-              el("p", { className: "p4-inspector-kicker" }, selectedDisease ? "Active disease focus · MetMap 500" : "Default focus · MetMap 500"),
+              el("p", { className: "p4-inspector-kicker" }, selectedDisease ? "Organ profile · MetMap 500" : "Organ profile · default focus"),
               el("h3", { className: "p4-inspector-title" }, focusRow.cancerType)
             ),
             el("div", { className: "p4-inspector-badges" },
-              badge(`${focusRow.nLines} cell lines (≥ 5)`, "verified"),
-              badge(`Strongest: ${strongest.organ.label} (${formatNum(strongest.value, 2)})`, "info")
+              badge(`${focusRow.nLines} cell lines tested in mice`, "verified")
             )
           ),
           organ3dCard,
@@ -1158,17 +1206,12 @@
             el("div", { className: "p4-kv-item" },
               el("span", null, "Strongest organ"),
               el("strong", null, `${strongest.organ.label} · ${formatNum(strongest.value, 2)}`),
-              el("small", null, `${strongest.pct}% high spread`)
+              el("small", null, `${strongest.pct}% of lines high`)
             ),
             el("div", { className: "p4-kv-item" },
-              el("span", null, "Overall (all 5 organs)"),
+              el("span", null, "All 5 organs combined"),
               el("strong", null, formatNum(all5Val, 2)),
-              el("small", null, `${all5Pct}% high spread`)
-            ),
-            el("div", { className: "p4-kv-item" },
-              el("span", null, "Cell lines tested"),
-              el("strong", null, `${focusRow.nLines} cell lines`),
-              el("small", null, "≥ 5 required")
+              el("small", null, `${all5Pct}% of lines high`)
             )
           ),
           buildOrganBars(ctx.ui, focusRow)
@@ -1194,12 +1237,17 @@
           toolbarMetaHost.textContent = `Showing ${sorted.length} of ${rows.length} groups`;
         }
 
-        renderMetInspector(rows, selectedDisease, focusDisease);
+        // The 3D canvas only depends on the cancer focus, so typing in the filter must not rebuild it.
+        const inspectorKey = `${selectedDisease}|${focusDisease}`;
+        if (inspectorKey !== lastInspectorKey) {
+          lastInspectorKey = inspectorKey;
+          renderMetInspector(rows, selectedDisease, focusDisease);
+        }
 
         if (!sorted.length) {
           tablePaneHost.replaceChildren(
             el("div", { className: "p4-empty-notice" },
-              el("p", null, `No MetMap 500 cancer types matched "${searchQuery.trim()}".`),
+              el("p", null, `No MetMap 500 cancer type matches "${searchQuery.trim()}".`),
               el("button", {
                 type: "button",
                 className: "cme-btn cme-btn-secondary",
@@ -1208,7 +1256,7 @@
                   if (searchInputEl) searchInputEl.value = "";
                   renderDynamicBody();
                 },
-              }, "Reset search")
+              }, "Clear filter")
             )
           );
           return;
@@ -1220,9 +1268,18 @@
 
         const thead = el("thead", null,
           el("tr", null,
-            el("th", { scope: "col", className: "p4-sticky-col" }, "Cancer Type"),
-            ...ORGANS.map((o) => el("th", { scope: "col" }, o.label)),
-            el("th", { scope: "col" }, "Cell lines (n)")
+            el("th", { scope: "col", className: "p4-sticky-col" }, "Cancer type"),
+            ...ORGANS.map((o) => el("th", {
+              scope: "col",
+              "aria-sort": sortKey === o.key ? "descending" : null,
+              className: sortKey === o.key ? "is-sorted" : null,
+            }, o.key === "all5" ? "All 5" : o.label)),
+            el("th", {
+              scope: "col",
+              title: "Number of cell lines tested in mice",
+              "aria-sort": sortKey === "nLines" ? "descending" : null,
+              className: sortKey === "nLines" ? "is-sorted" : null,
+            }, "Lines")
           )
         );
 
@@ -1239,11 +1296,12 @@
                   type: "button",
                   className: "p4-row-btn",
                   "aria-pressed": String(isMatch),
+                  title: isMatch ? `Page is focused on ${row.cancerType}` : `Focus the whole page on ${row.cancerType}`,
                   dataset: { cancerType: row.cancerType },
                   onClick: () => ctx.state.set({ selectedDisease: row.cancerType }),
                 },
-                el("span", null, row.cancerType),
-                isPinned ? el("span", { className: "p4-row-pill" }, "Focused") : null)
+                el("span", { className: "p4-row-label" }, row.cancerType),
+                isPinned ? el("span", { className: "p4-row-pill" }, isMatch ? "Focus" : "Default focus") : null)
               ),
               ...ORGANS.map((o) => {
                 const val = row.potentials[o.key];
@@ -1252,7 +1310,7 @@
                 return el("td", {
                   className: "p4-heat-cell",
                   style: { backgroundColor: step.bg, color: step.fg },
-                  title: `${row.cancerType} · ${o.label}: ${formatNum(val, 2)} log₁₀ (${pct}% reaching high spread ≥ −2)`,
+                  title: `${row.cancerType} · ${o.label}: average score ${formatNum(val, 2)} · ${pct}% of cell lines above −2 (high spread)`,
                 },
                 el("span", { className: "p4-heat-val" }, formatNum(val, 2)),
                 showPctMet ? el("span", { className: "p4-heat-pct" }, `${pct}% high`) : null);
@@ -1265,10 +1323,12 @@
         const tableScroll = el("div", {
           className: "p4-table-scroll",
           tabindex: "0",
-          "aria-label": "MetMap 500 organ metastatic potential matrix",
+          "aria-label": "MetMap 500 organ spread table. Scroll sideways if columns are cut off.",
         }, el("table", { className: "p4-met-table" }, thead, tbody));
 
+        const prevLeft = tablePaneHost.querySelector(".p4-table-scroll")?.scrollLeft || 0;
         tablePaneHost.replaceChildren(tableScroll);
+        tableScroll.scrollLeft = prevLeft;
 
         if (activeBtnCancer) {
           const btn = tablePaneHost.querySelector(`button.p4-row-btn[data-cancer-type="${escapeAttr(activeBtnCancer)}"]`);
@@ -1300,6 +1360,7 @@
         },
         unmount() {
           disconnectOrganObserver();
+          lastInspectorKey = null;
           viewYaw = DEFAULT_3D_YAW;
           viewPitch = DEFAULT_3D_PITCH;
           showBodyShell = true;

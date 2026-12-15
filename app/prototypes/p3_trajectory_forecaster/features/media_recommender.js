@@ -8,8 +8,9 @@
 
   const FEATURE_ID = "p3-media-recommender";
   const PROTOTYPE_ID = "p3_trajectory_forecaster";
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-  const QUICK_WORKBENCH_INGREDIENTS = [
+  const QUICK_INGREDIENTS = [
     "Y-27632 (ROCK inhibitor)",
     "R-spondin 1 CM",
     "Noggin",
@@ -23,6 +24,15 @@
   function displayCell(value) {
     const str = String(value ?? "").trim();
     return str || "—";
+  }
+
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+  // SOP sheets record dates as month/day/year.
+  function formatSopDate(value) {
+    const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(value ?? "").trim());
+    if (!match || !MONTHS[Number(match[1]) - 1]) return String(value ?? "").trim();
+    return `${MONTHS[Number(match[1]) - 1]} ${Number(match[2])}, ${match[3]}`;
   }
 
   function getMatrixSet(mediaMatrix, mediaComposition, mediumName) {
@@ -39,13 +49,23 @@
     const matrixSet = getMatrixSet(mediaMatrix, mediaComposition, mediumName);
     return {
       medium: mediumName,
-      fullName: displayCell(first.fullName),
-      sop: displayCell(first.sop),
-      version: displayCell(first.version),
-      date: displayCell(first.date),
+      fullName: String(first.fullName ?? "").trim(),
+      sop: String(first.sop ?? "").trim(),
+      version: String(first.version ?? "").trim(),
+      date: formatSopDate(first.date),
       presentCount: matrixSet.size,
       compCount: compRows.length,
     };
+  }
+
+  const mediumTitle = (meta) => (meta.fullName ? `${meta.medium} — ${meta.fullName}` : meta.medium);
+
+  function sopLine(meta) {
+    const parts = [];
+    if (meta.sop) parts.push(`SOP ${meta.sop}`);
+    if (meta.version) parts.push(`version ${meta.version}`);
+    if (meta.date) parts.push(meta.date);
+    return parts.join(" · ");
   }
 
   function computeDiff(setA, setB) {
@@ -63,41 +83,49 @@
     onlyA.sort((a, b) => a.localeCompare(b));
     onlyB.sort((a, b) => a.localeCompare(b));
     const unionCount = shared.length + onlyA.length + onlyB.length;
-    const jaccardPct = unionCount > 0 ? (shared.length / unionCount) * 100 : 0;
-    return { shared, onlyA, onlyB, unionCount, jaccardPct };
+    const sharedPct = unionCount > 0 ? (shared.length / unionCount) * 100 : 0;
+    return { shared, onlyA, onlyB, unionCount, sharedPct };
   }
 
   function buildRecipeCsv(rows, ui) {
     const headers = [
       "Medium",
-      "Reagent",
-      "Type",
-      "Final Conc.",
-      "Manufacturer",
-      "Catalog No.",
+      "Medium full name",
       "SOP",
-      "Ver.",
+      "SOP version",
+      "SOP date",
+      "Reagent",
+      "Reagent as written in SOP",
+      "Type",
+      "Final concentration",
+      "Manufacturer",
+      "Catalog number",
     ];
     const lines = [headers.map((h) => ui.escapeCsvCell(h)).join(",")];
     for (const r of rows) {
       lines.push([
         r.medium,
+        r.fullName || "",
+        r.sop || "",
+        r.version || "",
+        r.date || "",
         r.reagent,
+        r.reagentRaw || "",
         r.type || "",
         r.concentration || "",
         r.manufacturer || "",
         r.catalogNo || "",
-        r.sop || "",
-        r.version || "",
       ].map((v) => ui.escapeCsvCell(v)).join(","));
     }
     return lines.join("\n");
   }
 
+  const fileSlug = (name) => String(name).replaceAll("+", "plus").replace(/[^A-Za-z0-9._-]+/g, "-");
+
   CME.registerFeature({
     id: FEATURE_ID,
     prototype: PROTOTYPE_ID,
-    title: "Media & Reagent Recommender",
+    title: "Growth media recipes",
     slot: "secondary",
 
     mount(container, initialCtx) {
@@ -109,118 +137,162 @@
         : [];
 
       let mediumA = mediaListInit.includes("OPAC") ? "OPAC" : (mediaListInit[0] || "");
-      let mediumB = mediaListInit.includes("M26+") ? "M26+" : "";
+      let mediumB = mediaListInit.includes("M26+") && mediumA !== "M26+" ? "M26+" : "";
       const requiredIngredients = new Set();
 
       let statusMessage = "";
 
       const root = initialCtx.ui.el("section", {
         className: "p3-panel p3-media-panel",
-        "aria-label": "Culture media recipe comparison",
+        "aria-label": "Growth media recipes: find by ingredient and compare",
       });
       container.replaceChildren(root);
 
-      function renderMetaCard(meta, slotLabel, el, badge) {
-        return el("article", { className: "p3-meta-card p3-media-meta-card", dataset: { slot: slotLabel } },
+      // A and B always hold different media: choosing the other slot's medium swaps the two.
+      function setMedium(slot, name) {
+        if (slot === "A") {
+          if (!name) return;
+          if (name === mediumB) mediumB = mediumA;
+          mediumA = name;
+        } else {
+          if (name && name === mediumA) {
+            if (!mediumB) return;
+            mediumA = mediumB;
+          }
+          mediumB = name;
+        }
+        statusMessage = "";
+      }
+
+      function toggleIngredient(ing) {
+        if (!requiredIngredients.delete(ing)) requiredIngredients.add(ing);
+        statusMessage = "";
+      }
+
+      function renderMetaCard(meta, slot, el) {
+        return el("article", { className: "p3-meta-card p3-media-meta-card", dataset: { slot } },
           el("div", { className: "p3-media-meta-head" },
-            badge(slotLabel, slotLabel === "Medium A" ? "verified" : "info"),
-            el("strong", { className: "p3-media-code" }, meta.medium),
-            el("span", { className: "p3-media-sop" }, meta.sop)
+            el("span", { className: "p3-slot-tag", dataset: { slot } }, `Medium ${slot}`),
+            el("strong", { className: "p3-media-code" }, meta.medium)
           ),
-          el("p", { className: "p3-media-fullname" }, meta.fullName === "—" ? "No full name recorded in SOP sheet" : meta.fullName),
-          el("div", { className: "p3-media-meta-stats p3-num" },
-            el("span", null, `Matrix ingredients: ${meta.presentCount}`),
-            el("span", null, `Composition rows: ${meta.compCount}`),
-            el("span", null, `Ver. ${meta.version} · ${meta.date}`)
+          el("p", { className: "p3-media-fullname" }, meta.fullName || "No full name recorded in the SOP sheet"),
+          el("p", { className: "p3-media-meta-stats p3-num" },
+            [
+              plural(meta.presentCount, "ingredient", "ingredients"),
+              meta.compCount !== meta.presentCount ? plural(meta.compCount, "recipe line", "recipe lines") : "",
+              sopLine(meta),
+            ].filter(Boolean).join(" · ")
           )
         );
       }
 
       function renderDiffColumn(title, items, bucketKey, el) {
-        return el("section", { className: `p3-diff-bucket p3-diff-col`, dataset: { bucket: bucketKey } },
+        return el("section", { className: "p3-diff-bucket p3-diff-col", dataset: { bucket: bucketKey } },
           el("div", { className: "p3-diff-col-head" },
-            el("strong", null, title),
-            el("span", { className: "p3-diff-count p3-num" }, String(items.length))
+            el("h4", { className: "p3-diff-title" }, title),
+            el("span", { className: "p3-diff-count p3-num", "aria-label": plural(items.length, "ingredient", "ingredients") },
+              String(items.length))
           ),
           items.length
             ? el("ul", { className: "p3-pill-list" },
-              ...items.map((ing) =>
-                el("li", { className: "p3-pill" }, ing)
-              )
+              ...items.map((ing) => el("li", { className: "p3-pill" }, ing))
             )
             : el("p", { className: "p3-muted" }, "None")
         );
       }
 
-      function renderCompositionTable(rows, ariaLabel, ui) {
+      function renderRecipeTable(meta, slot, rows, ui) {
         const { el } = ui;
-        return el("div", { className: "p3-table-wrap" },
-          el("table", { className: "p3-table", "aria-label": ariaLabel },
-            el("thead", null,
-              el("tr", null,
-                el("th", { scope: "col" }, "Medium"),
-                el("th", { scope: "col" }, "Reagent"),
-                el("th", { scope: "col" }, "Type"),
-                el("th", { scope: "col" }, "Final Conc."),
-                el("th", { scope: "col" }, "Manufacturer"),
-                el("th", { scope: "col" }, "Catalog No."),
-                el("th", { scope: "col" }, "SOP"),
-                el("th", { scope: "col" }, "Ver.")
-              )
-            ),
-            el("tbody", null,
-              ...(rows.length
-                ? rows.map((r) =>
-                  el("tr", null,
-                    el("th", { scope: "row" }, displayCell(r.medium)),
-                    el("td", null, displayCell(r.reagent)),
-                    el("td", null, displayCell(r.type)),
-                    el("td", { className: "p3-num" }, displayCell(r.concentration)),
-                    el("td", null, displayCell(r.manufacturer)),
-                    el("td", null, displayCell(r.catalogNo)),
-                    el("td", null, displayCell(r.sop)),
-                    el("td", { className: "p3-num" }, displayCell(r.version))
-                  )
+        const label = `${meta.medium} recipe`;
+        return el("div", { className: "p3-recipe-block" },
+          el("div", { className: "p3-recipe-head" },
+            slot ? el("span", { className: "p3-slot-tag", dataset: { slot } }, `Medium ${slot}`) : null,
+            el("h4", { className: "p3-subhead-sm" }, mediumTitle(meta)),
+            el("span", { className: "p3-recipe-meta p3-num" },
+              [sopLine(meta), plural(rows.length, "line", "lines")].filter(Boolean).join(" · "))
+          ),
+          el("div", { className: "p3-table-wrap", tabindex: "0", role: "region", "aria-label": `${label}, scrollable table` },
+            el("table", { className: "p3-table", "aria-label": label },
+              el("thead", null,
+                el("tr", null,
+                  el("th", { scope: "col" }, "Reagent"),
+                  el("th", { scope: "col" }, "Type"),
+                  el("th", { scope: "col" }, "Final concentration"),
+                  el("th", { scope: "col" }, "Manufacturer"),
+                  el("th", { scope: "col" }, "Catalog no.")
                 )
-                : [el("tr", null, el("td", { colSpan: 8 }, "No composition lines recorded for this medium."))])
+              ),
+              el("tbody", null,
+                ...(rows.length
+                  ? rows.map((r) =>
+                    el("tr", null,
+                      el("th", { scope: "row" }, displayCell(r.reagent)),
+                      el("td", null, displayCell(r.type)),
+                      el("td", { className: "p3-num" }, displayCell(r.concentration)),
+                      el("td", null, displayCell(r.manufacturer)),
+                      el("td", { className: "p3-code-cell" }, displayCell(r.catalogNo))
+                    )
+                  )
+                  : [el("tr", null, el("td", { colSpan: 5 }, "No recipe lines are recorded for this medium."))])
+              )
             )
           )
         );
       }
 
-      function renderRecipeCompare(mediaMatrix, mediaComposition, ui, uid) {
-        const { el, badge, formatNum } = ui;
+      function renderWorkbench(mediaMatrix, mediaComposition, ui, uid) {
+        const { el, formatNum } = ui;
         const allMedia = Array.isArray(mediaMatrix.media) ? mediaMatrix.media : [];
         const allIngredients = Array.isArray(mediaMatrix.ingredients) ? mediaMatrix.ingredients : [];
+        const metaByMedium = new Map(allMedia.map((m) => [m, buildMediumMeta(m, mediaMatrix, mediaComposition)]));
 
         if (!allMedia.includes(mediumA)) {
           mediumA = allMedia.includes("OPAC") ? "OPAC" : (allMedia[0] || "");
         }
-        if (mediumB && !allMedia.includes(mediumB)) {
+        if (mediumB && (!allMedia.includes(mediumB) || mediumB === mediumA)) {
           mediumB = "";
         }
 
-        const quickChips = QUICK_WORKBENCH_INGREDIENTS.filter((ing) => allIngredients.includes(ing));
+        const rerender = () => render();
+
+        // ---- Find media by ingredient ------------------------------------------------------
+        const quickChips = QUICK_INGREDIENTS.filter((ing) => allIngredients.includes(ing));
+        const extraChips = Array.from(requiredIngredients).filter((ing) => !quickChips.includes(ing));
+        const chipFor = (ing) => {
+          const active = requiredIngredients.has(ing);
+          return el("button", {
+            type: "button",
+            className: "p3-chip",
+            "aria-pressed": String(active),
+            dataset: { fk: `ing-${allIngredients.indexOf(ing)}` },
+            onClick: () => {
+              toggleIngredient(ing);
+              rerender();
+            },
+          }, ing);
+        };
+
         const ingSelectId = uid("add-ingredient");
         const ingSelect = el("select", {
           id: ingSelectId,
-          value: "",
+          dataset: { fk: "ing-select" },
           onChange: (ev) => {
             const val = ev.target.value;
             if (val) {
               requiredIngredients.add(val);
-              ev.target.value = "";
-              render();
+              statusMessage = "";
+              rerender();
             }
           },
         },
-        el("option", { value: "" }, `Pick from ${allIngredients.length} recorded ingredients…`),
+        el("option", { value: "" }, `Choose from all ${allIngredients.length} ingredient names…`),
         ...allIngredients.slice().sort((a, b) => a.localeCompare(b)).map((ing) =>
           el("option", {
             value: ing,
             disabled: requiredIngredients.has(ing),
-          }, requiredIngredients.has(ing) ? `${ing} (required)` : ing)
+          }, requiredIngredients.has(ing) ? `${ing} (selected)` : ing)
         ));
+        ingSelect.value = "";
 
         const matchingMedia = allMedia.filter((m) => {
           const set = getMatrixSet(mediaMatrix, mediaComposition, m);
@@ -230,167 +302,158 @@
           return true;
         });
 
-        const activeCustomPills = Array.from(requiredIngredients).map((ing) =>
-          el("button", {
-            type: "button",
-            className: "p3-chip",
-            "aria-pressed": "true",
-            "aria-label": `Remove required ingredient ${ing}`,
-            onClick: () => {
-              requiredIngredients.delete(ing);
-              render();
-            },
-          }, `${ing} ×`)
-        );
+        const requiredList = Array.from(requiredIngredients);
+        const matchSummary = requiredList.length
+          ? `${matchingMedia.length} of ${plural(allMedia.length, "medium", "media")} ${matchingMedia.length === 1 ? "contains" : "contain"} ${requiredList.join(" + ")}`
+          : `All ${allMedia.length} media (no ingredient selected)`;
 
-        const filterWorkbench = el("section", {
+        const matchCards = matchingMedia.map((m) => {
+          const idx = allMedia.indexOf(m);
+          const meta = metaByMedium.get(m);
+          const isA = m === mediumA;
+          const isB = m === mediumB;
+          return el("li", {
+            className: `p3-match-card${isA || isB ? " is-selected" : ""}`,
+            dataset: { slot: isA ? "A" : isB ? "B" : undefined },
+          },
+          el("div", { className: "p3-match-info" },
+            el("strong", { className: "p3-match-code" }, m),
+            el("span", { className: "p3-match-count p3-num" }, plural(meta.presentCount, "ingredient", "ingredients")),
+            el("span", { className: "p3-match-name", title: meta.fullName || null }, meta.fullName || "No full name recorded")
+          ),
+          el("div", { className: "p3-match-actions" },
+            el("button", {
+              type: "button",
+              className: "p3-slot-btn",
+              "aria-pressed": String(isA),
+              "aria-label": isA ? `${m} is medium A` : `Compare ${m} as medium A`,
+              dataset: { fk: `set-a-${idx}`, slot: "A" },
+              onClick: () => {
+                if (isA) return;
+                setMedium("A", m);
+                rerender();
+              },
+            }, isA ? "✓ A" : "Set as A"),
+            el("button", {
+              type: "button",
+              className: "p3-slot-btn",
+              "aria-pressed": String(isB),
+              "aria-label": isB ? `${m} is medium B. Press to remove it from the comparison` : `Compare ${m} as medium B`,
+              dataset: { fk: `set-b-${idx}`, slot: "B" },
+              disabled: isA && !mediumB,
+              onClick: () => {
+                setMedium("B", isB ? "" : m);
+                rerender();
+              },
+            }, isB ? "✓ B" : "Set as B")
+          ));
+        });
+
+        const filterSection = el("section", {
           className: "p3-ingredient-filter",
-          "aria-label": "Ingredient filter workbench",
+          "aria-label": "Find media by ingredient",
         },
         el("div", { className: "p3-filter-head" },
           el("div", null,
-            el("h3", { className: "p3-subhead" }, "Ingredient Filter Workbench"),
+            el("h3", { className: "p3-subhead" }, "Find media by ingredient"),
             el("p", { className: "p3-muted-copy" },
-              `Require key growth factors or serum components across ${allMedia.length} recorded culture media.`
+              "Select one or more ingredients. Only media whose recipe lists all of them stay in the list."
             )
           ),
           requiredIngredients.size > 0
             ? el("button", {
               type: "button",
               className: "cme-btn cme-btn-secondary",
+              dataset: { fk: "clear" },
               onClick: () => {
                 requiredIngredients.clear();
-                render();
+                statusMessage = "";
+                rerender();
+                root.querySelector('[data-fk="ing-select"]')?.focus?.();
               },
-            }, "Clear requirements")
+            }, "Clear selection")
             : null
         ),
-        el("div", { className: "p3-chip-row", role: "group", "aria-label": "Quick ingredient toggles" },
-          ...quickChips.map((ing) => {
-            const active = requiredIngredients.has(ing);
-            return el("button", {
-              type: "button",
-              className: "p3-chip",
-              "aria-pressed": String(active),
-              onClick: () => {
-                if (active) requiredIngredients.delete(ing);
-                else requiredIngredients.add(ing);
-                render();
-              },
-            }, ing);
-          })
+        el("div", { className: "p3-chip-row", role: "group", "aria-label": "Ingredients to require" },
+          ...quickChips.map(chipFor),
+          ...extraChips.map(chipFor)
         ),
         el("div", { className: "p3-ing-select-row" },
-          el("label", { htmlFor: ingSelectId, className: "p3-control-label" }, "Require any ingredient"),
+          el("label", { htmlFor: ingSelectId, className: "p3-control-label" }, "Add another ingredient"),
           ingSelect
         ),
-        activeCustomPills.length
-          ? el("div", { className: "p3-active-reqs" },
-            el("span", { className: "p3-control-label" }, "Active requirements:"),
-            ...activeCustomPills
-          )
-          : null,
         el("div", { className: "p3-matching-media" },
-          el("div", { className: "p3-matching-head" },
-            el("strong", { className: "p3-num" },
-              `Matching media (${matchingMedia.length} / ${allMedia.length})`
-            )
-          ),
-          matchingMedia.length
-            ? el("div", { className: "p3-match-strip" },
-              ...matchingMedia.map((m) => {
-                const meta = buildMediumMeta(m, mediaMatrix, mediaComposition);
-                const isA = m === mediumA;
-                const isB = m === mediumB;
-                return el("div", {
-                  className: `p3-match-card${isA || isB ? " is-selected" : ""}`,
-                },
-                el("div", { className: "p3-match-info" },
-                  el("strong", null, m),
-                  meta.fullName !== "—" ? el("span", { className: "p3-match-name" }, meta.fullName) : null,
-                  el("span", { className: "p3-match-count p3-num" }, `${meta.presentCount} ing.`)
-                ),
-                el("div", { className: "p3-match-actions" },
-                  el("button", {
-                    type: "button",
-                    className: `cme-btn ${isA ? "cme-btn-primary" : "cme-btn-secondary"} p3-mini-btn`,
-                    "aria-label": `Load ${m} as Medium A`,
-                    onClick: () => {
-                      mediumA = m;
-                      render();
-                    },
-                  }, isA ? "A ✓" : "Load A"),
-                  el("button", {
-                    type: "button",
-                    className: `cme-btn ${isB ? "cme-btn-primary" : "cme-btn-secondary"} p3-mini-btn`,
-                    "aria-label": `Load ${m} as Medium B`,
-                    onClick: () => {
-                      mediumB = m;
-                      render();
-                    },
-                  }, isB ? "B ✓" : "Load B")
-                ));
-              })
-            )
-            : el("p", { className: "p3-empty-note" }, "No recorded medium contains all selected ingredients together.")
+          el("p", { className: "p3-matching-head p3-num", role: "status" }, matchSummary),
+          matchCards.length
+            ? el("ul", { className: "p3-match-strip" }, ...matchCards)
+            : el("p", { className: "p3-empty-note" },
+              "No medium lists all of the selected ingredients. Remove one to widen the search."),
+          el("p", { className: "p3-muted-copy" },
+            "Ingredients are matched by the exact name written in each SOP, so one reagent recorded under two names (for example “Glutamax” and “GlutaMAX™ Supplement”) counts as two different ingredients."
+          )
         ));
 
+        // ---- Compare two recipes ------------------------------------------------------------
         const medAId = uid("medium-a");
         const medBId = uid("medium-b");
+        const optionLabel = (m) => mediumTitle(metaByMedium.get(m));
         const selectA = el("select", {
           id: medAId,
-          value: mediumA,
+          dataset: { fk: "medium-a" },
           onChange: (ev) => {
-            mediumA = ev.target.value;
-            render();
+            setMedium("A", ev.target.value);
+            rerender();
           },
-        }, ...allMedia.map((m) => el("option", { value: m, selected: m === mediumA }, m)));
+        }, ...allMedia.map((m) => el("option", { value: m, selected: m === mediumA },
+          m === mediumB ? `${optionLabel(m)} (now medium B — choosing it swaps A and B)` : optionLabel(m))));
         selectA.value = mediumA;
 
         const selectB = el("select", {
           id: medBId,
-          value: mediumB,
+          dataset: { fk: "medium-b" },
           onChange: (ev) => {
-            mediumB = ev.target.value;
-            render();
+            setMedium("B", ev.target.value);
+            rerender();
           },
         },
-        el("option", { value: "", selected: mediumB === "" }, "None (single recipe)"),
-        ...allMedia.map((m) => el("option", { value: m, selected: m === mediumB }, m)));
+        el("option", { value: "", selected: mediumB === "" }, "None — show one recipe only"),
+        ...allMedia.filter((m) => m !== mediumA || mediumB).map((m) => el("option", { value: m, selected: m === mediumB },
+          m === mediumA ? `${optionLabel(m)} (now medium A — choosing it swaps A and B)` : optionLabel(m))));
         selectB.value = mediumB;
 
         const selectorBar = el("div", { className: "p3-toolbar p3-media-selectors" },
           el("div", { className: "p3-field" },
-            el("label", { htmlFor: medAId }, "Medium A"),
+            el("label", { htmlFor: medAId }, el("span", { className: "p3-slot-tag", dataset: { slot: "A" } }, "Medium A")),
             selectA
           ),
           el("div", { className: "p3-field" },
-            el("label", { htmlFor: medBId }, "Medium B (compare)"),
+            el("label", { htmlFor: medBId },
+              el("span", { className: "p3-slot-tag", dataset: { slot: "B" } }, "Medium B"), " to compare with"),
             selectB
           ),
           el("button", {
             type: "button",
             className: "cme-btn cme-btn-secondary",
-            disabled: !mediumB || mediumA === mediumB,
+            dataset: { fk: "swap" },
+            disabled: !mediumB,
+            title: mediumB ? null : "Choose a medium B first",
             onClick: () => {
               if (!mediumB) return;
-              const prevA = mediumA;
-              mediumA = mediumB;
-              mediumB = prevA;
-              render();
+              setMedium("A", mediumB);
+              rerender();
             },
-          }, "Swap A ↔ B")
+          }, "Swap A and B")
         );
 
-        const metaA = buildMediumMeta(mediumA, mediaMatrix, mediaComposition);
-        const metaB = mediumB ? buildMediumMeta(mediumB, mediaMatrix, mediaComposition) : null;
-        const metaGrid = el("div", { className: "p3-media-meta-grid" },
-          renderMetaCard(metaA, "Medium A", el, badge),
-          metaB ? renderMetaCard(metaB, "Medium B", el, badge) : null
+        const metaA = metaByMedium.get(mediumA) || buildMediumMeta(mediumA, mediaMatrix, mediaComposition);
+        const metaB = mediumB ? metaByMedium.get(mediumB) : null;
+        const metaGrid = el("div", { className: `p3-media-meta-grid${metaB ? "" : " is-single"}` },
+          renderMetaCard(metaA, "A", el),
+          metaB ? renderMetaCard(metaB, "B", el) : null
         );
 
         let diffSection;
-        if (mediumB) {
+        if (metaB) {
           const setA = getMatrixSet(mediaMatrix, mediaComposition, mediumA);
           const setB = getMatrixSet(mediaMatrix, mediaComposition, mediumB);
           const diff = computeDiff(setA, setB);
@@ -400,64 +463,73 @@
             "aria-label": `Ingredient comparison between ${mediumA} and ${mediumB}`,
           },
           el("div", { className: "p3-diff-header" },
-            el("h3", { className: "p3-subhead" }, `Ingredient Diff: ${mediumA} vs. ${mediumB}`),
-            badge(
-              `Jaccard overlap: ${formatNum(diff.jaccardPct, 1)}% (${diff.shared.length} / ${diff.unionCount})`,
-              diff.jaccardPct >= 50 ? "verified" : "info"
-            )
+            el("h3", { className: "p3-subhead" }, `Ingredients: ${mediumA} vs. ${mediumB}`),
+            el("p", {
+              className: "p3-diff-summary p3-num",
+              title: "Shared ingredients divided by all distinct ingredients across the two recipes (Jaccard overlap).",
+            },
+            el("strong", null, `${diff.shared.length} of ${diff.unionCount}`),
+            ` ingredients are in both recipes (${formatNum(diff.sharedPct, 0)}%)`)
           ),
           el("div", { className: "p3-diff-grid" },
-            renderDiffColumn("Shared (A ∩ B)", diff.shared, "shared", el),
+            renderDiffColumn("In both", diff.shared, "shared", el),
             renderDiffColumn(`Only in ${mediumA}`, diff.onlyA, "only-a", el),
             renderDiffColumn(`Only in ${mediumB}`, diff.onlyB, "only-b", el)
           ));
         } else {
           diffSection = el("section", { className: "p3-diff-section" },
-            el("div", { className: "p3-diff-grid is-single" },
-              el("p", { className: "p3-muted-copy" }, "Select a Medium B above to compute shared and unique ingredients.")
-            )
+            el("p", { className: "p3-empty-note" },
+              "Choose a medium B above (or press “Set as B” on a medium) to see which ingredients the two recipes share.")
           );
         }
 
         const compA = mediaComposition.byMedium?.get(mediumA) || [];
-        const compB = (mediumB && mediumB !== mediumA) ? (mediaComposition.byMedium?.get(mediumB) || []) : [];
+        const compB = metaB ? (mediaComposition.byMedium?.get(mediumB) || []) : [];
         const combinedRows = [...compA, ...compB];
 
-        const tablesSection = el("section", { className: "p3-recipe-tables" },
+        const tablesSection = el("section", { className: "p3-recipe-tables", "aria-label": "Full recipes" },
           el("div", { className: "p3-table-toolbar" },
-            el("h3", { className: "p3-subhead" },
-              mediumB && mediumB !== mediumA
-                ? `SOP Composition Lines (${mediumA} & ${mediumB})`
-                : `SOP Composition Lines (${mediumA})`
+            el("div", null,
+              el("h3", { className: "p3-subhead" }, metaB ? "Full recipes" : "Full recipe"),
+              el("p", { className: "p3-muted-copy" }, "Each line is one reagent as listed in the medium’s SOP sheet.")
             ),
-            el("button", {
-              type: "button",
-              className: "cme-btn cme-btn-secondary",
-              disabled: !combinedRows.length,
-              onClick: () => {
-                const csv = buildRecipeCsv(combinedRows, ui);
-                const slug = mediumB && mediumB !== mediumA ? `${mediumA}-vs-${mediumB}` : mediumA;
-                ui.downloadText(`cme-media-recipe-${slug}.csv`, csv, "text/csv;charset=utf-8");
-                statusMessage = `Exported ${combinedRows.length} recipe lines to CSV.`;
-                render();
-              },
-            }, "Download Recipe CSV")
-          ),
-          statusMessage ? el("p", { className: "p3-status-msg", role: "status" }, statusMessage) : null,
-          renderCompositionTable(compA, `${mediumA} reagent composition`, ui),
-          compB.length
-            ? el("div", { className: "p3-second-recipe" },
-              el("h4", { className: "p3-subhead-sm" }, `${mediumB} (${metaB ? metaB.sop : ""})`),
-              renderCompositionTable(compB, `${mediumB} reagent composition`, ui)
+            el("div", { className: "p3-head-actions" },
+              el("button", {
+                type: "button",
+                className: "cme-btn cme-btn-secondary",
+                dataset: { fk: "download" },
+                disabled: !combinedRows.length,
+                onClick: () => {
+                  const csv = buildRecipeCsv(combinedRows, ui);
+                  const slug = metaB ? `${fileSlug(mediumA)}-vs-${fileSlug(mediumB)}` : fileSlug(mediumA);
+                  const ok = ui.downloadText(`cme-media-recipe-${slug}.csv`, csv, "text/csv;charset=utf-8");
+                  statusMessage = ok === false
+                    ? "This browser could not start the download."
+                    : `Downloaded ${plural(combinedRows.length, "recipe line", "recipe lines")} for ${metaB ? `${mediumA} and ${mediumB}` : mediumA}.`;
+                  rerender();
+                },
+              }, `Download ${metaB ? "both recipes" : "recipe"} (CSV)`),
+              statusMessage ? el("p", { className: "p3-inline-status", role: "status" }, statusMessage) : null
             )
-            : null
+          ),
+          renderRecipeTable(metaA, metaB ? "A" : "", compA, ui),
+          metaB ? renderRecipeTable(metaB, "B", compB, ui) : null
+        );
+
+        const compareSection = el("section", { className: "p3-compare-section", "aria-label": "Compare two recipes" },
+          el("div", null,
+            el("h3", { className: "p3-subhead" }, "Compare two recipes"),
+            el("p", { className: "p3-muted-copy" },
+              "Pick medium A and medium B here, or with the “Set as A / B” buttons above.")
+          ),
+          selectorBar,
+          metaGrid,
+          diffSection
         );
 
         return el("div", { className: "p3-recipe-workbench" },
-          filterWorkbench,
-          selectorBar,
-          metaGrid,
-          diffSection,
+          filterSection,
+          compareSection,
           tablesSection
         );
       }
@@ -465,30 +537,43 @@
       function render() {
         if (unmounted) return;
         const { ui, data, uid } = currentCtx;
-        const { el, badge } = ui;
+        const { el } = ui;
         const mediaMatrix = data?.mediaMatrix;
         const mediaComposition = data?.mediaComposition;
 
         if (!mediaMatrix || !mediaComposition) {
           root.replaceChildren(
-            el("p", { className: "p3-empty-note" }, "Media matrix and composition data are unavailable.")
+            el("p", { className: "p3-empty-note" }, "Media recipe data could not be loaded.")
           );
           return;
         }
 
+        const activeBefore = root.ownerDocument?.activeElement;
+        const focusKey = activeBefore && root.contains(activeBefore) ? activeBefore.getAttribute("data-fk") : null;
+
+        const mediaCount = Array.isArray(mediaMatrix.media) ? mediaMatrix.media.length : 0;
+        const ingredientCount = Array.isArray(mediaMatrix.ingredients) ? mediaMatrix.ingredients.length : 0;
+        const lineCount = Array.isArray(mediaComposition.rows) ? mediaComposition.rows.length : 0;
+
         const header = el("div", { className: "p3-panel-head" },
           el("div", { className: "p3-panel-title-wrap" },
-            el("div", { className: "p3-panel-kicker-row" },
-              badge("24 Media · 87 Matrix Ingredients · 186 SOP Lines", "info")
-            ),
-            el("h2", { className: "p3-panel-title" }, "Media & Reagent Recommender"),
+            el("h2", { className: "p3-panel-title" }, "Growth media recipes"),
             el("p", { className: "p3-panel-subtitle" },
-              "Filter media by required growth factors and diff two formulations side-by-side."
+              "Find the media that contain the ingredients you need, then compare two recipes side by side."
+            ),
+            el("div", { className: "p3-panel-kicker-row" },
+              el("span", { className: "p3-snapshot-tag p3-num" },
+                `${plural(mediaCount, "medium", "media")} · ${ingredientCount} ingredient names · ${lineCount} recipe lines from SOP sheets`)
             )
           )
         );
 
-        root.replaceChildren(header, renderRecipeCompare(mediaMatrix, mediaComposition, ui, uid));
+        root.replaceChildren(header, renderWorkbench(mediaMatrix, mediaComposition, ui, uid));
+        if (focusKey) {
+          const target = root.querySelector(`[data-fk="${focusKey}"]`);
+          if (target && !target.disabled) target.focus?.();
+          else if (focusKey.startsWith("set-b-")) root.querySelector(`[data-fk="${focusKey.replace("set-b-", "set-a-")}"]`)?.focus?.();
+        }
       }
 
       render();
