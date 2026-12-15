@@ -1,12 +1,12 @@
 # Cancer Model Evaluation · developer handoff
 
-Start with `python3 scripts/explore.py` and open <http://127.0.0.1:8765>. The explorer opens on patient-derived culture formats. Its bundled aggregates work without Docker, API keys, or raw data.
+Start with `python3 scripts/explore.py` and open <http://127.0.0.1:8765>. Select Culture & Timelines to inspect milestones and patient-derived culture formats. Its bundled aggregates work without Docker, API keys, or raw data.
 
 | To change | Start here |
 |---|---|
-| Explorer navigation, tables, and heatmaps | [app/index.html](app/index.html), [app/explorer.js](app/explorer.js), [app/explorer.css](app/explorer.css) |
+| Explorer navigation, tables, and heatmaps | [app/index.html](app/index.html), [workbench.js](app/core/workbench.js), [workbench.css](app/core/workbench.css) |
 | Files the local server exposes | [scripts/explore.py](scripts/explore.py) |
-| Model embedding view | [scripts/embedding_model.py](scripts/embedding_model.py) projects CRISPRGeneEffect into [open_data/embedding.csv](open_data/embedding.csv) (needs numpy + the local DepMap release); `renderEmbedding` in [app/explorer.js](app/explorer.js) draws it. |
+| Model embedding view | [scripts/embedding_model.py](scripts/embedding_model.py) projects CRISPRGeneEffect into [open_data/embedding.csv](open_data/embedding.csv) (needs numpy + the local DepMap release); [the embedding view](app/prototypes/p4_discovery_studio/features/dependency_umap_view.js) draws it. |
 | Patient culture outcomes | [scripts/progress_model.py](scripts/progress_model.py) builds the local model records. [scripts/culture_outcomes.py](scripts/culture_outcomes.py) aggregates them into [open_data/culture_outcomes.csv](open_data/culture_outcomes.csv). |
 | Literature review and storage | [docs/LITERATURE.md](docs/LITERATURE.md) covers the CLI, PostgreSQL, Docker, model providers, and the version 1 JSON export consumed by the UI. |
 

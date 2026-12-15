@@ -1,0 +1,277 @@
+.proto-p5_local_copilot_hub {
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--sans);
+  container-type: inline-size;
+}
+
+.proto-p5_local_copilot_hub .p5-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+}
+
+.proto-p5_local_copilot_hub .p5-kpi-card {
+  min-width: 0;
+  padding: 13px clamp(10px, 2vw, 20px);
+}
+
+.proto-p5_local_copilot_hub .p5-kpi-card + .p5-kpi-card {
+  border-inline-start: 1px solid var(--line-subtle);
+}
+
+.proto-p5_local_copilot_hub .p5-kpi-value {
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.proto-p5_local_copilot_hub .p5-kpi-label {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.proto-p5_local_copilot_hub :is(.p5-copilot-status, .p5-feat-subtitle, .p5-disclaimer-box) {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.proto-p5_local_copilot_hub summary {
+  cursor: pointer;
+  padding: 8px 0;
+  color: #4B5563;
+  font-weight: 500;
+}
+
+.proto-p5_local_copilot_hub summary:hover {
+  color: var(--accent);
+}
+
+.proto-p5_local_copilot_hub .p5-bib-controls {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  max-width: 460px;
+}
+
+.proto-p5_local_copilot_hub .p5-search-label {
+  font-size: 12px;
+  color: #4B5563;
+}
+
+.proto-p5_local_copilot_hub .p5-bib-list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 0;
+  margin: 0 0 12px;
+  list-style: none;
+}
+
+.proto-p5_local_copilot_hub .p5-bib-item {
+  padding: 8px 0;
+  border-top: 1px solid var(--line-subtle);
+  color: #4B5563;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.proto-p5_local_copilot_hub .p5-bib-item-meta,
+.proto-p5_local_copilot_hub :is(.p5-action-bar, .p5-link-row, .p5-preset-row) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.proto-p5_local_copilot_hub .p5-table-scroll {
+  overflow-x: auto;
+}
+.proto-p5_local_copilot_hub .p5-brief-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+.proto-p5_local_copilot_hub .p5-brief-table :is(th, td) {
+  border-bottom: 1px solid var(--line-subtle);
+  padding: 5px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.proto-p5_local_copilot_hub .p5-brief-table thead {
+  background: var(--surface-subtle);
+  color: #4B5563;
+  font-size: 12px;
+}
+
+.proto-p5_local_copilot_hub .cme-badge {
+  padding-inline: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.proto-p5_local_copilot_hub .cme-badge::before {
+  background: #9CA3AF;
+}
+
+.proto-p5_local_copilot_hub .cme-badge:is([data-tone="verified"], [data-tone="info"])::before {
+  background: var(--accent);
+}
+
+.proto-p5_local_copilot_hub .p5-prompt {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 740px;
+  margin: 4px auto 24px;
+}
+
+.proto-p5_local_copilot_hub .p5-copilot-form {
+  width: 100%;
+  text-align: center;
+}
+
+.proto-p5_local_copilot_hub .p5-form-label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: clamp(19px, 3vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.proto-p5_local_copilot_hub .p5-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-subtle);
+}
+
+.proto-p5_local_copilot_hub .p5-form-row input {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+}
+
+.proto-p5_local_copilot_hub .p5-form-row button {
+  padding-inline: 17px;
+}
+
+.proto-p5_local_copilot_hub .p5-preset-row {
+  justify-content: center;
+  gap: 6px;
+}
+
+.proto-p5_local_copilot_hub :is(.p5-preset-chip, .p5-preset-focus) {
+  padding: 4px 9px;
+  font-size: 12px;
+  color: #4B5563;
+  border-radius: 7px;
+}
+
+.proto-p5_local_copilot_hub .p5-preset-chip:is(:hover, [aria-pressed="true"]) {
+  color: var(--accent);
+  background: var(--surface-subtle);
+}
+
+.cme-feat-p5-tool-trace-inspector .p5-feat-title,
+.proto-p5_local_copilot_hub :is(.p5-feat-title, h3, h4, h5) {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.proto-p5_local_copilot_hub .p5-feat-title {
+  font-size: 18px;
+}
+
+.proto-p5_local_copilot_hub .p5-brief-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.proto-p5_local_copilot_hub .p5-brief-header p {
+  margin: 3px 0 0;
+}
+
+.proto-p5_local_copilot_hub .p5-tier-card {
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.proto-p5_local_copilot_hub :is(.p5-fact-item, .p5-gap-item) {
+  padding: 8px 0;
+}
+
+.proto-p5_local_copilot_hub :is(.p5-fact-item p, .p5-gap-item p, .p5-cohort-grid p) {
+  margin: 3px 0 6px;
+  color: #4B5563;
+  font-size: 13px;
+}
+
+.proto-p5_local_copilot_hub :is(.p5-gap-list, .p5-cited-works) {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.proto-p5_local_copilot_hub :is(.p5-citation-details, .p5-cited-works) {
+  font-size: 13px;
+}
+
+.proto-p5_local_copilot_hub .p5-cited-works li {
+  margin-bottom: 6px;
+}
+
+.proto-p5_local_copilot_hub .p5-cohort-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+  gap: 12px 22px;
+}
+
+.proto-p5_local_copilot_hub .p5-bar-value {
+  display: grid;
+  grid-template-columns: minmax(50px, 1fr) 5ch;
+  gap: 8px;
+  align-items: center;
+  text-align: right;
+}
+
+.proto-p5_local_copilot_hub .p5-result-bar {
+  display: block;
+  position: relative;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line-subtle);
+}
+
+.proto-p5_local_copilot_hub .p5-result-bar > span {
+  position: absolute;
+  inset-block: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  opacity: 0.65;
+}
+
+.proto-p5_local_copilot_hub .p5-result-diverging::after {
+  content: "";
+  position: absolute;
+  inset-block: -1px;
+  left: 50%;
+  border-left: 1px solid #9CA3AF;
+}
+
+@container (max-width: 620px) {
+  .cme-feat-p5-tool-trace-inspector .p5-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cme-feat-p5-tool-trace-inspector .p5-kpi-card:nth-child(3) { border-inline-start: 0; }
+  .cme-feat-p5-tool-trace-inspector .p5-kpi-card:nth-child(n+3) { border-top: 1px solid var(--line-subtle); }
+}

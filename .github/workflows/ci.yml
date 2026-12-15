@@ -36,11 +36,11 @@ jobs:
         with:
           node-version: "22"
 
-      - name: JavaScript syntax
-        run: for f in app/*.js; do node --check "$f"; done
-
       - name: Tests without the data stack
         run: python -m pytest
+
+      - name: Modular QC gate
+        run: python scripts/qc_check.py
 
       - name: Explorer smoke
         run: |

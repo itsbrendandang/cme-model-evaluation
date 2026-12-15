@@ -1,0 +1,1796 @@
+/* Prototype 4: Screening & Maps
+ * Calm flat white SaaS workspace, pure #FFFFFF SVG projection frame,
+ * crisp 1px hairlines, and exact preservation of SIGNED_PALETTE heat-cell fills.
+ * Strictly scoped under .proto-p4_discovery_studio and .cme-feat-p4-*
+ */
+
+/* 0. Scoped Design Tokens */
+
+.proto-p4_discovery_studio {
+  --p4-font-sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --p4-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  --p4-text-heading: 32px;
+  --p4-text-subheading: 22px;
+  --p4-text-body: 15px;
+  --p4-text-label: 13.5px;
+  --p4-space-xs: 8px;
+  --p4-space-sm: 12px;
+  --p4-space-md: 16px;
+  --p4-space-lg: 24px;
+  --p4-content-max: 1180px;
+  --p4-inspector-width: 340px;
+  --p4-accent: #0066CC;
+  --p4-accent-hover: #0052A3;
+  --p4-accent-soft: #EFF6FF;
+  --p4-ink: #111827;
+  --p4-ink-secondary: #374151;
+  --p4-muted: #6B7280;
+  --p4-border: #E5E7EB;
+  --p4-border-subtle: #F1F3F5;
+  --p4-surface: #FFFFFF;
+  --p4-surface-subtle: #F9FAFB;
+}
+
+/* 1. Prototype Shell (.proto-p4_discovery_studio) */
+
+.proto-p4_discovery_studio {
+  color: var(--p4-ink);
+  font-family: var(--p4-font-sans);
+  font-size: var(--p4-text-body);
+  line-height: 1.55;
+  width: 100%;
+  max-width: var(--p4-content-max);
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .cme-proto-hero {
+  background: var(--p4-surface);
+  border: 0;
+  border-bottom: 1px solid var(--p4-border-subtle);
+  border-radius: 0;
+  padding: 0 0 18px;
+  margin-bottom: var(--p4-space-lg);
+  box-shadow: none;
+}
+
+.proto-p4_discovery_studio .cme-proto-hero .cme-proto-title {
+  color: var(--p4-ink);
+  font-size: var(--p4-text-heading);
+  line-height: 1.18;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.proto-p4_discovery_studio .cme-proto-hero .cme-proto-tagline {
+  color: var(--p4-muted);
+  font-size: var(--p4-text-body);
+  line-height: 1.55;
+  max-width: 72ch;
+}
+
+.proto-p4_discovery_studio .cme-slots-container[data-layout="stacked"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.proto-p4_discovery_studio .cme-slot-region {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .cme-slots-container .cme-slot-region + .cme-slot-region {
+  padding-top: 28px;
+  border-top: 1px solid var(--p4-border);
+}
+
+.proto-p4_discovery_studio .cme-module-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.proto-p4_discovery_studio .cme-module-card .cme-module-body {
+  padding: 0;
+}
+
+/* 2. Common P4 Module Layout */
+
+.cme-feat-p4-metastasis-tropism .p4-module,
+.cme-feat-p4-dependency-map .p4-module,
+.cme-feat-p4-drug-heatmap .p4-module {
+  display: grid;
+  gap: var(--p4-space-md);
+  min-width: 0;
+  font-family: var(--p4-font-sans);
+  font-size: var(--p4-text-body);
+  line-height: 1.5;
+  color: var(--p4-ink);
+}
+
+.proto-p4_discovery_studio .p4-module-head {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-module-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p4-space-sm);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-module-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-module-title {
+  margin: 0;
+  font-size: var(--p4-text-subheading);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--p4-ink);
+}
+
+.proto-p4_discovery_studio .p4-module-sub {
+  margin: 0;
+  font-size: var(--p4-text-label);
+  line-height: 1.55;
+  color: var(--p4-muted);
+  max-width: 82ch;
+}
+
+.proto-p4_discovery_studio .p4-focus-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--p4-space-xs);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-focus-hint {
+  font-size: 12.5px;
+  color: var(--p4-muted);
+}
+
+.proto-p4_discovery_studio .p4-clear-focus-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.proto-p4_discovery_studio .p4-clear-focus-btn:focus-visible {
+  outline: 2px solid var(--p4-accent);
+  outline-offset: 2px;
+}
+
+.proto-p4_discovery_studio .p4-toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  background: var(--p4-surface-subtle);
+  border: 1px solid var(--p4-border);
+  border-radius: 10px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-control {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--p4-ink-secondary);
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-control select,
+.proto-p4_discovery_studio .p4-control input[type="search"],
+.proto-p4_discovery_studio .p4-control input[type="text"],
+.proto-p4_discovery_studio .p4-search-input,
+.proto-p4_discovery_studio .p4-cancer-select,
+.proto-p4_discovery_studio .p4-sort-select {
+  min-height: 36px;
+  font-size: var(--p4-text-label);
+  font-weight: 500;
+  color: var(--p4-ink);
+  background: var(--p4-surface);
+  border: 1px solid var(--p4-border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-control select:focus-visible,
+.proto-p4_discovery_studio .p4-control input[type="search"]:focus-visible,
+.proto-p4_discovery_studio .p4-search-input:focus-visible,
+.proto-p4_discovery_studio .p4-cancer-select:focus-visible,
+.proto-p4_discovery_studio .p4-sort-select:focus-visible {
+  outline: 2px solid var(--p4-accent);
+  outline-offset: 2px;
+  border-color: var(--p4-accent);
+  box-shadow: none;
+}
+
+.proto-p4_discovery_studio .p4-search-input {
+  min-width: 220px;
+}
+
+.proto-p4_discovery_studio .p4-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--p4-ink);
+  padding: 6px 2px;
+  cursor: pointer;
+}
+
+.proto-p4_discovery_studio .p4-control input[type="checkbox"],
+.proto-p4_discovery_studio .p4-toggle-label input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--p4-accent);
+  cursor: pointer;
+}
+
+.proto-p4_discovery_studio .p4-toolbar-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--p4-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-p4_discovery_studio .p4-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--p4-surface);
+  border: 1px solid var(--p4-border);
+  font-size: 12px;
+  color: var(--p4-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-p4_discovery_studio .p4-stat-chip strong {
+  font-weight: 600;
+  color: var(--p4-ink);
+}
+
+/* 3. 3-Source Cancer Overview (.p4-source-brief) */
+
+.cme-feat-p4-metastasis-tropism .p4-source-brief {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  background: var(--p4-surface-subtle);
+  border: 1px solid var(--p4-border);
+  border-radius: 12px;
+  min-width: 0;
+  box-shadow: none;
+}
+
+.proto-p4_discovery_studio .p4-cancer-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--p4-space-sm) var(--p4-space-md);
+  min-width: 0;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-cancer-switcher .p4-control {
+  flex: 0 1 280px;
+  min-width: 220px;
+}
+
+.proto-p4_discovery_studio .p4-cancer-select {
+  width: 100%;
+}
+
+.proto-p4_discovery_studio .p4-quick-cancers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-quick-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--p4-border);
+  background: var(--p4-surface);
+  padding: 5px 11px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--p4-ink-secondary);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.proto-p4_discovery_studio .p4-quick-pill:hover {
+  background: var(--p4-surface-subtle);
+  border-color: #D1D5DB;
+  color: var(--p4-ink);
+}
+
+.proto-p4_discovery_studio .p4-quick-pill:focus-visible {
+  outline: 2px solid var(--p4-accent);
+  outline-offset: 2px;
+}
+
+.proto-p4_discovery_studio .p4-quick-pill[aria-pressed="true"] {
+  background: var(--p4-ink);
+  color: var(--p4-surface);
+  border-color: var(--p4-ink);
+  font-weight: 600;
+}
+
+.proto-p4_discovery_studio .p4-quick-pill[aria-pressed="true"]:hover {
+  background: #1F2937;
+  border-color: #1F2937;
+  color: var(--p4-surface);
+}
+
+.proto-p4_discovery_studio .p4-brief-note {
+  font-size: 13px;
+  color: var(--p4-ink-secondary);
+  margin: 0;
+  line-height: 1.5;
+  max-width: 88ch;
+}
+
+.proto-p4_discovery_studio .p4-source-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--p4-space-sm);
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-source-card {
+  background: var(--p4-surface);
+  border: 1px solid var(--p4-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--p4-space-xs);
+  min-width: 0;
+  box-shadow: none;
+  transition: border-color 0.14s ease;
+}
+
+.proto-p4_discovery_studio .p4-source-card:hover {
+  border-color: #D1D5DB;
+}
+
+.proto-p4_discovery_studio .p4-source-card h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--p4-ink);
+  line-height: 1.35;
+}
+
+.proto-p4_discovery_studio .p4-source-value {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--p4-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.proto-p4_discovery_studio .p4-source-value.is-missing {
+  color: var(--p4-ink-secondary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.proto-p4_discovery_studio .p4-source-meta {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--p4-ink-secondary);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.proto-p4_discovery_studio .p4-source-caveat {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--p4-muted);
+}
+
+.proto-p4_discovery_studio .p4-jump-btn {
+  margin-top: auto;
+  padding: 5px 11px;
+  font-size: 12px;
+}
+
+.proto-p4_discovery_studio .p4-jump-btn:focus-visible {
+  outline: 2px solid var(--p4-accent);
+  outline-offset: 2px;
+}
+
+/* 4. Legends & Disclosures */
+
+.cme-feat-p4-metastasis-tropism .p4-legend,
+.cme-feat-p4-dependency-map .p4-legend,
+.cme-feat-p4-drug-heatmap .p4-legend {
+  display: grid;
+  gap: var(--p4-space-xs);
+  padding: 11px 14px;
+  background: var(--p4-surface-subtle);
+  border: 1px solid var(--p4-border);
+  border-radius: 10px;
+  font-size: 12px;
+  color: var(--p4-ink-secondary);
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-legend-head {
+  display: flex;
+  align-items: center;
+  gap: var(--p4-space-xs);
+  flex-wrap: wrap;
+  color: var(--p4-ink);
+}
+
+.proto-p4_discovery_studio .p4-legend-note,
+.proto-p4_discovery_studio .p4-legend-disclosure {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--p4-muted);
+}
+
+.proto-p4_discovery_studio .p4-reading-guide {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--p4-ink-secondary);
+}
+
+.proto-p4_discovery_studio .p4-legend-disclosure summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--p4-accent);
+}
+
+.proto-p4_discovery_studio .p4-legend-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.proto-p4_discovery_studio .p4-legend-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid rgba(17, 24, 39, 0.12);
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+/* 5. Scroll Hint & Scrollable Matrix / Table Containers */
+
+.cme-feat-p4-metastasis-tropism .p4-scroll-hint,
+.proto-p4_discovery_studio .p4-scroll-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--p4-accent-soft);
+  color: var(--p4-accent-hover);
+  border: 1px solid #BFDBFE;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.proto-p4_discovery_studio .p4-table-scroll,
+.proto-p4_discovery_studio .p4-heat-scroll {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 540px;
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid var(--p4-border);
+  border-radius: 10px;
+  background: var(--p4-surface);
+  position: relative;
+}
+
+.proto-p4_discovery_studio .p4-table-scroll:focus-visible,
+.proto-p4_discovery_studio .p4-heat-scroll:focus-visible {
+  outline: 2px solid var(--p4-accent);
+  outline-offset: 2px;
+  border-color: var(--p4-accent);
+  box-shadow: none;
+}
+
+.proto-p4_discovery_studio .p4-met-section:focus-visible {
+  outline: 2px solid var(--p4-accent);
+  outline-offset: 6px;
+  border-radius: 10px;
+}
+
+.proto-p4_discovery_studio .p4-met-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, var(--p4-inspector-width));
+  gap: var(--p4-space-md);
+  align-items: start;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-met-table-pane {
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-met-matrix-shell,
+.proto-p4_discovery_studio .p4-drug-matrix-shell,
+.proto-p4_discovery_studio .p4-umap-shell {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-met-body,
+.proto-p4_discovery_studio .p4-drug-view,
+.proto-p4_discovery_studio .p4-umap-view {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-met-table,
+.proto-p4_discovery_studio .p4-drug-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-p4_discovery_studio .p4-met-table th,
+.proto-p4_discovery_studio .p4-met-table td,
+.proto-p4_discovery_studio .p4-drug-table th,
+.proto-p4_discovery_studio .p4-drug-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--p4-border-subtle);
+  text-align: right;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.proto-p4_discovery_studio .p4-met-table thead th,
+.proto-p4_discovery_studio .p4-drug-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--p4-surface-subtle);
+  color: var(--p4-ink-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--p4-border);
+}
+
+.proto-p4_discovery_studio .p4-drug-col-head {
+  text-align: center;
+  min-width: 72px;
+}
+
+.proto-p4_discovery_studio .p4-met-table th:first-child,
+.proto-p4_discovery_studio .p4-sticky-col {
+  position: sticky;
+  left: 0;
+  background: var(--p4-surface);
+  z-index: 2;
+  text-align: left;
+  border-right: 1px solid var(--p4-border);
+  box-shadow: none;
+}
+
+.proto-p4_discovery_studio .p4-met-table thead th:first-child,
+.proto-p4_discovery_studio thead .p4-sticky-col {
+  z-index: 4;
+  background: var(--p4-surface-subtle);
+}
+
+.proto-p4_discovery_studio .p4-nlines-cell {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--p4-ink-secondary);
+}
+
+.proto-p4_discovery_studio .p4-row-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-weight: 500;
+  color: var(--p4-ink);
+  cursor: pointer;
+}
+
+.proto-p4_discovery_studio .p4-row-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.proto-p4_discovery_studio .p4-row-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: var(--p4-accent-soft);
+  color: var(--p4-accent-hover);
+  border: 1px solid #BFDBFE;
+  flex: none;
+}
+
+.proto-p4_discovery_studio .p4-row-btn:hover {
+  background: var(--p4-accent-soft);
+  color: var(--p4-accent);
+}
+
+.proto-p4_discovery_studio .p4-row-btn:focus-visible {
+  outline: 2px solid var(--p4-accent);
+  outline-offset: 1px;
+}
+
+/* IMPORTANT: Never override inline backgroundColor on .p4-heat-cell, or .p4-cell-btn */
+.cme-feat-p4-metastasis-tropism .p4-heat-cell,
+.cme-feat-p4-dependency-map .p4-heat-cell,
+.cme-feat-p4-drug-heatmap .p4-heat-cell {
+  padding: 3px 4px;
+  min-width: 66px;
+  text-align: center;
+  border-bottom: 1px solid var(--p4-surface);
+  border-right: 1px solid var(--p4-surface);
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-met-table td.p4-heat-cell {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--p4-surface);
+  border-right: 1px solid var(--p4-surface);
+}
+
+.cme-feat-p4-drug-heatmap .p4-drug-table td.p4-heat-cell {
+  padding: 3px;
+  border-bottom: 1px solid var(--p4-border-subtle);
+  border-right: 1px solid var(--p4-surface);
+  border-radius: 0;
+}
+
+.proto-p4_discovery_studio .p4-heat-val {
+  display: block;
+  font-family: var(--p4-font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-p4_discovery_studio .p4-heat-pct {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 500;
+  opacity: 0.9;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-p4_discovery_studio .p4-cell-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 58px;
+  padding: 6px 5px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: inherit;
+  font-family: var(--p4-font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.proto-p4_discovery_studio .p4-cell-btn:hover {
+  border-color: rgba(17, 24, 39, 0.45);
+}
+
+.proto-p4_discovery_studio .p4-cell-btn:focus-visible {
+  outline: 2.5px solid var(--p4-accent);
+  outline-offset: 1px;
+}
+
+.proto-p4_discovery_studio .p4-cell-btn.is-selected-cell,
+.cme-feat-p4-drug-heatmap .p4-cell-btn.is-selected,
+.cme-feat-p4-drug-heatmap .p4-heat-cell.is-cell-selected .p4-cell-btn {
+  outline: 2px solid var(--p4-ink);
+  outline-offset: -1px;
+  box-shadow: inset 0 0 0 1.5px var(--p4-surface);
+  font-weight: 700;
+}
+
+/* Focus-pinned row precedes disease-match / selected-row so active matches override cleanly */
+.cme-feat-p4-metastasis-tropism tr.is-focus-pinned > .p4-sticky-col,
+.cme-feat-p4-dependency-map tr.is-focus-pinned > .p4-sticky-col,
+.cme-feat-p4-drug-heatmap tr.is-focus-pinned > .p4-sticky-col {
+  background: #F8FAFC;
+  box-shadow: inset 2px 0 0 var(--p4-accent);
+}
+
+.cme-feat-p4-metastasis-tropism tr.is-focus-pinned > td:not(.p4-heat-cell),
+.cme-feat-p4-dependency-map tr.is-focus-pinned > td:not(.p4-heat-cell) {
+  background: #F8FAFC;
+}
+
+.cme-feat-p4-metastasis-tropism tr.is-disease-match > th:first-child,
+.proto-p4_discovery_studio tr.is-disease-match > .p4-sticky-col {
+  background: var(--p4-accent-soft);
+  box-shadow: inset 2px 0 0 var(--p4-accent);
+}
+
+.cme-feat-p4-metastasis-tropism tr.is-disease-match > td:not(.p4-heat-cell),
+.cme-feat-p4-dependency-map tr.is-disease-match > td:not(.p4-heat-cell) {
+  background: #F8FAFC;
+}
+
+.proto-p4_discovery_studio tr.is-selected-row > .p4-sticky-col {
+  background: var(--p4-accent-soft);
+  box-shadow: inset 2px 0 0 var(--p4-accent);
+  font-weight: 600;
+  color: var(--p4-accent-hover);
+}
+
+.cme-feat-p4-metastasis-tropism tr.is-selected-row > td:not(.p4-heat-cell),
+.cme-feat-p4-dependency-map tr.is-selected-row > td:not(.p4-heat-cell) {
+  background: var(--p4-accent-soft);
+}
+
+/* 7. Drug Heatmap Focus Strip */
+
+.cme-feat-p4-drug-heatmap .p4-drug-focus-strip {
+  padding: 12px 14px;
+  background: var(--p4-surface-subtle);
+  border: 1px solid var(--p4-border);
+  border-radius: 10px;
+  display: grid;
+  gap: var(--p4-space-xs);
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-drug-focus-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-drug-focus-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--p4-ink);
+}
+
+.proto-p4_discovery_studio .p4-drug-focus-caveat {
+  font-size: 12px;
+  color: var(--p4-muted);
+}
+
+.proto-p4_discovery_studio .p4-drug-focus-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-drug-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--p4-border);
+  background: var(--p4-surface);
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--p4-ink-secondary);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.proto-p4_discovery_studio .p4-drug-quick-btn:hover {
+  border-color: #D1D5DB;
+  background: var(--p4-surface);
+  color: var(--p4-ink);
+}
+
+.proto-p4_discovery_studio .p4-drug-quick-btn:focus-visible {
+  outline: 2px solid var(--p4-accent);
+  outline-offset: 2px;
+}
+
+.proto-p4_discovery_studio .p4-drug-quick-btn.is-active,
+.proto-p4_discovery_studio .p4-drug-quick-btn[aria-pressed="true"] {
+  background: var(--p4-accent);
+  color: #FFFFFF;
+  border-color: var(--p4-accent);
+  font-weight: 600;
+}
+
+.proto-p4_discovery_studio .p4-drug-quick-btn.is-active:hover,
+.proto-p4_discovery_studio .p4-drug-quick-btn[aria-pressed="true"]:hover {
+  background: var(--p4-accent-hover);
+  border-color: var(--p4-accent-hover);
+  color: #FFFFFF;
+}
+
+.proto-p4_discovery_studio .p4-drug-focus-contrast {
+  font-size: 12px;
+  color: var(--p4-muted);
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+
+.proto-p4_discovery_studio .p4-drug-focus-missing {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--p4-ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+.proto-p4_discovery_studio .p4-drug-focus-missing strong {
+  color: var(--p4-ink);
+  font-weight: 600;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-card {
+  background: var(--p4-surface);
+  border: 1px solid var(--p4-border);
+  border-radius: 10px;
+  padding: 12px;
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-head strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--p4-ink);
+}
+
+.proto-p4_discovery_studio .p4-organ3d-stage {
+  border: 1px solid var(--p4-border-subtle);
+  border-radius: 8px;
+  background: var(--p4-surface);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-canvas {
+  display: block;
+  width: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-canvas:active {
+  cursor: grabbing;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-canvas:focus-visible {
+  outline: 2.5px solid var(--p4-accent);
+  outline-offset: -2px;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-angles {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-btn {
+  padding: 3px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid var(--p4-border);
+  border-radius: 6px;
+  background: var(--p4-surface-subtle);
+  color: var(--p4-ink-secondary);
+  cursor: pointer;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-btn:hover {
+  background: var(--p4-surface);
+  border-color: #D1D5DB;
+  color: var(--p4-ink);
+}
+
+.proto-p4_discovery_studio .p4-organ3d-btn:focus-visible {
+  outline: 2px solid var(--p4-accent);
+  outline-offset: 2px;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-body-toggle {
+  padding: 2px 0;
+  font-size: 11.5px;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--p4-border);
+  background: var(--p4-surface);
+  color: var(--p4-ink-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-pill:hover {
+  background: var(--p4-surface-subtle);
+  border-color: #D1D5DB;
+  color: var(--p4-ink);
+}
+
+.proto-p4_discovery_studio .p4-organ3d-pill:focus-visible {
+  outline: 2px solid var(--p4-accent);
+  outline-offset: 2px;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-pill[aria-pressed="true"] {
+  background: var(--p4-ink);
+  color: var(--p4-surface);
+  border-color: var(--p4-ink);
+  font-weight: 600;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 41, 66, 0.22);
+  flex: none;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-pill[aria-pressed="true"] .p4-organ3d-swatch {
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.proto-p4_discovery_studio .p4-organ3d-readout {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--p4-ink);
+  background: var(--p4-surface-subtle);
+  border-radius: 7px;
+  padding: 7px 9px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.proto-p4_discovery_studio .p4-organ3d-credit {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--p4-muted);
+}
+
+.proto-p4_discovery_studio .p4-organ-bars {
+  display: grid;
+  gap: var(--p4-space-xs);
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-organ-axis {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-family: var(--p4-font-sans);
+  font-size: 11px;
+  color: var(--p4-muted);
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--p4-border-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-p4_discovery_studio .p4-organ-bar-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 145px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-p4_discovery_studio .p4-met-inspector .p4-organ-bar-row {
+  grid-template-columns: minmax(90px, 118px) minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.proto-p4_discovery_studio .p4-organ-bar-row.is-all5 {
+  padding-top: var(--p4-space-xs);
+  border-top: 1px solid var(--p4-border-subtle);
+}
+
+.proto-p4_discovery_studio .p4-organ-bar-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-organ-bar-pct {
+  font-size: 11px;
+  color: var(--p4-muted);
+}
+
+.proto-p4_discovery_studio .p4-organ-track {
+  height: 9px;
+  background: var(--p4-border-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.proto-p4_discovery_studio .p4-organ-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #2E6BA8;
+  transition: width 160ms ease;
+}
+
+.proto-p4_discovery_studio .p4-organ-val-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: var(--p4-font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-p4_discovery_studio .p4-empty-notice {
+  padding: var(--p4-space-md);
+  border: 1px dashed var(--p4-border);
+  border-radius: 10px;
+  background: var(--p4-surface-subtle);
+  color: var(--p4-ink-secondary);
+  font-size: 13px;
+  display: grid;
+  gap: var(--p4-space-xs);
+  justify-items: start;
+}
+
+.proto-p4_discovery_studio .p4-empty-notice h3,
+.proto-p4_discovery_studio .p4-empty-notice p {
+  margin: 0;
+  color: var(--p4-ink);
+}
+
+/* 9. CRISPR Coverage Strip, PedDep Cohort Toggle & Archival 20Q1 Notice */
+
+.cme-feat-p4-dependency-map .p4-dep-coverage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  background: var(--p4-surface-subtle);
+  border: 1px solid var(--p4-border);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--p4-ink-secondary);
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-dep-coverage-text {
+  margin: 0;
+  color: var(--p4-ink-secondary);
+  min-width: 0;
+  flex: 1 1 260px;
+  overflow-wrap: anywhere;
+}
+
+.proto-p4_discovery_studio .p4-dep-coverage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-cohort-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.proto-p4_discovery_studio .p4-cohort-btn {
+  background: var(--p4-surface);
+  border: 1px solid var(--p4-border);
+  color: var(--p4-ink-secondary);
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: 8px;
+}
+
+.proto-p4_discovery_studio .p4-cohort-btn:hover {
+  background: var(--p4-surface-subtle);
+  border-color: #D1D5DB;
+  color: var(--p4-ink);
+}
+
+.proto-p4_discovery_studio .p4-cohort-btn:focus-visible {
+  outline: 2px solid var(--p4-accent);
+  outline-offset: 2px;
+}
+
+.proto-p4_discovery_studio .p4-cohort-btn[aria-pressed="true"] {
+  background: var(--p4-accent);
+  border-color: var(--p4-accent);
+  color: #FFFFFF;
+}
+
+.proto-p4_discovery_studio .p4-archival-slot {
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-archival-notice {
+  background: var(--p4-surface-subtle);
+  color: var(--p4-ink-secondary);
+  border: 1px solid var(--p4-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  display: grid;
+  gap: var(--p4-space-xs);
+}
+
+.proto-p4_discovery_studio .p4-archival-head {
+  display: flex;
+  align-items: center;
+  gap: var(--p4-space-xs);
+  flex-wrap: wrap;
+  color: var(--p4-ink);
+}
+
+.proto-p4_discovery_studio .p4-archival-list {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-family: var(--p4-font-mono);
+  font-size: 11.5px;
+  list-style: none;
+}
+
+.proto-p4_discovery_studio .p4-archival-chip {
+  background: var(--p4-surface);
+  color: var(--p4-ink);
+  border: 1px solid var(--p4-border);
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.proto-p4_discovery_studio .p4-archival-chip:hover {
+  border-color: #D1D5DB;
+  background: var(--p4-surface-subtle);
+}
+
+.proto-p4_discovery_studio .p4-archival-chip:focus-visible {
+  outline: 2px solid var(--p4-accent);
+  outline-offset: 2px;
+}
+
+.proto-p4_discovery_studio .p4-archival-chip[aria-pressed="true"] {
+  background: var(--p4-accent);
+  color: #FFFFFF;
+  border-color: var(--p4-accent);
+}
+
+/* 10. Curated Lineage Filter Chips */
+
+.cme-feat-p4-dependency-map .p4-lineage-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-lineage-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--p4-border);
+  background: var(--p4-surface);
+  color: var(--p4-ink-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.proto-p4_discovery_studio .p4-lineage-chip:hover {
+  background: var(--p4-surface-subtle);
+  border-color: #D1D5DB;
+  color: var(--p4-ink);
+}
+
+.proto-p4_discovery_studio .p4-lineage-chip:focus-visible {
+  outline: 2.5px solid var(--p4-accent);
+  outline-offset: 2px;
+}
+
+.proto-p4_discovery_studio .p4-lineage-chip[aria-pressed="true"] {
+  background: var(--p4-ink);
+  color: var(--p4-surface);
+  border-color: var(--p4-ink);
+  font-weight: 600;
+}
+
+.proto-p4_discovery_studio .p4-chip-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  border: 1px solid rgba(17, 24, 39, 0.22);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.proto-p4_discovery_studio .p4-lineage-chip .p4-chip-swatch {
+  margin-right: 0;
+}
+
+.proto-p4_discovery_studio .p4-lineage-chip[aria-pressed="true"] .p4-chip-swatch {
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+/* 11. DepMap 26Q1 UMAP Split / Drug Workspace,
+Pure #FFFFFF SVG Canvas & Interactive Points */
+
+.cme-feat-p4-dependency-map .p4-umap-split,
+.proto-p4_discovery_studio .p4-umap-workspace,
+.proto-p4_discovery_studio .p4-drug-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, var(--p4-inspector-width));
+  gap: var(--p4-space-md);
+  align-items: start;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-umap-workspace {
+  grid-template-columns: minmax(0, 1.85fr) minmax(270px, 315px);
+}
+
+.proto-p4_discovery_studio .p4-umap-plotbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 6px 4px 10px;
+  border-bottom: 1px solid var(--p4-border-subtle);
+  margin-bottom: 6px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-umap-peek {
+  font-size: 12.5px;
+  color: var(--p4-ink-secondary);
+  font-variant-numeric: tabular-nums;
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.proto-p4_discovery_studio .p4-umap-zoom-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-umap-pan-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding-left: 6px;
+  border-left: 1px solid var(--p4-border);
+}
+
+.proto-p4_discovery_studio .p4-zoom-readout {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--p4-ink);
+  font-variant-numeric: tabular-nums;
+  min-width: 40px;
+  text-align: center;
+}
+
+.proto-p4_discovery_studio .p4-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--p4-border);
+  background: var(--p4-surface);
+  color: var(--p4-ink-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.proto-p4_discovery_studio .p4-pan-btn {
+  padding: 3px 7px;
+}
+
+.proto-p4_discovery_studio .p4-zoom-btn:hover:enabled {
+  background: var(--p4-surface-subtle);
+  border-color: #D1D5DB;
+  color: var(--p4-ink);
+}
+
+.proto-p4_discovery_studio .p4-zoom-btn:focus-visible {
+  outline: 2px solid var(--p4-accent);
+  outline-offset: 2px;
+}
+
+.proto-p4_discovery_studio .p4-zoom-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.proto-p4_discovery_studio .p4-umap-canvas-wrap {
+  position: relative;
+  background: var(--p4-surface);
+  border: 1px solid var(--p4-border);
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 10px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-umap-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--p4-surface);
+  border: 0;
+  border-radius: 8px;
+  user-select: none;
+}
+
+.proto-p4_discovery_studio .p4-umap-svg.is-zoomed {
+  cursor: grab;
+}
+
+.proto-p4_discovery_studio .p4-umap-svg.is-zoomed:active {
+  cursor: grabbing;
+}
+
+.proto-p4_discovery_studio .p4-umap-svg > rect:first-of-type {
+  fill: var(--p4-surface);
+  stroke: var(--p4-border);
+}
+
+.proto-p4_discovery_studio .p4-umap-svg > line {
+  stroke: var(--p4-border);
+}
+
+.proto-p4_discovery_studio .p4-umap-dot {
+  cursor: pointer;
+  transition: opacity 120ms ease, stroke-width 120ms ease;
+}
+
+.proto-p4_discovery_studio .p4-umap-dot:hover {
+  stroke-width: 2.4;
+  opacity: 1;
+}
+
+.proto-p4_discovery_studio .p4-umap-dot:focus-visible {
+  outline: 2.5px solid var(--p4-accent);
+  outline-offset: 2px;
+  stroke: var(--p4-accent);
+  stroke-width: 2.6;
+}
+
+.proto-p4_discovery_studio .p4-umap-dot.is-disease-hit {
+  stroke: var(--p4-accent);
+  stroke-width: 1.8;
+  opacity: 1;
+}
+
+.cme-feat-p4-dependency-map .p4-umap-dot.is-selected {
+  stroke: var(--p4-accent);
+  stroke-width: 2.6;
+  opacity: 1;
+}
+
+/* Preserve exact #192e2b catalog stroke required by p4/qc.js */
+.cme-feat-p4-dependency-map .p4-umap-dot.is-catalog {
+  stroke: #192e2b;
+  stroke-width: 2.2;
+}
+
+.cme-feat-p4-dependency-map .p4-umap-dot.is-catalog.is-selected,
+.proto-p4_discovery_studio .p4-umap-dot.is-catalog.is-disease-hit {
+  stroke: #192e2b;
+  stroke-width: 2.6;
+}
+
+.proto-p4_discovery_studio .p4-svg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 12px;
+  color: var(--p4-ink-secondary);
+  padding: 8px 4px 2px;
+  border-top: 1px solid var(--p4-border-subtle);
+  margin-top: 6px;
+}
+
+.proto-p4_discovery_studio .p4-svg-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.proto-p4_discovery_studio .p4-key-catalog {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #0072B2;
+  border: 2.4px solid #192e2b;
+  display: inline-block;
+}
+
+.proto-p4_discovery_studio .p4-key-selected {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: transparent;
+  border: 2.4px solid var(--p4-accent);
+  display: inline-block;
+}
+
+/* 12. Inspector Card, Sticky Desktop Behavior & Key-Value Grid */
+
+.cme-feat-p4-metastasis-tropism .p4-met-inspector,
+.cme-feat-p4-dependency-map .p4-umap-workspace .p4-inspector-card,
+.cme-feat-p4-drug-heatmap .p4-drug-workspace .p4-inspector-card {
+  position: sticky;
+  top: 16px;
+}
+
+.proto-p4_discovery_studio .p4-inspector-card {
+  background: var(--p4-surface-subtle);
+  border: 1px solid var(--p4-border);
+  border-radius: 10px;
+  padding: var(--p4-space-md);
+  display: grid;
+  gap: var(--p4-space-sm);
+  align-content: start;
+  min-width: 0;
+  box-shadow: none;
+}
+
+.proto-p4_discovery_studio .p4-inspector-head {
+  display: grid;
+  gap: var(--p4-space-xs);
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-inspector-kicker {
+  margin: 0 0 2px;
+  font-family: var(--p4-font-sans);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--p4-accent);
+  font-weight: 600;
+}
+
+.proto-p4_discovery_studio .p4-inspector-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--p4-ink);
+  overflow-wrap: anywhere;
+}
+
+.proto-p4_discovery_studio .p4-inspector-badges,
+.proto-p4_discovery_studio .p4-inspector-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--p4-muted);
+}
+
+.cme-feat-p4-dependency-map .p4-inspector-meta code {
+  font-family: var(--p4-font-mono);
+  font-size: 11.5px;
+  color: var(--p4-ink);
+  background: #F3F4F6;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.proto-p4_discovery_studio .p4-inspector-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--p4-muted);
+  padding-top: 4px;
+  border-top: 1px solid var(--p4-border-subtle);
+}
+
+.proto-p4_discovery_studio .p4-inspector-summary {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--p4-ink-secondary);
+  background: var(--p4-surface);
+  border: 1px solid var(--p4-border-subtle);
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+
+.proto-p4_discovery_studio .p4-inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p4-space-xs);
+}
+
+.proto-p4_discovery_studio .p4-inspector-empty {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--p4-muted);
+}
+
+.proto-p4_discovery_studio .p4-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--p4-space-xs);
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-kv-item {
+  background: var(--p4-surface);
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 11px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.proto-p4_discovery_studio .p4-kv-item span,
+.proto-p4_discovery_studio .p4-kv-item small {
+  font-size: 11px;
+  color: var(--p4-muted);
+  font-weight: 600;
+}
+
+.proto-p4_discovery_studio .p4-kv-item strong {
+  font-size: 13px;
+  color: var(--p4-ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.proto-p4_discovery_studio .p4-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid rgba(17, 24, 39, 0.12);
+}
+
+/* 14. Responsive Breakpoints (100% scoped, covers 320px phones & 200% zoom at 1280px = 640px) */
+
+@media (max-width: 960px) {
+  .cme-feat-p4-metastasis-tropism .p4-source-grid,
+  .cme-feat-p4-metastasis-tropism .p4-profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cme-feat-p4-metastasis-tropism .p4-met-workspace,
+  .cme-feat-p4-dependency-map .p4-umap-split,
+  .cme-feat-p4-dependency-map .p4-umap-workspace,
+  .cme-feat-p4-drug-heatmap .p4-drug-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cme-feat-p4-metastasis-tropism .p4-met-inspector,
+  .cme-feat-p4-dependency-map .p4-umap-workspace .p4-inspector-card,
+  .cme-feat-p4-drug-heatmap .p4-drug-workspace .p4-inspector-card {
+    position: static;
+  }
+}
+
+@media (max-width: 680px) {
+  .proto-p4_discovery_studio .cme-proto-hero .cme-proto-title {
+    font-size: 26px;
+  }
+
+  .proto-p4_discovery_studio .p4-module,
+  .proto-p4_discovery_studio .p4-source-brief,
+  .proto-p4_discovery_studio .p4-cancer-switcher,
+  .proto-p4_discovery_studio .p4-quick-cancers,
+  .proto-p4_discovery_studio .p4-toolbar,
+  .proto-p4_discovery_studio .p4-control,
+  .proto-p4_discovery_studio .p4-legend,
+  .proto-p4_discovery_studio .p4-legend-step,
+  .proto-p4_discovery_studio .p4-source-card,
+  .proto-p4_discovery_studio .p4-inspector-card,
+  .proto-p4_discovery_studio .p4-table-scroll,
+  .proto-p4_discovery_studio .p4-heat-scroll,
+  .proto-p4_discovery_studio .p4-umap-plotbar,
+  .proto-p4_discovery_studio .p4-umap-peek,
+  .proto-p4_discovery_studio .p4-umap-zoom-controls,
+  .proto-p4_discovery_studio .p4-organ3d-card,
+  .proto-p4_discovery_studio .p4-organ3d-stage,
+  .proto-p4_discovery_studio .p4-organ3d-toolbar,
+  .proto-p4_discovery_studio .p4-organ3d-pills {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .proto-p4_discovery_studio .p4-umap-pan-group {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .proto-p4_discovery_studio .p4-source-brief {
+    padding: 14px;
+  }
+
+  .cme-feat-p4-metastasis-tropism .p4-cancer-switcher .p4-control,
+  .proto-p4_discovery_studio .p4-toolbar .p4-control {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .proto-p4_discovery_studio .p4-search-input,
+  .proto-p4_discovery_studio .p4-cancer-select,
+  .proto-p4_discovery_studio .p4-sort-select {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .proto-p4_discovery_studio .p4-legend-step {
+    white-space: normal;
+    word-break: break-word;
+  }
+  .proto-p4_discovery_studio .p4-organ-axis {
+    flex-wrap: wrap;
+  }
+
+  .proto-p4_discovery_studio .p4-organ-bar-row,
+  .proto-p4_discovery_studio .p4-met-inspector .p4-organ-bar-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .proto-p4_discovery_studio .p4-toolbar-count,
+  .proto-p4_discovery_studio .p4-drug-focus-contrast {
+    margin-left: 0;
+  }
+
+  .cme-feat-p4-metastasis-tropism .p4-met-table .p4-sticky-col,
+  .cme-feat-p4-drug-heatmap .p4-drug-table .p4-sticky-col {
+    max-width: 150px;
+    white-space: normal;
+  }
+}

@@ -3,135 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cancer Model Evaluation</title>
-<link rel="stylesheet" href="/explorer.css">
-<link rel="stylesheet" href="/audit.css">
-<link rel="stylesheet" href="/trajectory.css">
-<script type="module" src="/trajectory.js"></script>
-<script type="module" src="/audit.js"></script>
-<script type="module" src="/explorer.js"></script>
+<title>Cancer Model Evaluation · Research Workspace</title>
+<link rel="stylesheet" href="/core/workbench.css">
+<link rel="stylesheet" href="/prototypes/p1_audit_workbench/style.css">
+<link rel="stylesheet" href="/prototypes/p2_rare_cancer_navigator/style.css">
+<link rel="stylesheet" href="/prototypes/p3_trajectory_forecaster/style.css">
+<link rel="stylesheet" href="/prototypes/p4_discovery_studio/style.css">
+<link rel="stylesheet" href="/prototypes/p5_local_copilot_hub/style.css">
 </head>
 <body>
-<aside>
-  <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Cancer Model<br>Evaluation</div>
-  <nav aria-label="Research views">
-    <h2>Workspace</h2>
-    <button data-view="audit"><span aria-hidden="true">▦</span>Model audit</button>
-    <button data-view="trajectories"><span aria-hidden="true">↗</span>Trajectories</button>
-    <h2>Evidence</h2>
-    <button data-view="formats"><span>◉</span>Culture outcomes</button>
-    <button data-view="metastasis"><span>◎</span>Metastasis</button>
-    <button data-view="screening"><span>▦</span>Drug screening</button>
-    <button data-view="media"><span>◫</span>Culture media</button>
-    <button data-view="embedding"><span>∴</span>Embedding</button>
-    <h2>Research</h2>
-    <button data-view="literature"><span>≡</span>Literature</button>
-  </nav>
-  <div class="local"><i></i> Local workspace</div>
-</aside>
-<main id="main-content">
-<section id="audit-view" class="audit-dashboard" aria-labelledby="audit-title" hidden>
-  <header class="audit-header">
-    <div><p class="audit-kicker">Pediatric Dependency Map · 2021 cohort</p>
-      <h1 id="audit-title">Coverage audit</h1>
-      <p class="audit-description">Review repository listings, culture outcomes, and measured screens for the published pediatric cohort.</p>
-    </div>
-    <button id="audit-export-report" class="audit-primary" type="button" disabled>Export report</button>
-  </header>
-  <p id="audit-status" class="audit-status" role="status"></p>
-  <button id="audit-retry" type="button" hidden>Retry loading audit</button>
-  <div id="audit-content" hidden>
-    <div class="audit-metrics" aria-label="Evidence coverage for filtered models">
-      <section class="audit-metric audit-availability"><h2>Repository listings</h2><p class="audit-value" id="audit-availability-value"></p><progress id="audit-availability-bar" aria-label="Repository listing coverage"></progress><p class="audit-caption" id="audit-availability-note"></p></section>
-      <section class="audit-metric audit-growth"><h2>Growth outcomes</h2><p class="audit-value" id="audit-growth-value"></p><progress id="audit-growth-bar" aria-label="Individual growth outcome coverage"></progress><p class="audit-caption" id="audit-growth-note"></p></section>
-      <section class="audit-metric audit-screen"><h2>CRISPR screens</h2><p class="audit-value" id="audit-screen-value"></p><progress id="audit-screen-bar" aria-label="Historical CRISPR screen coverage"></progress><p class="audit-caption" id="audit-screen-note"></p></section>
-    </div>
-    <div class="audit-workspace">
-      <section class="audit-roster" aria-labelledby="audit-roster-title">
-        <div class="audit-section-head"><div><h2 id="audit-roster-title">Model roster</h2><p id="audit-result-count" class="audit-caption" aria-live="polite"></p></div><button id="audit-export-csv" class="audit-secondary" type="button">Download CSV</button></div>
-        <div class="audit-filters">
-          <label class="audit-search">Search models<input id="audit-search" type="search" placeholder="Name, disease, or DepMap ID"></label>
-          <label>Disease<select id="audit-disease"><option value="">All diseases</option></select></label>
-          <label>Evidence<select id="audit-evidence"><option value="all">All evidence</option><option value="listed">Repository listed</option><option value="unverified">Listing unverified</option><option value="growth-gap">Growth outcome missing</option><option value="mapped">Mapped in embedding</option><option value="unmapped">Missing from embedding</option></select></label>
-        </div>
-        <div class="audit-table-wrap"><table class="audit-table" aria-label="Filtered study models"><thead><tr><th scope="col">Model</th><th scope="col">Disease</th><th scope="col">Repository</th></tr></thead><tbody id="audit-rows"></tbody></table></div>
-        <div id="audit-empty" class="audit-empty" hidden><h3>No matching models</h3><button type="button" id="audit-reset">Clear filters</button></div>
-        <div class="audit-pagination"><span id="audit-page-label"></span><div><button type="button" id="audit-prev" aria-label="Previous page">Previous</button><button type="button" id="audit-next" aria-label="Next page">Next</button></div></div>
-      </section>
-      <section class="audit-detail" aria-labelledby="audit-detail-title">
-        <div class="audit-section-head"><h2 id="audit-detail-title">Model evidence</h2></div>
-        <div id="audit-detail-body"></div>
-      </section>
-    </div>
-    <section class="audit-context" aria-labelledby="audit-context-title"><div><h2 id="audit-context-title">Culture growth in the verified catalog</h2><p class="audit-caption">All direct-patient culture records · separate from the selected study cohort</p></div><p id="audit-context-result"></p><a id="audit-culture-source" target="_blank" rel="noopener noreferrer">View culture outcome table ↗</a></section>
-  </div>
-</section>
-  <section id="trajectory-view" hidden aria-labelledby="trajectory-title">
-    <header><h1 id="trajectory-title">Model trajectories</h1>
-      <p>Review dated milestones for each model. Keep lab observations, workflow updates and public releases on their own timelines.</p>
-    </header>
-    <div class="trajectory-actions">
-      <button id="trajectory-example">Explore an example</button>
-      <button id="trajectory-import">Open timeline JSON</button><input type="file" accept=".json,application/json" hidden id="trajectory-file">
-      <button id="trajectory-export" disabled>Export reviewed timeline</button>
-    </div>
-    <p id="trajectory-message" role="status">Your timeline stays in this tab. Export it to keep your work.</p>
-    <div class="trajectory-columns">
-      <div class="trajectory-card">
-        <h2>Model history</h2><label for="trajectory-model">Model or attempt</label>
-        <select id="trajectory-model" disabled><option>Choose or add a record</option></select>
-        <ol id="trajectory-events"></ol><p id="trajectory-empty">Add a sourced milestone or open the fictional example to see a model history.</p>
-      </div>
-      <form id="trajectory-form" class="trajectory-card">
-        <h2>Record a milestone</h2>
-        <label>Model or attempt ID<input name="model" maxlength="100" required placeholder="Research model ID" autocomplete="off"></label>
-        <label>Date<input name="date" type="date" required></label>
-        <label>Date refers to<select name="basis"><option value="observation">Lab observation</option><option value="workflow">Workflow update</option><option value="release">Public release</option></select></label>
-        <label>Milestone<input name="milestone" maxlength="200" required placeholder="e.g. Screen results released"></label>
-        <label>Evidence source<input name="source" maxlength="300" required placeholder="Document and page, record, or dataset release"></label>
-        <button type="submit">Add for review</button>
-      </form>
-    </div>
-  </section>
-  <div id="explorer-view" hidden>
-  <header><div class="eyebrow" id="kind"></div><h1 id="heading"></h1><p id="description"></p></header>
-  <section class="panel" aria-labelledby="heading">
-    <div class="toolbar">
-      <label id="lineages">Lineage <select id="lineage"></select></label>
-      <label id="cohort-label" hidden>Cohort <select id="cohort">
-        <option value="all">All screened models</option>
-        <option value="peddep">PedDep 2021 pediatric screen</option>
-      </select></label>
-      <div id="modes"><button id="heat">Heatmap</button><button id="table">Data table</button></div>
-      <label id="search-label"><input id="search" type="search" aria-label="Filter rows" placeholder="Filter rows…"></label>
-      <button id="example" hidden>Load example</button>
-      <button id="import" hidden>Open file</button><input id="file" type="file" hidden>
-      <a id="download" download>Download CSV ↓</a>
-    </div>
-    <div id="summary" hidden></div>
-    <div id="legend" hidden></div>
-    <div id="chart" tabindex="0" aria-label="Scrollable results"></div>
-    <div class="footer">
-      <span id="page" aria-live="polite"></span>
-      <div id="paging"><button id="prev">Previous</button><button id="next">Next</button></div>
-    </div>
-  </section>
-  <p id="status" role="status"></p>
-  <p id="error" role="alert"></p>
-  <details id="notes" open><summary>How to read these results</summary><p id="source"></p>
-    <div id="peddep-note" hidden>
-    <p>Dharia et al. screened 82 pediatric cell lines across 13 solid and brain tumor types.
-      Select the study cohort to locate its models in CME’s projection. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8049517/">Read the 2021 study</a>.</p>
-    <details id="peddep-references">
-      <summary>Study references (77 works)</summary>
-      <p>The list follows the <a href="https://www.nature.com/articles/s41588-021-00819-w#references">journal numbering</a>.
-        Each entry also gives its number in PMC, where entries 24 and 27 cite the same preprint.</p>
-      <p id="reference-status" role="status"></p>
-      <ol id="reference-list"></ol>
-    </details>
-    </div>
-  </details>
-  </div>
-</main>
+<div id="cme-workbench-root"></div>
+<script type="module" src="/core/registry.js"></script>
+<script type="module" src="/core/data_store.js"></script>
+<script type="module" src="/prototypes/p1_audit_workbench/features/coverage_cards.js"></script>
+<script type="module" src="/prototypes/p1_audit_workbench/features/roster_shortlist.js"></script>
+<script type="module" src="/prototypes/p1_audit_workbench/features/evidence_exporter.js"></script>
+<script type="module" src="/prototypes/p2_rare_cancer_navigator/features/diagnosis_summary.js"></script>
+<script type="module" src="/prototypes/p2_rare_cancer_navigator/features/evidence_explainer.js"></script>
+<script type="module" src="/prototypes/p2_rare_cancer_navigator/features/oncologist_brief.js"></script>
+<script type="module" src="/prototypes/p3_trajectory_forecaster/features/culture_outcomes_panel.js"></script>
+<script type="module" src="/prototypes/p3_trajectory_forecaster/features/svg_timeline.js"></script>
+<script type="module" src="/prototypes/p3_trajectory_forecaster/features/media_recommender.js"></script>
+<script type="module" src="/prototypes/p4_discovery_studio/features/metastasis_tropism.js"></script>
+<script type="module" src="/prototypes/p4_discovery_studio/features/dependency_umap_view.js"></script>
+<script type="module" src="/prototypes/p4_discovery_studio/features/drug_heatmap_panel.js"></script>
+<script type="module" src="/prototypes/p5_local_copilot_hub/features/tool_trace_inspector.js"></script>
+<script type="module" src="/prototypes/p5_local_copilot_hub/features/local_query_copilot.js"></script>
+<script type="module" src="/prototypes/p1_audit_workbench/prototype.js"></script>
+<script type="module" src="/prototypes/p2_rare_cancer_navigator/prototype.js"></script>
+<script type="module" src="/prototypes/p3_trajectory_forecaster/prototype.js"></script>
+<script type="module" src="/prototypes/p4_discovery_studio/prototype.js"></script>
+<script type="module" src="/prototypes/p5_local_copilot_hub/prototype.js"></script>
+<script type="module" src="/core/workbench.js"></script>
 </body>
 </html>

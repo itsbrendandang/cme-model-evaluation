@@ -1,0 +1,29 @@
+(() => {
+  "use strict";
+
+  const CME = window.CME;
+  if (!CME || typeof CME.registerPrototype !== "function") {
+    throw new Error("core/registry.js must load before p3_trajectory_forecaster/prototype.js.");
+  }
+
+  CME.registerPrototype({
+    id: "p3_trajectory_forecaster",
+    shortLabel: "Culture & Timelines",
+    name: "Culture Outcomes & Timelines",
+    tagline:
+      "Review lab observations, workflow records, and public releases for a research model.",
+    layout: "stacked",
+    slots: [
+      { id: "primary", label: "Model Timeline & Evidence" },
+      { id: "summary", label: "Catalog Totals & Expansion Baseline" },
+      { id: "secondary", label: "Culture Media & Research Methods" },
+    ],
+    defaultFeatures: [
+      { slot: "summary", featureId: "p3-culture-outcomes" },
+      { slot: "primary", featureId: "p3-svg-timeline" },
+      { slot: "secondary", featureId: "p3-media-recommender" },
+    ],
+    evidenceDisclaimer:
+      "Culture expansion baselines reflect verified direct-patient catalog records (462 / 553 = 83.5% known completion across 650 records, July 28, 2026 snapshot; excludes unverified samples that failed early growth), and media formulations derive from 24 public recipe SOPs (186 lines; media selection is confounded with tumor type). The timeline workspace opens with a fictional illustrative cohort (DEMO-EWING-01, DEMO-MB-02, DEMO-RMS-03) keeping lab observation, workflow ticket, and public release dates strictly separate; imported private timeline JSON stays locally in your browser.",
+  });
+})();
