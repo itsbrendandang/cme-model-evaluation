@@ -19,7 +19,22 @@
     "#999933",
   ];
   const OTHER_LINEAGE_COLOR = "#8a9992";
-  const ZOOM_STEPS = [1, 1.6, 2.5, 4];
+  const ZOOM_STEPS = [1, 1.6, 2.5, 4, 6];
+
+  // Round-number axis ticks so the scale reads cleanly at every zoom level.
+  function niceTicks(lo, hi, target = 6) {
+    const span = hi - lo;
+    if (!(span > 0)) return { ticks: [], step: 1 };
+    const raw = span / target;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const norm = raw / mag;
+    const step = (norm < 1.5 ? 1 : (norm < 3 ? 2 : (norm < 7 ? 5 : 10))) * mag;
+    const ticks = [];
+    for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-6; v += step) {
+      ticks.push(Math.abs(v) < step * 1e-6 ? 0 : v);
+    }
+    return { ticks, step };
+  }
 
   function buildLineagePalette(top10Lineages) {
     const map = new Map();
@@ -93,17 +108,17 @@
 
       function buildHeader() {
         const { el, badge } = ctx.ui;
-        cohortHost = el("div", { className: "p4-cohort-toggle", role: "group", "aria-label": "Model cohort filter" });
+        cohortHost = el("div", { className: "p4-cohort-toggle", role: "group", "aria-label": "Which cell lines to show" });
         return el("header", { className: "p4-module-head" },
           el("div", { className: "p4-module-head-top" },
             el("div", { className: "p4-module-title-row" },
-              badge("CRISPR Chronos · DepMap 26Q1", "verified"),
-              el("h2", { className: "p4-module-title" }, "CRISPR Dependency Projection")
+              badge("Measured in cell lines · DepMap 26Q1", "verified"),
+              el("h2", { className: "p4-module-title" }, "CRISPR Dependency Map (DepMap 26Q1)")
             ),
             cohortHost
           ),
           el("p", { className: "p4-module-sub" },
-            "First two principal components of DepMap Public 26Q1 CRISPRGeneEffect (Chronos). Outlined points mark verified catalog models. Distances are a linear summary and understate nonlinear structure; axes are unitless."
+            "Each dot is one cancer cell line. Its position summarises which genes that cell line needs to survive, from DepMap 26Q1 CRISPR gene-effect scores (Chronos) reduced to their first two principal components. Dots that sit close together have broadly similar gene dependencies. This flat view leaves out much of the detail, and the axes have no units."
           )
         );
       }
@@ -116,8 +131,8 @@
           type: "search",
           className: "p4-search-input",
           value: searchQuery,
-          placeholder: "Search cell line, ID, lineage, or disease…",
-          "aria-label": "Search models by cell line, DepMap ID, lineage, or disease",
+          placeholder: "Name, DepMap ID, lineage or disease…",
+          "aria-label": "Find cell lines by name, DepMap ID, lineage, or disease. Matches are highlighted on the map.",
           onInput: (ev) => {
             searchQuery = ev.target.value;
             renderContent();
@@ -127,7 +142,7 @@
 
         const toolbar = el("div", { className: "p4-toolbar" },
           el("div", { className: "p4-control" },
-            el("label", { htmlFor: searchId }, "Find model"),
+            el("label", { htmlFor: searchId }, "Find a cell line"),
             searchInputEl
           ),
           statusHost
@@ -136,26 +151,12 @@
         coverageHost = el("div", {
           className: "p4-dep-coverage",
           role: "region",
-          "aria-label": "Cancer coverage context",
-          style: {
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "8px 16px",
-            padding: "10px 14px",
-            background: "#F9FAFB",
-            border: "1px solid #E5E7EB",
-            borderRadius: "10px",
-            fontSize: "12.5px",
-            lineHeight: "1.45",
-            color: "#374151",
-          },
+          "aria-label": "Focus cancer coverage on this map",
         });
-        chipsHost = el("div", { className: "p4-lineage-chips", role: "group", "aria-label": "Lineage palette filter" });
+        chipsHost = el("div", { className: "p4-lineage-chips", role: "group", "aria-label": "Highlight cell lines by tissue lineage" });
         archivalHost = el("div", { className: "p4-archival-slot" });
         viewHost = el("div", { className: "p4-umap-view p4-umap-canvas-wrap" });
-        inspectorHost = el("aside", { className: "p4-inspector-card", "aria-label": "Pinned model details" });
+        inspectorHost = el("aside", { className: "p4-inspector-card", "aria-label": "Pinned cell line details", "aria-live": "polite" });
 
         return el("div", { className: "p4-umap-shell" },
           toolbar,
@@ -181,7 +182,7 @@
               peddepOnly = false;
               renderContent();
             },
-          }, `All ${totalCount.toLocaleString()} DepMap 26Q1`),
+          }, `All ${totalCount.toLocaleString()} cell lines`),
           el("button", {
             type: "button",
             className: "cme-btn p4-cohort-btn",
@@ -190,7 +191,7 @@
               peddepOnly = true;
               renderContent();
             },
-          }, `PedDep 2021 Spotlight (${peddepMappedCount}/${peddepTotal})`)
+          }, `PedDep 2021 only (${peddepMappedCount} of ${peddepTotal})`)
         );
       }
 
@@ -218,12 +219,12 @@
           className: "p4-archival-notice",
           dataset: { p4PeddepNotice: "true" },
           role: "region",
-          "aria-label": "PedDep 2021 cohort reconciliation notice",
+          "aria-label": "PedDep 2021 models that are not on this map",
         },
         el("div", { className: "p4-archival-head" },
-          badge("Cohort Reconciliation", "warning"),
+          badge(`${orderedArchival.length} not on this map`, "warning"),
           el("strong", null,
-            `${peddepMapped} of ${peddepTotal} PedDep 2021 models mapped in 26Q1 CRISPR Chronos projection; ${orderedArchival.length} archival 20Q1 models lack 26Q1 coordinates:`
+            `${peddepMapped} of the ${peddepTotal} PedDep 2021 models have DepMap 26Q1 data and appear as dots. These ${orderedArchival.length} older (20Q1) models do not, so they have no dot. Click one to see what is recorded:`
           )
         ),
         el("div", { className: "p4-archival-list" },
@@ -252,25 +253,22 @@
         let readoutTail;
         if (embHits.length > 0) {
           const archivalSuffix = archivalHits.length
-            ? ` · + ${archivalHits.length} archival 20Q1 line${archivalHits.length === 1 ? "" : "s"}: ${archivalNames}`
+            ? ` · plus ${archivalHits.length} older (20Q1) line${archivalHits.length === 1 ? "" : "s"} not on the map: ${archivalNames}`
             : "";
-          readoutTail = ` · ${embHits.length} mapped DepMap 26Q1 cell line${embHits.length === 1 ? "" : "s"} · ${peddepHits} in PedDep 2021 · ${catalogHits} in verified catalog${archivalSuffix}`;
+          readoutTail = ` · ${embHits.length} cell line${embHits.length === 1 ? "" : "s"} on this map · ${peddepHits} in PedDep 2021 · ${catalogHits} in the verified catalog${archivalSuffix}`;
         } else {
           const archivalPart = archivalHits.length
-            ? `${archivalHits.length} archival 20Q1 line${archivalHits.length === 1 ? "" : "s"}: ${archivalNames}; `
+            ? ` ${archivalHits.length} older (20Q1) line${archivalHits.length === 1 ? "" : "s"} exist${archivalHits.length === 1 ? "s" : ""} but ${archivalHits.length === 1 ? "is" : "are"} not on the map: ${archivalNames}.`
             : "";
           const mapScope = peddepOnly
-            ? `${emb.models.filter((m) => m.inPeddep).length.toLocaleString()}-line PedDep 2021 map`
-            : `full ${emb.models.length.toLocaleString()}-line map`;
-          readoutTail = ` · Not documented under this exact disease label in DepMap 26Q1 (${archivalPart}missing coverage is not zero — showing ${mapScope}).`;
+            ? `the ${emb.models.filter((m) => m.inPeddep).length.toLocaleString()} PedDep 2021 cell lines`
+            : `all ${emb.models.length.toLocaleString()} cell lines`;
+          readoutTail = ` · No cell line on this map carries this disease label, so nothing is highlighted. That is a gap in coverage, not a finding.${archivalPart} Showing ${mapScope}.`;
         }
 
-        const summaryNode = el("p", {
-          className: "p4-dep-coverage-text",
-          style: { margin: "0", color: "#374151" },
-        },
-        "Focus cancer: ",
-        el("strong", { style: { color: "#111827", fontWeight: "600" } }, focusDisease),
+        const summaryNode = el("p", { className: "p4-dep-coverage-text" },
+        selectedDisease ? "Focus cancer: " : "Default focus: ",
+        el("strong", null, focusDisease),
         readoutTail);
 
         const actionNodes = [];
@@ -283,7 +281,7 @@
                 id: hlId,
                 type: "checkbox",
                 checked: highlightDisease,
-                "aria-label": `Highlight ${focusDisease} models`,
+                "aria-label": `Highlight ${focusDisease} cell lines on the map`,
                 onChange: (ev) => {
                   highlightDisease = Boolean(ev.target.checked);
                   renderContent();
@@ -296,13 +294,13 @@
                 id: fltId,
                 type: "checkbox",
                 checked: filterDiseaseOnly,
-                "aria-label": `Only show ${focusDisease} models`,
+                "aria-label": `Show only ${focusDisease} cell lines on the map`,
                 onChange: (ev) => {
                   filterDiseaseOnly = Boolean(ev.target.checked);
                   renderContent();
                 },
               }),
-              `Only show ${focusDisease}`
+              `Show only ${focusDisease}`
             )
           );
         }
@@ -324,10 +322,7 @@
         if (actionNodes.length) {
           coverageHost.replaceChildren(
             summaryNode,
-            el("div", {
-              className: "p4-dep-coverage-actions",
-              style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px 12px" },
-            }, ...actionNodes)
+            el("div", { className: "p4-dep-coverage-actions" }, ...actionNodes)
           );
         } else {
           coverageHost.replaceChildren(summaryNode);
@@ -351,6 +346,7 @@
         }
 
         const chips = [
+          el("span", { className: "p4-chips-label" }, "Dot colour = tissue lineage. Click to highlight:"),
           el("button", {
             type: "button",
             className: "p4-lineage-chip",
@@ -360,7 +356,7 @@
               activeLineage = "__all__";
               renderContent();
             },
-          }, `All lineages (${cohortModels.length})`),
+          }, `All lineages (${cohortModels.length.toLocaleString()})`),
           ...top10.map((lineage, idx) => {
             const color = CURATED_10_PALETTE[idx] || OTHER_LINEAGE_COLOR;
             const count = counts.get(lineage) || 0;
@@ -416,8 +412,8 @@
         if (!embModel && !auditModel) {
           inspectorHost.replaceChildren(
             el("div", { className: "p4-inspector-empty" },
-              el("h3", null, "Model Inspector"),
-              el("p", null, "Select or press Enter on any point to inspect model provenance, Chronos coordinates, and shortlist status.")
+              el("h3", { className: "p4-inspector-title" }, "Cell line details"),
+              el("p", null, "Click a dot (or tab to it and press Enter) to pin a cell line and see its lineage, disease, data source and repository listing.")
             )
           );
           return;
@@ -436,17 +432,15 @@
         const badgeRow = [
           isMapped26Q1 ? badge("Measured in cell lines · DepMap 26Q1", "verified") : null,
           isPeddep ? badge("PedDep 2021", "info") : null,
-          isCatalog ? badge("Verified catalog", "verified") : null,
-          isUnmappedArchival ? badge(`Archival ${auditModel.annotationRelease || "20Q1"} (unmapped in 26Q1)`, "warning") : null,
+          isCatalog ? badge("In verified catalog", "verified") : null,
+          isUnmappedArchival ? badge(`Older ${auditModel.annotationRelease || "20Q1"} record · not on the map`, "warning") : null,
           auditModel?.availability === "listed" ? badge(`Repository: ${auditModel.repository || "Listed"}`, "verified") : null,
-          isDiseaseMatch ? badge("Matches disease focus", "info") : null,
+          isDiseaseMatch ? badge("Matches cancer focus", "info") : null,
         ].filter(Boolean);
 
         const provenanceText = isUnmappedArchival
-          ? `PedDep 2021 (archival ${auditModel.annotationRelease || "20Q1"})`
-          : (isPeddep
-              ? "Measured in cell lines · DepMap 26Q1 & PedDep 2021"
-              : "Measured in cell lines · DepMap 26Q1");
+          ? `PedDep 2021 (older ${auditModel.annotationRelease || "20Q1"} record)`
+          : (isPeddep ? "DepMap 26Q1 and PedDep 2021" : "DepMap 26Q1");
 
         const repoNode = auditModel?.repositoryUrl
           ? link(`${auditModel.repository || "View listing"} ↗`, auditModel.repositoryUrl)
@@ -455,25 +449,25 @@
               : (isCatalog ? "Verified catalog" : "Not documented"));
 
         const coordText = embModel
-          ? `PC1 ${formatNum(embModel.x, 3)} · PC2 ${formatNum(embModel.y, 3)}`
-          : `Not documented in 26Q1 (archival ${auditModel?.annotationRelease || "20Q1"})`;
+          ? `PC1 ${formatNum(embModel.x, 2)} · PC2 ${formatNum(embModel.y, 2)}`
+          : "Not on the map (no 26Q1 data)";
 
         inspectorHost.replaceChildren(
           el("div", { className: "p4-inspector-head" },
             el("div", null,
-              el("p", { className: "p4-inspector-kicker" }, "Pinned Model Inspector"),
+              el("p", { className: "p4-inspector-kicker" }, "Pinned cell line"),
               el("h3", { className: "p4-inspector-title" }, name),
               el("div", { className: "p4-inspector-meta" }, el("code", null, activeId))
             ),
             el("div", { className: "p4-inspector-meta" }, ...badgeRow)
           ),
-          el("div", { className: "p4-kv-grid" },
+          el("div", { className: "p4-kv-grid p4-kv-list" },
             el("div", { className: "p4-kv-item" },
               el("span", null, "Lineage"),
               el("strong", null,
                 el("span", {
                   className: "p4-chip-swatch",
-                  style: { display: "inline-block", marginRight: "6px", backgroundColor: color },
+                  style: { backgroundColor: color },
                   "aria-hidden": "true",
                 }),
                 lineage
@@ -484,11 +478,11 @@
               el("strong", null, disease)
             ),
             el("div", { className: "p4-kv-item" },
-              el("span", null, "Coordinates"),
+              el("span", null, "Map position"),
               el("strong", null, coordText)
             ),
             el("div", { className: "p4-kv-item" },
-              el("span", null, "Provenance"),
+              el("span", null, "Data source"),
               el("strong", null, provenanceText)
             ),
             el("div", { className: "p4-kv-item" },
@@ -507,13 +501,13 @@
               type: "button",
               className: `cme-btn ${isDiseaseMatch ? "cme-btn-primary" : "cme-btn-secondary"}`,
               "aria-pressed": String(isDiseaseMatch),
-              onClick: () => ctx.state.set({ selectedDisease: disease }),
-            }, `Focus ${disease}`) : null
+              onClick: () => ctx.state.set({ selectedDisease: isDiseaseMatch ? "" : disease }),
+            }, isDiseaseMatch ? `Page focused on ${disease} ✓` : `Focus page on ${disease}`) : null
           )
         );
       }
 
-      function renderScatterPlot(displayModels, isHighlightedFn, isDiseaseHitFn, activeId, lookups) {
+      function renderScatterPlot(displayModels, isHighlightedFn, isDiseaseHitFn, activeId, lookups, highlightedDiseaseName) {
         viewHost.className = "p4-umap-view p4-umap-canvas-wrap";
         const { el, svgEl, formatNum } = ctx.ui;
         const { emb, paletteMap } = lookups;
@@ -529,7 +523,7 @@
           peekHost = null;
           viewHost.replaceChildren(
             el("div", { className: "p4-empty-notice" },
-              el("p", null, "No mapped models match the current cohort, search, lineage, and disease filters."),
+              el("p", null, "No cell lines on the map match the current filters."),
               el("button", {
                 type: "button",
                 className: "cme-btn cme-btn-secondary",
@@ -542,7 +536,7 @@
                   if (searchInputEl) searchInputEl.value = "";
                   renderContent();
                 },
-              }, "Reset local filters")
+              }, "Reset filters")
             )
           );
           return;
@@ -550,10 +544,10 @@
 
         const width = 760;
         const height = 520;
-        const padL = 52;
-        const padR = 20;
-        const padT = 20;
-        const padB = 44;
+        const padL = 56;
+        const padR = 16;
+        const padT = 14;
+        const padB = 48;
         const plotW = width - padL - padR;
         const plotH = height - padT - padB;
 
@@ -612,10 +606,11 @@
         const sx = (v) => padL + ((v - minX) / (maxX - minX)) * plotW;
         const sy = (v) => (height - padB) - ((v - minY) / (maxY - minY)) * plotH;
 
-        const defaultPeekText = activeEmbModel
-          ? `Pinned: ${activeEmbModel.cellLine} (${activeEmbModel.id}) · ${activeEmbModel.disease} · Hover any dot to preview`
-          : "Hover or tab any point to preview · Click to pin";
-        peekHost = el("span", { className: "p4-umap-peek", "aria-live": "polite" }, defaultPeekText);
+        peekHost = el("span", { className: "p4-umap-peek" },
+          zoomLevel > 1
+            ? "Drag to move · hover for details · click to pin"
+            : "Hover a dot for details · click to pin · double-click to zoom"
+        );
 
         const zoomIdx = Math.max(0, ZOOM_STEPS.indexOf(zoomLevel));
         const setZoomAt = (nextZoom, centerCandidate) => {
@@ -638,21 +633,37 @@
           renderContent();
         };
 
-        const zoomControls = el("div", { className: "p4-umap-zoom-controls", role: "group", "aria-label": "Scatter plot zoom and pan" },
+        // Keep the data point under the cursor fixed while the zoom level changes.
+        const zoomAround = (nextZoom, point) => {
+          if (nextZoom === zoomLevel) return;
+          if (!point || nextZoom <= 1) return setZoomAt(nextZoom, null);
+          const nextSpanX = fullSpanX / nextZoom;
+          const nextSpanY = fullSpanY / nextZoom;
+          const fx = (point.x - minX) / (maxX - minX);
+          const fy = (point.y - minY) / (maxY - minY);
+          setZoomAt(nextZoom, {
+            x: point.x - fx * nextSpanX + nextSpanX / 2,
+            y: point.y - fy * nextSpanY + nextSpanY / 2,
+          });
+        };
+
+        const zoomControls = el("div", { className: "p4-umap-zoom-controls", role: "group", "aria-label": "Map zoom and pan" },
           el("button", {
             type: "button",
             className: "p4-zoom-btn",
             dataset: { zoomAction: "out" },
-            "aria-label": "Zoom out scatter plot",
+            "aria-label": "Zoom out",
+            title: "Zoom out",
             disabled: zoomLevel <= 1,
             onClick: () => setZoomAt(ZOOM_STEPS[Math.max(0, zoomIdx - 1)]),
           }, "−"),
-          el("span", { className: "p4-zoom-readout" }, `${Math.round(zoomLevel * 100)}%`),
+          el("span", { className: "p4-zoom-readout", "aria-live": "polite", "aria-label": `Zoom ${Math.round(zoomLevel * 100)} percent` }, `${Math.round(zoomLevel * 100)}%`),
           el("button", {
             type: "button",
             className: "p4-zoom-btn",
             dataset: { zoomAction: "in" },
-            "aria-label": "Zoom in scatter plot",
+            "aria-label": "Zoom in",
+            title: "Zoom in",
             disabled: zoomIdx >= ZOOM_STEPS.length - 1,
             onClick: () => setZoomAt(ZOOM_STEPS[Math.min(ZOOM_STEPS.length - 1, zoomIdx + 1)]),
           }, "+"),
@@ -660,48 +671,51 @@
             type: "button",
             className: "p4-zoom-btn",
             dataset: { zoomAction: "pinned" },
-            "aria-label": "Zoom into pinned model",
+            "aria-label": activeEmbModel ? `Zoom in on the pinned cell line, ${activeEmbModel.cellLine}` : "Zoom in on the pinned cell line",
+            title: activeEmbModel ? `Centre the map on ${activeEmbModel.cellLine}` : "The pinned cell line is not on the map",
             disabled: !activeEmbModel,
             onClick: () => {
               if (activeEmbModel) setZoomAt(2.5, { x: activeEmbModel.x, y: activeEmbModel.y });
             },
           }, "Zoom to pinned"),
-          zoomLevel > 1 ? el("span", { className: "p4-umap-pan-group" },
+          el("button", {
+            type: "button",
+            className: "p4-zoom-btn",
+            dataset: { zoomAction: "reset" },
+            "aria-label": "Reset zoom to show the whole map",
+            title: "Show the whole map",
+            disabled: zoomLevel <= 1,
+            onClick: () => setZoomAt(1, null),
+          }, "Reset"),
+          zoomLevel > 1 ? el("span", { className: "p4-umap-pan-group", role: "group", "aria-label": "Move the map" },
             el("button", {
               type: "button",
               className: "p4-zoom-btn p4-pan-btn",
               dataset: { zoomAction: "left" },
-              "aria-label": "Pan scatter plot left",
+              "aria-label": "Move map left",
               onClick: () => panBy(-0.25, 0),
             }, "←"),
             el("button", {
               type: "button",
               className: "p4-zoom-btn p4-pan-btn",
               dataset: { zoomAction: "up" },
-              "aria-label": "Pan scatter plot up",
+              "aria-label": "Move map up",
               onClick: () => panBy(0, 0.25),
             }, "↑"),
             el("button", {
               type: "button",
               className: "p4-zoom-btn p4-pan-btn",
               dataset: { zoomAction: "down" },
-              "aria-label": "Pan scatter plot down",
+              "aria-label": "Move map down",
               onClick: () => panBy(0, -0.25),
             }, "↓"),
             el("button", {
               type: "button",
               className: "p4-zoom-btn p4-pan-btn",
               dataset: { zoomAction: "right" },
-              "aria-label": "Pan scatter plot right",
+              "aria-label": "Move map right",
               onClick: () => panBy(0.25, 0),
-            }, "→"),
-            el("button", {
-              type: "button",
-              className: "p4-zoom-btn",
-              dataset: { zoomAction: "reset" },
-              "aria-label": "Reset scatter plot zoom",
-              onClick: () => setZoomAt(1, null),
-            }, "Reset")
+            }, "→")
           ) : null
         );
 
@@ -734,64 +748,63 @@
           rx: "6",
         }));
 
-        // Zero reference hairlines
-        if (minX <= 0 && maxX >= 0) {
-          const zx = sx(0).toFixed(1);
-          svgChildren.push(svgEl("line", {
-            x1: zx, y1: String(padT), x2: zx, y2: String(height - padB),
-            stroke: "#E5E7EB", "stroke-width": "1", "stroke-dasharray": "4 4",
-          }));
-        }
-        if (minY <= 0 && maxY >= 0) {
-          const zy = sy(0).toFixed(1);
-          svgChildren.push(svgEl("line", {
-            x1: String(padL), y1: zy, x2: String(width - padR), y2: zy,
-            stroke: "#E5E7EB", "stroke-width": "1", "stroke-dasharray": "4 4",
-          }));
-        }
-
-        // Axis ticks & labels
-        for (const frac of [0.1, 0.3, 0.5, 0.7, 0.9]) {
-          const vx = minX + frac * (maxX - minX);
-          const vy = minY + frac * (maxY - minY);
+        // Round-number gridlines and tick labels; the zero lines are drawn slightly stronger.
+        const xAxis = niceTicks(minX, maxX, 7);
+        const yAxis = niceTicks(minY, maxY, 5);
+        const tickText = (v, step) => formatNum(v, step < 1 ? 1 : 0);
+        for (const vx of xAxis.ticks) {
           const px = sx(vx).toFixed(1);
-          const py = sy(vy).toFixed(1);
           svgChildren.push(
+            svgEl("line", {
+              x1: px, y1: String(padT), x2: px, y2: String(height - padB),
+              stroke: vx === 0 ? "#CBD5E1" : "#F1F3F5", "stroke-width": "1",
+              "stroke-dasharray": vx === 0 ? "4 4" : null,
+            }),
             svgEl("text", {
               x: px,
               y: String(height - padB + 17),
               "text-anchor": "middle",
-              fill: "#6B7280",
+              fill: "#4B5563",
               "font-size": "12",
-            }, formatNum(vx, 1)),
+            }, tickText(vx, xAxis.step))
+          );
+        }
+        for (const vy of yAxis.ticks) {
+          const py = sy(vy).toFixed(1);
+          svgChildren.push(
+            svgEl("line", {
+              x1: String(padL), y1: py, x2: String(width - padR), y2: py,
+              stroke: vy === 0 ? "#CBD5E1" : "#F1F3F5", "stroke-width": "1",
+              "stroke-dasharray": vy === 0 ? "4 4" : null,
+            }),
             svgEl("text", {
               x: String(padL - 8),
               y: String(Number(py) + 4),
               "text-anchor": "end",
-              fill: "#6B7280",
+              fill: "#4B5563",
               "font-size": "12",
-            }, formatNum(vy, 1))
+            }, tickText(vy, yAxis.step))
           );
         }
 
         svgChildren.push(
           svgEl("text", {
             x: String((padL + width - padR) / 2),
-            y: String(height - 8),
+            y: String(height - 9),
             "text-anchor": "middle",
             fill: "#111827",
             "font-size": "13",
             "font-weight": "600",
-          }, "PC1 (Chronos · unitless)"),
+          }, "Principal component 1 (no units)"),
           svgEl("text", {
-            x: "16",
+            x: "15",
             y: String((padT + height - padB) / 2),
             "text-anchor": "middle",
             fill: "#111827",
             "font-size": "13",
             "font-weight": "600",
-            transform: `rotate(-90 16 ${(padT + height - padB) / 2})`,
-          }, "PC2 (Chronos · unitless)")
+            transform: `rotate(-90 15 ${(padT + height - padB) / 2})`,
+          }, "Principal component 2 (no units)")
         );
 
         // Paint order: dimmed non-catalog -> matched non-catalog -> selected non-catalog -> dimmed catalog -> matched catalog -> blue focus halo
@@ -827,14 +840,36 @@
           ...matchedCatalog,
         ];
 
-        const zoomScale = Math.min(1.35, 1 + (zoomLevel - 1) * 0.14);
+        const zoomScale = Math.min(1.6, 1 + (zoomLevel - 1) * 0.2);
         const isCompactSubset = displayModels.length <= 160;
         const pointNodes = [];
 
-        const showPeekForModel = (m) => {
-          if (peekHost) {
-            peekHost.textContent = `${m.cellLine} (${m.id}) · ${m.disease} · ${m.lineage} · PC1 ${formatNum(m.x, 2)}, PC2 ${formatNum(m.y, 2)}`;
-          }
+        // Floating tooltip positioned in viewBox percentages, so no layout measurement is needed.
+        const tipHost = el("div", { className: "p4-umap-tip", role: "tooltip", hidden: true });
+        const hideTip = () => {
+          tipHost.hidden = true;
+        };
+        const showTipForModel = (m, cxNum, cyNum) => {
+          const flags = [
+            m.id === activeId ? "Pinned" : null,
+            m.inCatalog ? "In verified catalog" : null,
+            m.inPeddep ? "PedDep 2021" : null,
+          ].filter(Boolean).join(" · ");
+          tipHost.replaceChildren(...[
+            el("strong", null, m.cellLine),
+            el("span", null, m.disease),
+            el("span", { className: "p4-umap-tip-meta" }, `${m.lineage} · ${m.id}`),
+            flags ? el("span", { className: "p4-umap-tip-meta" }, flags) : null,
+          ].filter(Boolean));
+          const fx = cxNum / width;
+          tipHost.className = [
+            "p4-umap-tip",
+            cyNum < 150 ? "is-below" : "",
+            fx < 0.22 ? "is-start" : (fx > 0.78 ? "is-end" : ""),
+          ].filter(Boolean).join(" ");
+          tipHost.style.left = `${(fx * 100).toFixed(2)}%`;
+          tipHost.style.top = `${((cyNum / height) * 100).toFixed(2)}%`;
+          tipHost.hidden = false;
         };
 
         for (const m of orderedPoints) {
@@ -846,13 +881,13 @@
           const cy = sy(m.y).toFixed(1);
 
           let baseR;
-          if (isSelected) baseR = 9.2;
-          else if (m.inCatalog) baseR = 8.4;
-          else if (isMatched) baseR = (isCompactSubset || isDiseaseHit) ? 6.4 : 5.2;
-          else baseR = 4.4;
+          if (isSelected) baseR = 9.6;
+          else if (m.inCatalog) baseR = 8.8;
+          else if (isMatched) baseR = (isCompactSubset || isDiseaseHit) ? 7.2 : 5.8;
+          else baseR = 4.6;
           const r = (baseR * zoomScale).toFixed(1);
 
-          const opacity = isSelected ? "1" : (isMatched ? "0.90" : (m.inCatalog ? "0.70" : "0.16"));
+          const opacity = isSelected ? "1" : (isMatched ? "0.92" : (m.inCatalog ? "0.70" : "0.20"));
           const classes = [
             "p4-umap-dot",
             m.inCatalog ? "is-catalog" : "",
@@ -865,11 +900,12 @@
             `${m.cellLine} (${m.id})`,
             m.lineage,
             m.disease,
-            m.inCatalog ? "Verified catalog" : null,
+            m.inCatalog ? "in verified catalog" : null,
             m.inPeddep ? "PedDep 2021" : null,
-            `PC1 ${formatNum(m.x, 2)}`,
-            `PC2 ${formatNum(m.y, 2)}`,
+            isSelected ? "pinned" : null,
           ].filter(Boolean).join(", ");
+          const cxNum = Number(cx);
+          const cyNum = Number(cy);
 
           pointNodes.push(svgEl("circle", {
             cx,
@@ -879,7 +915,7 @@
             "fill-opacity": opacity,
             stroke: m.inCatalog ? "#192e2b" : ((isSelected || isDiseaseHit) ? "#0066CC" : "#ffffff"),
             "stroke-width": m.inCatalog ? "2.6" : ((isSelected || isDiseaseHit) ? "1.9" : "1.0"),
-            "stroke-opacity": isMatched || m.inCatalog || isSelected ? "1" : "0.25",
+            "stroke-opacity": isMatched || m.inCatalog || isSelected ? "1" : "0.3",
             className: classes,
             tabindex: "0",
             role: "button",
@@ -889,8 +925,10 @@
             "data-in-catalog": String(Boolean(m.inCatalog)),
             "data-lineage": m.lineage,
             "data-color": color,
-            onMouseEnter: () => showPeekForModel(m),
-            onFocus: () => showPeekForModel(m),
+            onMouseEnter: () => showTipForModel(m, cxNum, cyNum),
+            onMouseLeave: hideTip,
+            onFocus: () => showTipForModel(m, cxNum, cyNum),
+            onBlur: hideTip,
             onClick: () => selectModel(m.id),
             onKeyDown: (ev) => {
               if (ev.key === "Enter" || ev.key === " ") {
@@ -914,14 +952,57 @@
           }));
         }
 
-        svgChildren.push(svgEl("g", { "clip-path": `url(#${clipId})` }, ...pointNodes));
+        const panGroup = svgEl("g", { className: "p4-umap-points" }, ...pointNodes);
+        svgChildren.push(svgEl("g", { "clip-path": `url(#${clipId})` }, panGroup));
+
+        // Convert a pointer position to data coordinates (the SVG scales uniformly with its width).
+        const pointerToData = (ev) => {
+          const rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : null;
+          if (!rect || !rect.width) return null;
+          const k = rect.width / width;
+          const vx = (ev.clientX - rect.left) / k;
+          const vy = (ev.clientY - rect.top) / k;
+          if (vx < padL || vx > width - padR || vy < padT || vy > height - padB) return null;
+          return {
+            x: minX + ((vx - padL) / plotW) * (maxX - minX),
+            y: minY + (((height - padB) - vy) / plotH) * (maxY - minY),
+          };
+        };
+        const dragCenter = (state, ev) => {
+          const rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : null;
+          const pxW = rect && rect.width ? (rect.width * (plotW / width)) : plotW;
+          const pxH = rect && rect.height ? (rect.height * (plotH / height)) : plotH;
+          return clampCenter(
+            state.cx - ((ev.clientX - state.x) / pxW) * visSpanX,
+            state.cy + ((ev.clientY - state.y) / pxH) * visSpanY,
+            visSpanX,
+            visSpanY
+          );
+        };
+        let lastWheelAt = 0;
 
         let dragState = null;
         const svg = svgEl("svg", {
           className: `p4-umap-svg${zoomLevel > 1 ? " is-zoomed" : ""}`,
           viewBox: `0 0 ${width} ${height}`,
-          role: "region",
-          "aria-label": "DepMap 26Q1 CRISPR Chronos dependency scatter plot. Tab through points and press Enter or Space to pin model details.",
+          role: "group",
+          "aria-label": "CRISPR dependency map of DepMap 26Q1 cell lines. Tab through the dots and press Enter or Space to pin a cell line.",
+          onDblClick: (ev) => {
+            if (zoomIdx >= ZOOM_STEPS.length - 1) return;
+            ev.preventDefault?.();
+            zoomAround(ZOOM_STEPS[zoomIdx + 1], pointerToData(ev));
+          },
+          onWheel: (ev) => {
+            // Pinch gestures arrive as ctrl+wheel; plain scrolling is left alone so the page still scrolls.
+            if (!ev.ctrlKey && !ev.metaKey) return;
+            ev.preventDefault?.();
+            const now = Date.now();
+            if (now - lastWheelAt < 220) return;
+            const nextIdx = Math.max(0, Math.min(ZOOM_STEPS.length - 1, zoomIdx + (ev.deltaY < 0 ? 1 : -1)));
+            if (nextIdx === zoomIdx) return;
+            lastWheelAt = now;
+            zoomAround(ZOOM_STEPS[nextIdx], pointerToData(ev));
+          },
           onPointerDown: (ev) => {
             if (zoomLevel <= 1 || ev.button !== 0) return;
             dragState = {
@@ -938,6 +1019,16 @@
             const dy = ev.clientY - dragState.y;
             if (!dragState.moved && (dx * dx + dy * dy) > 16) {
               dragState.moved = true;
+              hideTip();
+              svg.setPointerCapture?.(ev.pointerId);
+              svg.classList?.add("is-dragging");
+            }
+            if (dragState.moved) {
+              // Slide the dots with the pointer; axes are redrawn when the drag ends.
+              const c = dragCenter(dragState, ev);
+              const tx = -((c.x - dragState.cx) / visSpanX) * plotW;
+              const ty = ((c.y - dragState.cy) / visSpanY) * plotH;
+              panGroup.setAttribute("transform", `translate(${tx.toFixed(1)} ${ty.toFixed(1)})`);
             }
           },
           onPointerUp: (ev) => {
@@ -945,33 +1036,37 @@
             const state = dragState;
             dragState = null;
             if (!state.moved) return;
-            const rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : null;
-            const pxW = rect && rect.width ? (rect.width * (plotW / width)) : plotW;
-            const pxH = rect && rect.height ? (rect.height * (plotH / height)) : plotH;
-            const dx = ev.clientX - state.x;
-            const dy = ev.clientY - state.y;
-            zoomCenter = clampCenter(
-              state.cx - (dx / pxW) * visSpanX,
-              state.cy + (dy / pxH) * visSpanY,
-              visSpanX,
-              visSpanY
-            );
+            zoomCenter = dragCenter(state, ev);
             renderContent();
+          },
+          onPointerCancel: () => {
+            if (!dragState) return;
+            const wasMoved = dragState.moved;
+            dragState = null;
+            if (wasMoved) renderContent();
           },
         }, ...svgChildren);
 
         const legendNote = el("div", { className: "p4-svg-legend" },
           el("span", { className: "p4-svg-key" },
-            el("span", { className: "p4-key-catalog", "aria-hidden": "true" }),
-            "Verified catalog model (dark #192e2b ring)"
+            el("span", { className: "p4-key-lineage", "aria-hidden": "true" }),
+            "Fill colour: tissue lineage (see chips above)"
           ),
           el("span", { className: "p4-svg-key" },
-            el("span", { className: "p4-key-selected", style: { borderColor: "#0066CC" }, "aria-hidden": "true" }),
-            "Pinned model (blue #0066CC focus ring)"
-          )
+            el("span", { className: "p4-key-catalog", "aria-hidden": "true" }),
+            "Dark ring: in the verified catalog"
+          ),
+          el("span", { className: "p4-svg-key" },
+            el("span", { className: "p4-key-selected", "aria-hidden": "true" }),
+            "Blue halo: pinned cell line"
+          ),
+          highlightedDiseaseName ? el("span", { className: "p4-svg-key" },
+            el("span", { className: "p4-key-disease", "aria-hidden": "true" }),
+            `Blue outline: ${highlightedDiseaseName}`
+          ) : null
         );
 
-        viewHost.replaceChildren(plotBar, svg, legendNote);
+        viewHost.replaceChildren(plotBar, el("div", { className: "p4-umap-stage" }, svg, tipHost), legendNote);
 
         if (focusedCircleId) {
           const target = viewHost.querySelector(`circle[data-model-id="${escapeAttr(focusedCircleId)}"]`);
@@ -1047,11 +1142,12 @@
           const highlightedModels = cohortModels.filter(isHighlightedFn);
           const catalogCount = highlightedModels.filter((m) => m.inCatalog).length;
           statusHost.textContent = hasActiveHighlight
-            ? `${highlightedModels.length.toLocaleString()} highlighted of ${cohortModels.length.toLocaleString()} mapped · ${catalogCount} in verified catalog`
-            : `${cohortModels.length.toLocaleString()} mapped models · ${catalogCount} in verified catalog`;
+            ? `${highlightedModels.length.toLocaleString()} of ${cohortModels.length.toLocaleString()} cell lines highlighted · ${catalogCount} in verified catalog`
+            : `${cohortModels.length.toLocaleString()} cell lines shown · ${catalogCount} in verified catalog`;
         }
 
-        renderScatterPlot(displayModels, isHighlightedFn, isDiseaseHitFn, activeId, lookups);
+        renderScatterPlot(displayModels, isHighlightedFn, isDiseaseHitFn, activeId, lookups,
+          diseaseHighlightActive ? focusDisease : "");
 
         renderInspector(activeId, lookups, selectedDisease);
       }

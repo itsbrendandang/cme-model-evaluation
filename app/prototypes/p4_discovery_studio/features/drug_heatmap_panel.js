@@ -6,32 +6,38 @@
     throw new Error("window.CME must be initialized before registering p4-drug-heatmap.");
   }
 
+  // Single-hue clinical blue ramp, shared with the MetMap table: darker = stronger predicted effect (lower z).
   const SIGNED_RAMP = [
-    ["#285890", "#ffffff"],
-    ["#c5d8ee", "#24232c"],
-    ["#f3f3f6", "#24232c"],
-    ["#f6cfbf", "#24232c"],
-    ["#a83c18", "#ffffff"],
+    ["#1B4573", "#FFFFFF"],
+    ["#2E6BA8", "#FFFFFF"],
+    ["#CBE0F5", "#0F2942"],
+    ["#EBF3FA", "#1E3A5F"],
+    ["#F8FAFC", "#334155"],
   ];
+  const NO_DATA_STEP = ["#FFFFFF", "#6B7280"];
 
   const TIER_NAMES = [
-    "Strong sensitivity",
-    "Moderate sensitivity",
-    "Near average",
-    "Moderate resistance",
-    "Strong resistance",
+    "Strongest predicted effect",
+    "Stronger than average",
+    "About average",
+    "Weaker than average",
+    "Weakest predicted effect",
   ];
+  const TIER_SHORT = ["Strongest", "Stronger", "About average", "Weaker", "Weakest"];
 
   const TIGHT_BREAKS = [-0.75, -0.25, 0.25, 0.75];
 
   function getSignedStep(value, breaks, formatNum) {
+    if (value === null || value === undefined || !Number.isFinite(value)) {
+      return { index: -1, bg: NO_DATA_STEP[0], fg: NO_DATA_STEP[1], tier: "Not documented", rangeLabel: "no prediction" };
+    }
     const idx = breaks.filter((b) => value >= b).length;
     const [bg, fg] = SIGNED_RAMP[idx];
     let rangeLabel = "";
     if (idx === 0) {
-      rangeLabel = `< ${formatNum(breaks[0], 2)}`;
+      rangeLabel = `below ${formatNum(breaks[0], 2)}`;
     } else if (idx === breaks.length) {
-      rangeLabel = `≥ ${formatNum(breaks[idx - 1], 2)}`;
+      rangeLabel = `${formatNum(breaks[idx - 1], 2)} or above`;
     } else {
       rangeLabel = `${formatNum(breaks[idx - 1], 2)} to ${formatNum(breaks[idx], 2)}`;
     }
@@ -44,6 +50,14 @@
     };
   }
 
+  // A tiny negative prediction would otherwise print as "−0.00".
+  function scoreFormatter(formatNum) {
+    return (value, decimals = 2) => {
+      const tiny = typeof value === "number" && Math.abs(value) < 0.5 * Math.pow(10, -decimals);
+      return formatNum(tiny ? 0 : value, decimals);
+    };
+  }
+
   function escapeAttr(val) {
     if (typeof CSS !== "undefined" && typeof CSS.escape === "function") {
       return CSS.escape(String(val));
@@ -52,10 +66,9 @@
   }
 
   function rankDrugsForRow(row, drugs) {
-    const ranked = drugs.map((drug) => ({
-      drug,
-      z: row.scores[drug],
-    }));
+    const ranked = drugs
+      .map((drug) => ({ drug, z: row.scores[drug] }))
+      .filter((item) => Number.isFinite(item.z));
     ranked.sort((a, b) => (a.z - b.z) || a.drug.localeCompare(b.drug));
     return ranked;
   }
@@ -94,7 +107,7 @@
             focusControlsHost
           ),
           el("p", { className: "p4-module-sub" },
-            "Computer-predicted response across 24 cancer types and 25 drugs. Negative blue scores mean a drug looks more effective in lab cell lines; positive orange scores mean weaker effect."
+            "A computer model trained on GDSC2 lab screens predicts how strongly each drug affects cell lines of each cancer type. Darker blue means a stronger predicted effect (a lower score). These are predictions about lab cell lines, not patients, and are not treatment advice."
           )
         );
       }
@@ -105,19 +118,19 @@
         const items = [];
         if (selectedDisease) {
           const matchText = typeof matchCount === "number"
-            ? (matchCount === 0 ? " (Not documented in GDSC2 v8.5)" : ` (${matchCount} match${matchCount === 1 ? "" : "es"})`)
+            ? (matchCount === 0 ? " · not in this prediction set" : (matchCount > 1 ? ` · ${matchCount} matching rows` : ""))
             : "";
           items.push(
-            badge(`Disease focus: ${selectedDisease}${matchText}`, matchCount === 0 ? "unknown" : "info"),
+            badge(`Cancer focus: ${selectedDisease}${matchText}`, matchCount === 0 ? "unknown" : "info"),
             el("button", {
               type: "button",
               className: "cme-btn cme-btn-secondary p4-clear-focus-btn",
               onClick: () => ctx.state.set({ selectedDisease: "" }),
-            }, "Clear disease focus")
+            }, "Clear focus")
           );
         } else {
           items.push(
-            el("span", { className: "p4-focus-hint" }, "Click any cancer type row to sync global disease focus.")
+            el("span", { className: "p4-focus-hint" }, "Click a cancer type name to focus the whole page on it.")
           );
         }
         focusControlsHost.replaceChildren(...items);
@@ -125,32 +138,34 @@
 
       function renderLegend(breaks) {
         if (!legendHost) return;
-        const { el, badge, formatNum } = ctx.ui;
+        const { el } = ctx.ui;
+        const formatNum = scoreFormatter(ctx.ui.formatNum);
 
-        const steps = el("div", { className: "p4-legend-steps" },
+        const steps = el("div", { className: "p4-legend-steps", role: "list" },
           ...SIGNED_RAMP.map(([bg, fg], idx) => {
             let cutoff;
-            if (idx === 0) cutoff = `< ${formatNum(breaks[0], 2)}`;
-            else if (idx === breaks.length) cutoff = `≥ ${formatNum(breaks[idx - 1], 2)}`;
+            if (idx === 0) cutoff = `below ${formatNum(breaks[0], 2)}`;
+            else if (idx === breaks.length) cutoff = `${formatNum(breaks[idx - 1], 2)} or above`;
             else cutoff = `${formatNum(breaks[idx - 1], 2)} to ${formatNum(breaks[idx], 2)}`;
             return el("span", {
               className: "p4-legend-step",
+              role: "listitem",
               style: { backgroundColor: bg, color: fg },
-            }, `${TIER_NAMES[idx]} (${cutoff})`);
+              title: `${TIER_NAMES[idx]}: score ${cutoff}`,
+            },
+            el("strong", null, TIER_SHORT[idx]),
+            el("span", { className: "p4-legend-range" }, cutoff));
           })
         );
 
         legendHost.replaceChildren(
-          el("div", { className: "p4-legend-head" },
-            badge("Computer prediction · GDSC2 v8.5", "predicted"),
-            el("strong", null, "Predicted mean z-score (GDSC2 v8.5, not measured per patient; negative blue = stronger predicted effect)")
+          el("div", { className: "p4-scale" },
+            el("span", { className: "p4-scale-end" }, "← Stronger predicted effect"),
+            steps,
+            el("span", { className: "p4-scale-end" }, "Weaker predicted effect →")
           ),
-          el("p", { className: "p4-reading-guide" },
-            "How to read: Blue (negative) = drug looks more effective · Gray (near 0) = average · Orange (positive) = drug looks less effective."
-          ),
-          steps,
           el("p", { className: "p4-legend-disclosure" },
-            "25 drugs with held-out Spearman ≥ 0.3, chosen for lowest predicted z across cancer types. Not validated for patient treatment decisions."
+            "Each number is a predicted z-score of drug response (ln IC50), averaged over the cancer type: 0 is a typical cell line for that drug and lower means more sensitive. Only drugs whose predictions held up on cell lines the model had not seen (Spearman ≥ 0.3) are included; the 25 shown had the lowest predicted scores across cancer types."
           )
         );
       }
@@ -175,6 +190,7 @@
           || visibleRows[0];
 
         const ranked = rankDrugsForRow(targetRow, drugs);
+        if (!ranked.length) return null;
         return {
           row: targetRow,
           drug: ranked[0].drug,
@@ -184,7 +200,8 @@
 
       function renderFocusStrip(rows, drugs, selectedDisease, activeCell) {
         if (!focusStripHost) return;
-        const { el, formatNum } = ctx.ui;
+        const { el } = ctx.ui;
+        const formatNum = scoreFormatter(ctx.ui.formatNum);
         const focusDisease = ctx.data.resolveFocusDisease(selectedDisease);
         const focusRow = ctx.data.findDiseaseRow(rows, focusDisease);
 
@@ -195,8 +212,8 @@
         if (!focusRow) {
           focusStripHost.replaceChildren(
             el("div", { className: "p4-drug-focus-missing" },
-              el("strong", null, `Focus cancer: ${focusDisease} · Not documented in GDSC2 v8.5`),
-              " (no matching group across the 24 cancer types × 25 drugs; missing coverage is not zero). Explore all 24 screened groups below."
+              el("strong", null, `${focusDisease} is not in this prediction set.`),
+              ` None of the ${rows.length} cancer types here matches it, so no row is pinned. That is a gap in coverage, not a score of zero. All ${rows.length} types are listed below.`
             )
           );
           return;
@@ -209,16 +226,16 @@
         focusStripHost.replaceChildren(
           el("div", { className: "p4-drug-focus-head" },
             el("strong", { className: "p4-drug-focus-title" },
-              `Most responsive predictions for ${focusRow.cancerType} (negative = stronger predicted effect)`
+              `Top 3 predicted drugs for ${focusRow.cancerType}`
             ),
             el("span", { className: "p4-drug-focus-caveat" },
-              "Computer prediction in cell lines — not measured per patient."
+              "Lowest predicted scores. Click one to see its details."
             )
           ),
           el("div", {
             className: "p4-drug-focus-actions",
             role: "group",
-            "aria-label": `Top predicted sensitivities for ${focusRow.cancerType}`,
+            "aria-label": `Top 3 predicted drugs for ${focusRow.cancerType}`,
           },
           ...top3.map((item, idx) => {
             const isActive = Boolean(
@@ -231,7 +248,7 @@
               className: `p4-drug-quick-btn${isActive ? " is-active" : ""}`,
               dataset: { quickDrug: item.drug },
               "aria-pressed": String(isActive),
-              "aria-label": `${item.drug} (${formatNum(item.z, 2)}) — rank #${idx + 1} lowest predicted z for ${focusRow.cancerType}`,
+              "aria-label": `${item.drug}, predicted score ${formatNum(item.z, 2)}, rank ${idx + 1} of ${ranked.length} for ${focusRow.cancerType}`,
               onClick: () => {
                 const q = searchQuery.trim().toLowerCase();
                 if (q && !focusRow.cancerType.toLowerCase().includes(q)) {
@@ -241,10 +258,12 @@
                 selectedCell = { cancerType: focusRow.cancerType, drug: item.drug };
                 renderContent();
               },
-            }, `${item.drug} (${formatNum(item.z, 2)})`);
+            },
+            el("span", { className: "p4-drug-quick-rank", "aria-hidden": "true" }, `#${idx + 1}`),
+            `${item.drug} (${formatNum(item.z, 2)})`);
           }),
           worst ? el("span", { className: "p4-drug-focus-contrast" },
-            `Least responsive: ${worst.drug} (${formatNum(worst.z, 2)})`
+            `Weakest predicted effect: ${worst.drug} (${formatNum(worst.z, 2)})`
           ) : null)
         );
 
@@ -258,13 +277,14 @@
 
       function renderInspector(activeCell, drugs, breaks, selectedDisease) {
         if (!inspectorHost) return;
-        const { el, badge, formatNum } = ctx.ui;
+        const { el } = ctx.ui;
+        const formatNum = scoreFormatter(ctx.ui.formatNum);
 
         if (!activeCell) {
           inspectorHost.replaceChildren(
             el("div", { className: "p4-inspector-empty" },
-              el("h3", null, "Drug Prediction Inspector"),
-              el("p", null, "Click any heatmap cell, or quick-inspect pill to inspect its predicted mean z-score, sensitivity tier, and within-cancer rank.")
+              el("h3", { className: "p4-inspector-title" }, "Prediction details"),
+              el("p", null, "Click any cell in the heatmap to see its score, how it compares with a typical cell line, and its rank among the drugs for that cancer type.")
             )
           );
           return;
@@ -276,21 +296,19 @@
         const rankIdx = ranked.findIndex((item) => item.drug === drug);
         const rankNum = rankIdx >= 0 ? rankIdx + 1 : 1;
         const isCurrentFocus = Boolean(selectedDisease && ctx.data.matchDisease(row.cancerType, selectedDisease));
-        const takeaway = step.index <= 1
-          ? `Ranks #${rankNum} of ${drugs.length} drugs for ${row.cancerType} — predicted more effective than average in lab cell lines.`
-          : (step.index === 2
-              ? `Ranks #${rankNum} of ${drugs.length} drugs for ${row.cancerType} — predicted near-average response in lab cell lines.`
-              : `Ranks #${rankNum} of ${drugs.length} drugs for ${row.cancerType} — predicted less effective (more resistant) than average in lab cell lines.`);
+        const compare = step.index <= 1
+          ? "more sensitive than a typical cell line"
+          : (step.index === 2 ? "about as sensitive as a typical cell line" : "less sensitive than a typical cell line");
+        const takeaway = `${row.cancerType} cell lines are predicted to be ${compare} to ${drug}. It ranks #${rankNum} of ${ranked.length} drugs for this cancer type (#1 = strongest predicted effect).`;
 
         inspectorHost.replaceChildren(
           el("div", { className: "p4-inspector-head" },
             el("div", null,
-              el("p", { className: "p4-inspector-kicker" }, "Drug Prediction Inspector · GDSC2 v8.5"),
-              el("h3", { className: "p4-inspector-title" }, `${drug}`),
-              el("div", { className: "p4-inspector-meta" }, row.cancerType)
+              el("p", { className: "p4-inspector-kicker" }, "Selected prediction"),
+              el("h3", { className: "p4-inspector-title" }, drug),
+              el("div", { className: "p4-inspector-meta" }, `in ${row.cancerType}`)
             ),
             el("div", { className: "p4-inspector-meta" },
-              badge("Computer prediction · Not measured per patient", "predicted"),
               el("span", {
                 className: "p4-tier-pill",
                 style: { backgroundColor: step.bg, color: step.fg },
@@ -298,38 +316,30 @@
             )
           ),
           el("p", { className: "p4-inspector-summary" }, takeaway),
-          el("div", { className: "p4-kv-grid" },
+          el("div", { className: "p4-kv-grid p4-kv-list" },
             el("div", { className: "p4-kv-item" },
-              el("span", null, "Cancer Type"),
-              el("strong", null, row.cancerType)
+              el("span", null, "Predicted score (z)"),
+              el("strong", null, formatNum(z, 2))
             ),
             el("div", { className: "p4-kv-item" },
-              el("span", null, "Compound"),
-              el("strong", null, drug)
+              el("span", null, "Colour band"),
+              el("strong", null, step.rangeLabel)
             ),
             el("div", { className: "p4-kv-item" },
-              el("span", null, "Predicted mean z-score"),
-              el("strong", null, `${formatNum(z, 2)} (${step.rangeLabel})`)
-            ),
-            el("div", { className: "p4-kv-item" },
-              el("span", null, "Sensitivity Tier"),
-              el("strong", null, step.tier)
-            ),
-            el("div", { className: "p4-kv-item" },
-              el("span", null, "Within-cancer rank"),
-              el("strong", null, `#${rankNum} of ${drugs.length} (rank #1 = lowest z)`)
+              el("span", null, "Rank for this cancer type"),
+              el("strong", null, `#${rankNum} of ${ranked.length}`)
             )
           ),
           el("p", { className: "p4-inspector-note p4-legend-note" },
-            "Model-predicted mean z-score across drugs with held-out Spearman ≥ 0.3. Not measured per patient and not validated for clinical treatment."
+            "A model prediction for lab cell lines (GDSC2 v8.5). Not measured in any patient and not validated for treatment decisions."
           ),
           el("div", { className: "p4-inspector-actions" },
             el("button", {
               type: "button",
               className: `cme-btn ${isCurrentFocus ? "cme-btn-primary" : "cme-btn-secondary"}`,
               "aria-pressed": String(isCurrentFocus),
-              onClick: () => ctx.state.set({ selectedDisease: row.cancerType }),
-            }, isCurrentFocus ? `Focused: ${row.cancerType}` : `Focus ${row.cancerType}`)
+              onClick: () => ctx.state.set({ selectedDisease: isCurrentFocus ? "" : row.cancerType }),
+            }, isCurrentFocus ? `Page focused on ${row.cancerType} ✓` : `Focus page on ${row.cancerType}`)
           )
         );
       }
@@ -344,7 +354,7 @@
           className: "p4-search-input",
           value: searchQuery,
           placeholder: "Filter cancer types…",
-          "aria-label": "Filter cancer types in virtual drug screening heatmap",
+          "aria-label": "Filter cancer types in the drug prediction heatmap",
           onInput: (ev) => {
             searchQuery = ev.target.value;
             renderContent();
@@ -362,20 +372,21 @@
         );
 
         legendHost = el("div", { className: "p4-legend", dataset: { p4DrugLegend: "true" } });
-        focusStripHost = el("section", { className: "p4-drug-focus-strip", "aria-label": "Focus cancer top drug predictions" });
+        focusStripHost = el("section", { className: "p4-drug-focus-strip", "aria-label": "Top predicted drugs for the focus cancer" });
         mainViewHost = el("div", { className: "p4-drug-view" });
-        inspectorHost = el("aside", { className: "p4-inspector-card", "aria-label": "Drug Prediction Inspector" });
+        inspectorHost = el("aside", { className: "p4-inspector-card", "aria-label": "Selected drug prediction details", "aria-live": "polite" });
 
         return el("div", { className: "p4-drug-matrix-shell" },
-          toolbar,
           legendHost,
           focusStripHost,
+          toolbar,
           el("div", { className: "p4-drug-workspace" }, mainViewHost, inspectorHost)
         );
       }
 
       function renderMatrixView(rows, drugs, breaks, selectedDisease) {
-        const { el, formatNum } = ctx.ui;
+        const { el } = ctx.ui;
+        const formatNum = scoreFormatter(ctx.ui.formatNum);
         const q = searchQuery.trim().toLowerCase();
         const visibleRows = q ? rows.filter((r) => r.cancerType.toLowerCase().includes(q)) : rows;
         const focusDisease = ctx.data.resolveFocusDisease(selectedDisease);
@@ -390,7 +401,7 @@
         renderFocusControls(selectedDisease, matchCount);
 
         if (toolbarMetaHost) {
-          toolbarMetaHost.textContent = `Showing ${orderedRows.length} of ${rows.length} cancer types × ${drugs.length} drugs`;
+          toolbarMetaHost.textContent = `Showing ${orderedRows.length} of ${rows.length} cancer types · ${drugs.length} drugs`;
         }
 
         const activeCell = resolveActiveCell(orderedRows, drugs, selectedDisease);
@@ -407,7 +418,7 @@
         if (!orderedRows.length) {
           mainViewHost.replaceChildren(
             el("div", { className: "p4-empty-notice" },
-              el("p", null, `No GDSC2 cancer types matched "${searchQuery.trim()}".`),
+              el("p", null, `No cancer type in this prediction set matches "${searchQuery.trim()}".`),
               el("button", {
                 type: "button",
                 className: "cme-btn cme-btn-secondary",
@@ -416,7 +427,7 @@
                   if (searchInputEl) searchInputEl.value = "";
                   renderContent();
                 },
-              }, "Reset search")
+              }, "Clear filter")
             )
           );
           renderInspector(null, drugs, breaks, selectedDisease);
@@ -426,12 +437,15 @@
         const scrollHint = el("div", {
           className: "p4-scroll-hint",
           dataset: { p4ScrollHint: "true" },
-        }, `Scroll right to see all ${drugs.length} drugs → · Blue (negative) = stronger predicted effect`);
+        }, `Scroll sideways to see all ${drugs.length} drugs →`);
 
+        let selectedBtn = null;
+        const cornerHead = el("th", { scope: "col", className: "p4-sticky-col" }, "Cancer type");
         const thead = el("thead", null,
           el("tr", null,
-            el("th", { scope: "col", className: "p4-sticky-col" }, "Cancer type"),
-            ...drugs.map((drug) => el("th", { scope: "col", className: "p4-drug-col-head" }, drug))
+            cornerHead,
+            ...drugs.map((drug) => el("th", { scope: "col", className: "p4-drug-col-head", title: drug },
+              el("span", { className: "p4-drug-col-label" }, drug)))
           )
         );
 
@@ -451,17 +465,17 @@
                   className: "p4-row-btn",
                   dataset: { cancerRow: row.cancerType },
                   "aria-pressed": String(isMatch),
+                  title: isMatch ? `Page is focused on ${row.cancerType}` : `Focus the whole page on ${row.cancerType}`,
                   onClick: () => ctx.state.set({ selectedDisease: row.cancerType }),
                 },
                 el("span", { className: "p4-row-label" }, row.cancerType),
-                isPinned ? el("span", { className: "p4-row-pill" }, "Focused") : null)
+                isPinned ? el("span", { className: "p4-row-pill" }, isMatch ? "Focus" : "Default focus") : null)
               ),
               ...drugs.map((drug) => {
                 const z = row.scores[drug];
                 const step = getSignedStep(z, breaks, formatNum);
                 const isCellSelected = Boolean(activeCell && activeCell.row.cancerType === row.cancerType && activeCell.drug === drug);
-                return el("td", { className: `p4-heat-cell${isCellSelected ? " is-cell-selected" : ""}` },
-                  el("button", {
+                const cellBtn = el("button", {
                     type: "button",
                     className: `p4-cell-btn${isCellSelected ? " is-selected is-selected-cell" : ""}`,
                     style: { backgroundColor: step.bg, color: step.fg },
@@ -470,14 +484,16 @@
                       drug,
                       z: String(z),
                     },
-                    "aria-label": `${row.cancerType}, ${drug}: predicted mean z-score ${formatNum(z, 2)}, ${step.tier}`,
+                    "aria-label": `${row.cancerType}, ${drug}: predicted score ${formatNum(z, 2)}, ${step.tier}`,
+                    title: `${drug} in ${row.cancerType}: ${formatNum(z, 2)} · ${step.tier}`,
                     "aria-pressed": String(isCellSelected),
                     onClick: () => {
                       selectedCell = { cancerType: row.cancerType, drug };
                       renderContent();
                     },
-                  }, formatNum(z, 2))
-                );
+                  }, formatNum(z, 2));
+                if (isCellSelected) selectedBtn = cellBtn;
+                return el("td", { className: `p4-heat-cell${isCellSelected ? " is-cell-selected" : ""}` }, cellBtn);
               })
             );
           })
@@ -486,10 +502,30 @@
         const heatScroll = el("div", {
           className: "p4-heat-scroll",
           tabindex: "0",
-          "aria-label": "Scrollable virtual drug screening heatmap",
+          "aria-label": "Drug prediction heatmap. Scroll sideways to see all drugs.",
         }, el("table", { className: "p4-drug-table" }, thead, tbody));
 
+        // Re-rendering must not throw away the reader's scroll position, and the selected cell should stay in view.
+        const prevScroll = mainViewHost.querySelector(".p4-heat-scroll");
+        const prevLeft = prevScroll?.scrollLeft || 0;
+        const prevTop = prevScroll?.scrollTop || 0;
         mainViewHost.replaceChildren(scrollHint, heatScroll);
+        heatScroll.scrollLeft = prevLeft;
+        heatScroll.scrollTop = prevTop;
+        const revealSelected = () => {
+          if (!selectedBtn || typeof selectedBtn.getBoundingClientRect !== "function" || typeof heatScroll.getBoundingClientRect !== "function") return true;
+          const box = heatScroll.getBoundingClientRect();
+          const cell = selectedBtn.getBoundingClientRect();
+          const corner = cornerHead.getBoundingClientRect();
+          if (!(box.width > 0 && cell.width > 0)) return false;
+          if (cell.left < box.left + corner.width) heatScroll.scrollLeft -= (box.left + corner.width - cell.left) + 8;
+          else if (cell.right > box.right) heatScroll.scrollLeft += (cell.right - box.right) + 8;
+          if (cell.top < box.top + corner.height) heatScroll.scrollTop -= (box.top + corner.height - cell.top) + 8;
+          else if (cell.bottom > box.bottom) heatScroll.scrollTop += (cell.bottom - box.bottom) + 8;
+          return true;
+        };
+        // On first mount the module is not attached yet, so measure on the next frame instead.
+        if (!revealSelected() && typeof requestAnimationFrame === "function") requestAnimationFrame(revealSelected);
         renderInspector(activeCell, drugs, breaks, selectedDisease);
 
         if (activeFocusedCell?.cancer && activeFocusedCell?.drug) {

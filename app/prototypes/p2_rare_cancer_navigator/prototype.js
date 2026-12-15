@@ -11,13 +11,13 @@
     shortLabel: "Patient Guide",
     name: "Patient & Family Evidence Guide",
     tagline:
-      "Plain-language summary of what lab models measured, what drug screens predicted, and questions for your care team.",
+      "A plain-language summary of what laboratory research on a cancer type has measured, what a computer model has predicted, and what is still unknown, with questions to bring to your care team.",
     layout: "stacked",
     evidenceDisclaimer:
-      "Research Evidence — Not Medical Advice: Summarizes published pediatric cancer cell-line and mouse model studies (Dharia et al. 2021, MetMap 500, GDSC2). Laboratory measurements and computational drug predictions do not diagnose cancer, predict individual outcomes, or recommend treatment. Always consult a qualified oncologist.",
+      "Research information, not medical advice. This guide summarizes published laboratory studies of cancer cell lines (Dharia et al. 2021; MetMap 500, Jin et al. 2020) and predictions from a computer model trained on GDSC2 drug-testing data. Laboratory measurements and computer predictions do not diagnose cancer, predict how an individual will do, or recommend treatment. Always talk with a qualified oncologist.",
     slots: [
-      { id: "summary", label: "Diagnosis Overview" },
-      { id: "primary", label: "Measured vs Predicted Evidence" },
+      { id: "summary", label: "At a Glance" },
+      { id: "primary", label: "What the Evidence Means" },
       { id: "secondary", label: "Oncologist Discussion Brief" },
     ],
     defaultFeatures: [

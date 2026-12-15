@@ -34,6 +34,58 @@
     }
   }
 
+  function plural(count, one, many) {
+    return `${count} ${count === 1 ? one : many}`;
+  }
+
+  function slugify(text) {
+    return String(text || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "models";
+  }
+
+  // Lowest predicted z-score for the model's cancer type in the bundled screening table.
+  function topDrugSignal(data, disease) {
+    const rows = data?.screening?.rows || [];
+    const row = rows.find((candidate) => candidate.cancerType === disease)
+      || rows.find((candidate) => matchesDisease(candidate.cancerType, disease, data?.matchDisease));
+    let top = null;
+    for (const [drug, z] of Object.entries(row?.scores || {})) {
+      if (Number.isFinite(z) && (!top || z < top.z)) top = { drug, z, cohort: row.cancerType };
+    }
+    return top;
+  }
+
+  // Re-rendering replaces the controls, so put keyboard focus back on the equivalent new control.
+  function keepFocus(host, renderFn) {
+    let key = null;
+    try {
+      const active = host.ownerDocument?.activeElement;
+      if (active && active !== host && host.contains(active)) key = active.dataset?.focusKey || null;
+    } catch {
+      key = null;
+    }
+    renderFn();
+    if (!key) return;
+    try {
+      const next = host.querySelector(`[data-focus-key="${key}"]`);
+      if (next && !next.disabled && typeof next.focus === "function") next.focus({ preventScroll: true });
+    } catch {
+      // Focus restoration is best effort.
+    }
+  }
+
+  // Bring the selected-model panel (rendered by the roster module) into view.
+  function revealInspector(container) {
+    try {
+      const pane = container.closest(".proto-p1_audit_workbench")?.querySelector(".p1-inspector");
+      if (!pane || typeof pane.scrollIntoView !== "function") return;
+      const calm = typeof window.matchMedia === "function"
+        && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      pane.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    } catch {
+      // Scrolling is a convenience only.
+    }
+  }
+
   function reviewTone(status) {
     if (status === "Reviewed") return "verified";
     if (status === "Needs follow-up") return "warning";
@@ -84,6 +136,7 @@
     const listed = targetModels.filter((m) => m.availability === "listed");
     const archival = targetModels.filter((m) => !m.mapped);
     const measuredInScope = targetModels.filter((m) => m.screening === "measured");
+    const growthInScope = targetModels.filter((m) => m.growth && m.growth !== "unknown");
     const reviews = targetModels.map((m) => ({ model: m, review: loadReview(m.id) }));
     const reviewed = reviews.filter((r) => r.review.status === "Reviewed");
     const followUp = reviews.filter((r) => r.review.status === "Needs follow-up");
@@ -91,84 +144,92 @@
     const pendingReviewModels = reviews
       .filter((r) => r.review.status !== "Reviewed")
       .map((r) => r.model);
+    const inScope = targetModels.length;
+    const listedNames = listed.map((m) => `${m.name} (${m.repository})`).join(", ");
+    const allReviewed = inScope > 0 && reviewed.length === inScope;
 
     return [
       {
         id: "repo-stock",
-        title: "1. Repository availability & stock confirmation",
-        statusText: targetModels.length === 0
+        title: "1. Repository listing and stock",
+        statusText: inScope === 0
           ? "No models in scope"
-          : (unchecked.length === 0 && listed.length > 0 ? "Confirm stock" : "Action needed"),
-        tone: targetModels.length === 0 ? "unknown" : "warning",
+          : (unchecked.length === 0 ? "Confirm stock" : `${unchecked.length} not checked`),
+        tone: inScope === 0 ? "unknown" : "warning",
         severity: unchecked.length > 0 ? "action" : "verify",
-        summary: targetModels.length === 0
-          ? "No PedDep 2021 models are in the active scope. Clear the disease filter or shortlist a model to evaluate repository availability."
-          : (listed.length > 0 && unchecked.length === 0
-            ? `${listed.map((m) => `${m.name} (${m.repository})`).join(", ")} has a checked catalog listing; vendor stock and delivery lead time still require confirmation.`
-            : `${unchecked.length} of ${targetModels.length} model(s) are not yet checked in vendor catalogs.${listed.length > 0 ? ` ${listed.map((m) => `${m.name} (${m.repository})`).join(", ")} is listed, though live stock and delivery time remain unconfirmed.` : ""}`),
+        summary: inScope === 0
+          ? "There are no models in scope. Show all cancer types or shortlist a model to see what needs checking."
+          : (unchecked.length === 0
+            ? `${listedNames} ${listed.length === 1 ? "has" : "have"} a checked catalog listing. Stock and delivery time still need to be confirmed with the repository.`
+            : `No repository catalog has been checked yet for ${unchecked.length} of ${plural(inScope, "model", "models")} in scope.${listed.length > 0 ? ` ${listedNames} ${listed.length === 1 ? "is" : "are"} listed, but stock and delivery time are not confirmed.` : ""}`),
         affectedModels: unchecked.length > 0 ? unchecked : listed,
       },
       {
         id: "growth-pilot",
-        title: "2. Individual growth outcome verification",
-        statusText: `${metrics.growthCount}/${metrics.total} individual`,
+        title: "2. Growth in culture",
+        statusText: `${growthInScope.length} of ${inScope} recorded`,
         tone: "unknown",
         severity: "verify",
-        summary: `Individual PedDep growth outcomes are not recorded (0/${metrics.total} cohort; 0/${targetModels.length} in scope). Separate direct-patient catalog baseline is ${culture.complete}/${culture.known} (${culture.pct}, ${culture.unresolved} unresolved across ${culture.records} records / ${culture.uniqueModels} unique IDs, snapshot ${culture.snapshot}) and does not substitute for pilot expansion and doubling-time QC.`,
+        summary: `No growth outcome is recorded for individual PedDep models (${metrics.growthCount} of ${metrics.total} in the cohort; ${growthInScope.length} of ${inScope} in scope). For reference only, a separate patient-derived catalog reports ${culture.complete} of ${culture.known} culture records with a known outcome completing expansion (${culture.pct}; ${culture.unresolved} unresolved; ${culture.records} records for ${culture.uniqueModels} model IDs; snapshot ${culture.snapshot}). That figure does not replace a pilot expansion and doubling-time check for each model.`,
         affectedModels: targetModels,
       },
       {
         id: "mapping-26q1",
-        title: "3. 26Q1 embedding & archival 20Q1 ID reconciliation",
-        statusText: archival.length > 0 ? `${archival.length} archival 20Q1` : "All mapped (26Q1)",
-        tone: archival.length > 0 ? "warning" : "verified",
+        title: "3. DepMap 26Q1 match",
+        statusText: inScope === 0
+          ? "No models in scope"
+          : (archival.length > 0 ? `${archival.length} only in 20Q1` : "All matched"),
+        tone: inScope === 0 ? "unknown" : (archival.length > 0 ? "warning" : "verified"),
         severity: archival.length > 0 ? "action" : "ok",
-        summary: archival.length > 0
-          ? `${archival.length} model(s) in scope appear only in archival 20Q1 annotations (${archival.map((m) => m.name).join(", ")}) and lack 26Q1 embedding mapping.`
-          : `All ${targetModels.length} model(s) in scope map cleanly to the 26Q1 embedding release.`,
+        summary: inScope === 0
+          ? "There are no models in scope."
+          : (archival.length > 0
+            ? `${plural(archival.length, "model", "models")} in scope (${archival.map((m) => m.name).join(", ")}) ${archival.length === 1 ? "appears" : "appear"} only in the archival 20Q1 annotations and ${archival.length === 1 ? "has" : "have"} no match in the bundled 26Q1 model table. Reconcile the model ID before using 26Q1 data.`
+            : `${inScope === 1 ? "The model" : `All ${inScope} models`} in scope ${inScope === 1 ? "matches" : "match"} a model ID in the bundled 26Q1 model table.`),
         affectedModels: archival,
       },
       {
         id: "crispr-vs-drug",
-        title: "4. CRISPR screen vs. model-level drug validation",
-        statusText: `${measuredInScope.length}/${targetModels.length} CRISPR measured`,
+        title: "4. Measured CRISPR screen vs. predicted drug response",
+        statusText: `${measuredInScope.length} of ${inScope} CRISPR measured`,
         tone: "info",
         severity: "verify",
-        summary: `${measuredInScope.length}/${targetModels.length} model(s) in scope (${metrics.measuredCount}/${metrics.total} overall) have genome-scale CRISPR data from Dharia et al. 2021. Drug sensitivity matrices are cancer-type aggregates and require model-level pharmacological confirmation.`,
+        summary: `${measuredInScope.length} of ${plural(inScope, "model", "models")} in scope (${metrics.measuredCount} of ${metrics.total} in the cohort) ${measuredInScope.length === 1 ? "has" : "have"} genome-scale CRISPR data from Dharia et al. 2021. The drug scores shown in this workspace are predictions for a cancer type, so drug response still needs to be tested on the model itself.`,
         affectedModels: [],
       },
       {
         id: "team-signoff",
-        title: "5. Local team review sign-off",
-        statusText: targetModels.length > 0 && reviewed.length === targetModels.length
-          ? "All reviewed"
-          : `${pendingReviewModels.length} pending`,
-        tone: targetModels.length > 0 && reviewed.length === targetModels.length ? "verified" : "warning",
-        severity: targetModels.length > 0 && reviewed.length === targetModels.length ? "ok" : "verify",
-        summary: `Local browser review status across ${targetModels.length} model(s): ${reviewed.length} Reviewed, ${followUp.length} Needs follow-up, ${unreviewed.length} Unreviewed.`,
+        title: "5. Your review",
+        statusText: allReviewed ? "All reviewed" : `${pendingReviewModels.length} to review`,
+        tone: allReviewed ? "verified" : "warning",
+        severity: allReviewed ? "ok" : "verify",
+        summary: `Review status saved in this browser for ${plural(inScope, "model", "models")} in scope: ${reviewed.length} reviewed, ${followUp.length} needing follow-up, ${unreviewed.length} unreviewed.`,
         affectedModels: pendingReviewModels,
       },
     ];
   }
 
-  function buildCsvExport(rows, shortlistSet, sources, escapeCsvCell) {
+  function buildCsvExport(rows, shortlistSet, sources, escapeCsvCell, signalFor) {
     const header = [
       "DepMap_ID",
       "Model_Name",
-      "Disease",
+      "Cancer_Type",
       "Lineage",
       "Cohort",
-      "Repository_Availability",
+      "Repository_Listing",
       "Repository",
-      "Repository_Checked",
+      "Repository_Checked_Date",
       "Growth_Outcome",
-      "CRISPR_Screening",
-      "Mapping_26Q1",
+      "CRISPR_Screen",
+      "DepMap_26Q1_Match",
       "Annotation_Release",
+      "Top_Predicted_Drug",
+      "Predicted_Z_Score",
+      "Prediction_Cancer_Type",
       "Shortlisted",
-      "Local_Review_Status",
-      "Local_Review_Note",
-      "Local_Review_Updated_At",
+      "Review_Status",
+      "Review_Note",
+      "Review_Updated_At_UTC",
       "Repository_URL",
       "Study_URL",
       "Identity_URL",
@@ -176,19 +237,23 @@
     const lines = [header.map(escapeCsvCell).join(",")];
     for (const m of rows) {
       const review = loadReview(m.id);
+      const signal = signalFor(m);
       const cells = [
         m.id,
         m.name,
         m.disease,
         m.lineage,
         "PedDep 2021",
-        m.availability === "listed" ? "Listed" : "Not yet checked",
-        m.repository || "Not yet checked",
-        m.repositoryChecked || "Not yet checked",
-        "Unknown for this model",
+        m.availability === "listed" ? "Listed" : "Not checked yet",
+        m.repository || "",
+        m.repositoryChecked || "",
+        m.growth && m.growth !== "unknown" ? m.growth : "Not recorded",
         m.screening === "measured" ? "Measured (Dharia et al. 2021)" : String(m.screening || "Unknown"),
-        m.mapped ? "Mapped in 26Q1" : "Unmapped (20Q1 archival)",
+        m.mapped ? "Matched" : "Not in 26Q1 (archival 20Q1 only)",
         m.annotationRelease || "Unknown",
+        signal ? signal.drug : "",
+        null,
+        signal ? signal.cohort : "",
         shortlistSet.has(m.id) ? "Yes" : "No",
         review.status,
         review.note,
@@ -196,86 +261,95 @@
         m.repositoryUrl || "",
         m.studyUrl || sources.study?.url || "",
         identityUrlFor(m, sources),
-      ];
-      lines.push(cells.map(escapeCsvCell).join(","));
+      ].map(escapeCsvCell);
+      // The z-score is our own number; write it plainly so a leading minus sign stays numeric.
+      cells[13] = signal ? `"${signal.z.toFixed(2)}"` : '""';
+      lines.push(cells.join(","));
     }
-    return lines.join("\r\n");
+    // A byte-order mark lets spreadsheet apps read review notes with non-ASCII characters.
+    return "﻿" + lines.join("\r\n") + "\r\n";
   }
 
   function buildAuditBriefMarkdown({
     exportedAt,
     snapshot,
     selectedDisease,
-    selectedModelId,
-    exportScope,
+    selectedModel,
+    scopeLabel,
     scopeRows,
-    shortlistedModels,
     metrics,
     gapItems,
+    gapScopeLabel,
     sources,
+    signalFor,
   }) {
     const archivalNames = metrics.archivalModels.map((m) => `${m.name} (${m.id})`).join(", ");
-    const listedLabel = metrics.listedModels.map((m) => `${m.name} (${m.repository})`).join(", ") || "None";
+    const listedLabel = metrics.listedModels.map((m) => `${m.name} (${m.repository})`).join(", ") || "none";
     const lines = [
-      "# Cancer Model Evaluation — PedDep 2021 Audit Readiness Brief",
+      "# PedDep 2021 cohort audit brief",
       "",
-      `- **Cohort**: PedDep 2021`,
-      `- **Export Timestamp (UTC)**: ${exportedAt}`,
-      `- **Dataset Snapshot**: ${snapshot}`,
-      `- **Active Disease Filter**: ${selectedDisease || "None (all diseases)"}`,
-      `- **Focused Model ID**: ${selectedModelId || "None"}`,
-      `- **Export Scope**: ${exportScope === "filtered" ? `Filtered PedDep cohort (${scopeRows.length} models)` : `Shortlisted models (${shortlistedModels.length} models)`}`,
+      "Cancer Model Evaluation research workspace. These records describe published laboratory cell lines, not patients, and are not treatment advice.",
       "",
-      "## Cohort Evidence Denominators (PedDep 2021)",
-      `- **Repository listings**: ${metrics.listedCount}/${metrics.total} listed (${listedLabel}); ${metrics.uncheckedCount}/${metrics.total} not yet checked`,
-      `- **Individual growth outcomes**: ${metrics.growthCount}/${metrics.total} recorded individually ("Unknown for this model" across PedDep 2021)`,
-      `- **CRISPR screens**: ${metrics.measuredCount}/${metrics.total} measured in Dharia et al. 2021`,
-      `- **26Q1 embedding mapping**: ${metrics.mappedCount}/${metrics.total} mapped in 26Q1; ${metrics.archivalModels.length} archival 20Q1 (${archivalNames})`,
+      `- **Exported (UTC)**: ${exportedAt}`,
+      `- **Data snapshot**: ${snapshot}`,
+      `- **Cancer type filter**: ${selectedDisease || "None (all cancer types)"}`,
+      `- **Selected model**: ${selectedModel ? `${selectedModel.name} (${selectedModel.id})` : "None"}`,
+      `- **Models in this export**: ${scopeLabel}`,
       "",
-      "## Separate Direct-Patient Catalog Baseline (Aggregate Only — Not Assigned to PedDep Models)",
-      `- **Completion**: ${metrics.culture.complete}/${metrics.culture.known} known (${metrics.culture.pct})`,
-      `- **Unresolved**: ${metrics.culture.unresolved}`,
-      `- **Total Records / Unique IDs**: ${metrics.culture.records} records across ${metrics.culture.uniqueModels} unique model IDs`,
-      `- **Catalog Snapshot**: ${metrics.culture.snapshot}`,
+      `## Cohort coverage (all ${metrics.total} PedDep 2021 models)`,
+      `- **CRISPR screen measured**: ${metrics.measuredCount} of ${metrics.total} (Dharia et al. 2021)`,
+      `- **Matched in DepMap 26Q1**: ${metrics.mappedCount} of ${metrics.total}${metrics.archivalModels.length ? `; ${metrics.archivalModels.length} only in archival 20Q1 (${archivalNames})` : ""}`,
+      `- **Repository listing checked**: ${metrics.listedCount} of ${metrics.total} (${listedLabel}); ${metrics.uncheckedCount} not checked yet`,
+      `- **Growth outcome recorded**: ${metrics.growthCount} of ${metrics.total}`,
       "",
-      `## Scoped Models (${scopeRows.length})`,
+      "## Reference: separate patient-derived catalog (totals only, not linked to PedDep models)",
+      `- **Expansion completed**: ${metrics.culture.complete} of ${metrics.culture.known} culture records with a known outcome (${metrics.culture.pct})`,
+      `- **Unresolved outcomes**: ${metrics.culture.unresolved}`,
+      `- **Records**: ${metrics.culture.records} records for ${metrics.culture.uniqueModels} model IDs`,
+      `- **Catalog snapshot**: ${metrics.culture.snapshot}`,
+      "",
+      `## Models in this export (${scopeRows.length})`,
     ];
 
     if (scopeRows.length === 0) {
-      lines.push("- No models in the current export scope.");
+      lines.push("- No models in this export.", "");
     } else {
       for (const m of scopeRows) {
         const rev = loadReview(m.id);
+        const signal = signalFor(m);
         const repoStr = m.availability === "listed"
-          ? `Listed (${m.repository}, checked ${m.repositoryChecked || "unknown date"})`
-          : "Not yet checked";
-        const mapStr = m.mapped ? "Mapped in 26Q1" : `Unmapped (${m.annotationRelease || "20Q1"} archival)`;
+          ? `Listed (${m.repository}, checked ${m.repositoryChecked || "date not recorded"}); stock and delivery time not confirmed`
+          : "Not checked yet";
+        const mapStr = m.mapped
+          ? `Matched (annotation release ${m.annotationRelease || "26Q1"})`
+          : `Not in 26Q1 (archival ${m.annotationRelease || "20Q1"} annotations only)`;
         lines.push(
           `### ${m.name} (${m.id})`,
-          `- **Disease / Lineage**: ${m.disease || "—"} / ${m.lineage || "—"}`,
-          `- **Repository**: ${repoStr}`,
-          `- **Growth Outcome**: Unknown for this model`,
-          `- **CRISPR Screening**: ${m.screening === "measured" ? "Measured" : String(m.screening || "Unknown")}`,
-          `- **Mapping / Release**: ${mapStr} (${m.annotationRelease || "Unknown"})`,
-          `- **Local Review**: ${rev.status}${rev.note ? ` — "${rev.note}"` : ""}`,
+          `- **Cancer type / lineage**: ${m.disease || "Not recorded"} / ${m.lineage || "Not recorded"}`,
+          `- **CRISPR screen**: ${m.screening === "measured" ? "Measured" : String(m.screening || "Unknown")}`,
+          `- **DepMap 26Q1**: ${mapStr}`,
+          `- **Repository listing**: ${repoStr}`,
+          `- **Growth outcome**: Not recorded for this model`,
+          `- **Top predicted drug**: ${signal ? `${signal.drug} (z = ${signal.z.toFixed(2)}), predicted for the ${signal.cohort} cancer type (GDSC2 v8.5); not measured on this model` : "No prediction (no matching cancer type in the bundled screening table)"}`,
+          `- **Your review**: ${rev.status}${rev.note ? ` — "${rev.note}"` : ""}`,
           `- **Links**: Study: ${m.studyUrl || sources.study?.url || "N/A"} | Identity: ${identityUrlFor(m, sources)}${m.repositoryUrl ? ` | Repository: ${m.repositoryUrl}` : ""}`,
           ""
         );
       }
     }
 
-    lines.push("## What Needs Checking Before Study Start (Gap Triage Checklist)");
+    lines.push("## What to check before starting a study", `Scope: ${gapScopeLabel}.`, "");
     for (const item of gapItems) {
       lines.push(`- **${item.title}** [${item.statusText}]: ${item.summary}`);
     }
 
-    lines.push("", "## Public Data & Evidence Sources");
+    lines.push("", "## Data sources");
     for (const [key, src] of Object.entries(sources)) {
       if (!src || !src.url) continue;
-      lines.push(`- **${key}** (${src.label || key}): ${src.url}${src.scope ? ` — ${src.scope}` : ""}`);
+      lines.push(`- **${src.label || key}**: ${src.url}${src.scope ? ` — ${src.scope}` : ""}`);
     }
 
-    return lines.join("\n");
+    return lines.join("\n") + "\n";
   }
 
   function buildAuditBriefText(params) {
@@ -298,6 +372,10 @@
 
       function render() {
         if (!isMounted || !currentCtx || !container) return;
+        keepFocus(container, build);
+      }
+
+      function build() {
         const ctx = currentCtx;
         const { el, badge, escapeCsvCell, downloadText, copyText } = ctx.ui;
         const st = ctx.state.get();
@@ -310,6 +388,7 @@
         const snapshot = audit.snapshot || "2026-12-13";
         const selectedDisease = (st.selectedDisease || "").trim();
         const matchDiseaseFn = ctx.data?.matchDisease;
+        const signalFor = (m) => topDrugSignal(ctx.data, m.disease);
 
         const modelMap = new Map(allModels.map((m) => [m.id, m]));
         const shortlistIds = Array.isArray(st.shortlist) ? st.shortlist : [];
@@ -318,15 +397,32 @@
         const filteredCohort = selectedDisease
           ? allModels.filter((m) => matchesDisease(m.disease, selectedDisease, matchDiseaseFn))
           : allModels;
+        const cohortLabel = selectedDisease
+          ? `${selectedDisease} models (${filteredCohort.length})`
+          : `All PedDep 2021 models (${filteredCohort.length})`;
 
         const metrics = computeCohortMetrics(allModels, culture, overallFormat);
         const targetModels = shortlistedModels.length > 0 ? shortlistedModels : filteredCohort;
         const gapScopeLabel = shortlistedModels.length > 0
-          ? `Evaluating ${shortlistedModels.length} shortlisted model(s)`
-          : `No shortlist active — evaluating ${filteredCohort.length} filtered cohort model(s)`;
+          ? `Your ${plural(shortlistedModels.length, "shortlisted model", "shortlisted models")}`
+          : (selectedDisease
+            ? `Shortlist is empty, so this covers the ${plural(filteredCohort.length, `${selectedDisease} model`, `${selectedDisease} models`)}`
+            : `Shortlist is empty, so this covers all ${filteredCohort.length} models`);
         const gapItems = computeGapItems(targetModels, metrics, metrics.culture);
 
         const scopeRows = exportScope === "filtered" ? filteredCohort : shortlistedModels;
+        const scopeLabel = exportScope === "filtered"
+          ? cohortLabel
+          : `Shortlisted models (${shortlistedModels.length})`;
+        const scopeSlug = exportScope === "filtered"
+          ? (selectedDisease ? slugify(selectedDisease) : "all-models")
+          : "shortlist";
+        const nothingToExport = scopeRows.length === 0;
+
+        const selectModel = (modelId) => {
+          ctx.state.set({ selectedModelId: modelId });
+          revealInspector(container);
+        };
 
         const buildPayload = () => {
           const exportedAt = new Date().toISOString();
@@ -335,31 +431,44 @@
             exportedAt,
             snapshot,
             selectedDisease,
-            selectedModelId: st.selectedModelId || "",
-            exportScope,
+            selectedModel: modelMap.get(st.selectedModelId) || null,
+            scopeLabel,
             scopeRows,
-            shortlistedModels,
             metrics,
             gapItems,
+            gapScopeLabel,
             sources,
+            signalFor,
           };
           return {
-            dateStr,
-            csv: buildCsvExport(scopeRows, shortlistSet, sources, escapeCsvCell),
+            csvName: `peddep-2021-${scopeSlug}-${dateStr}.csv`,
+            briefName: `peddep-2021-${scopeSlug}-audit-brief-${dateStr}`,
+            csv: buildCsvExport(scopeRows, shortlistSet, sources, escapeCsvCell, signalFor),
             md: buildAuditBriefMarkdown(params),
             txt: buildAuditBriefText(params),
           };
         };
 
+        const readyMessage = nothingToExport
+          ? (exportScope === "shortlist"
+            ? "Your shortlist is empty. Add a model, or change “Models to include”. The brief can still be exported with cohort totals only."
+            : "No models match the current cancer type. The brief can still be exported with cohort totals only.")
+          : `Ready to export ${plural(scopeRows.length, "model", "models")} · data snapshot ${snapshot}.`;
         const statusFeedbackEl = el("p", {
           className: "p1-export-status",
           role: "status",
-        }, statusMessage || `Snapshot ${snapshot} · Ready to export ${scopeRows.length} model(s).`);
+          dataset: { state: statusMessage ? "done" : "ready" },
+        }, statusMessage || readyMessage);
+        const announce = (message) => {
+          statusMessage = message;
+          statusFeedbackEl.textContent = message;
+          statusFeedbackEl.dataset.state = "done";
+        };
 
         const scopeSelectId = ctx.uid("export-scope");
         const scopeSelect = el("select", {
           id: scopeSelectId,
-          "aria-label": "Choose audit export scope",
+          dataset: { focusKey: "export-scope" },
           onChange: (ev) => {
             exportScope = ev.target.value === "filtered" ? "filtered" : "shortlist";
             statusMessage = "";
@@ -368,93 +477,96 @@
         },
         el("option", { value: "shortlist", selected: exportScope === "shortlist" },
           `Shortlisted models (${shortlistedModels.length})`),
-        el("option", { value: "filtered", selected: exportScope === "filtered" },
-          `Filtered PedDep cohort (${filteredCohort.length})`));
+        el("option", { value: "filtered", selected: exportScope === "filtered" }, cohortLabel));
         scopeSelect.value = exportScope;
+
+        const copyButton = el("button", {
+          type: "button",
+          className: "cme-btn cme-btn-secondary",
+          dataset: { focusKey: "export-copy" },
+          onClick: async () => {
+            const { md } = buildPayload();
+            const ok = await copyText(md);
+            if (!isMounted) return;
+            announce(ok
+              ? "Brief copied to the clipboard as Markdown text."
+              : "Copying is not available in this browser. Use a download button instead.");
+            if (ok) {
+              copyButton.textContent = "Copied ✓";
+              setTimeout(() => {
+                copyButton.textContent = "Copy brief";
+              }, 2000);
+            }
+          },
+        }, "Copy brief");
 
         const exportSection = el("section", { className: "p1-brief-summary" },
           el("div", { className: "p1-export-head" },
-            el("h3", null, "Readiness Brief & Export"),
+            el("div", null,
+              el("h2", null, "Export"),
+              el("p", null,
+                "The CSV has one row per model with the evidence shown in the roster and your review notes. The brief adds the cohort totals, the checklist and the data sources.")
+            ),
             el("div", { className: "p1-export-scope" },
-              el("label", { htmlFor: scopeSelectId }, "Export scope "),
+              el("label", { htmlFor: scopeSelectId }, "Models to include"),
               scopeSelect
             )
-          ),
-          el("p", null,
-            `PedDep 2021: ${metrics.listedCount}/${metrics.total} listed · ${metrics.uncheckedCount}/${metrics.total} not yet checked · ${metrics.growthCount}/${metrics.total} individual growth · ${metrics.measuredCount}/${metrics.total} CRISPR (${metrics.mappedCount} in 26Q1, ${metrics.archivalModels.length} archival 20Q1).`
-          ),
-          el("p", null,
-            `Separate catalog baseline: ${metrics.culture.complete}/${metrics.culture.known} (${metrics.culture.pct}, ${metrics.culture.snapshot}).`
           ),
           el("div", { className: "p1-export-bar" },
             el("button", {
               type: "button",
               className: "cme-btn cme-btn-primary",
+              disabled: nothingToExport,
+              dataset: { focusKey: "export-csv" },
               onClick: () => {
-                const { dateStr, csv } = buildPayload();
-                const ok = downloadText(`cme-p1-audit-${dateStr}.csv`, csv, "text/csv;charset=utf-8");
-                statusMessage = ok
-                  ? `Downloaded cme-p1-audit-${dateStr}.csv (${scopeRows.length} rows).`
-                  : "CSV download prepared.";
-                statusFeedbackEl.textContent = statusMessage;
+                const { csvName, csv } = buildPayload();
+                const ok = downloadText(csvName, csv, "text/csv;charset=utf-8");
+                announce(ok
+                  ? `Downloaded ${csvName} (${plural(scopeRows.length, "model", "models")}).`
+                  : "The download could not start in this browser.");
               },
             }, "Download CSV"),
             el("button", {
               type: "button",
               className: "cme-btn cme-btn-secondary",
+              dataset: { focusKey: "export-md" },
               onClick: () => {
-                const { dateStr, md } = buildPayload();
-                const ok = downloadText(`cme-p1-audit-brief-${dateStr}.md`, md, "text/markdown;charset=utf-8");
-                statusMessage = ok
-                  ? `Downloaded cme-p1-audit-brief-${dateStr}.md.`
-                  : "Markdown brief prepared.";
-                statusFeedbackEl.textContent = statusMessage;
+                const { briefName, md } = buildPayload();
+                const ok = downloadText(`${briefName}.md`, md, "text/markdown;charset=utf-8");
+                announce(ok ? `Downloaded ${briefName}.md.` : "The download could not start in this browser.");
               },
-            }, "Download Audit Brief (.md)"),
+            }, "Download brief (.md)"),
             el("button", {
               type: "button",
               className: "cme-btn cme-btn-secondary",
+              dataset: { focusKey: "export-txt" },
               onClick: () => {
-                const { dateStr, txt } = buildPayload();
-                const ok = downloadText(`cme-p1-audit-brief-${dateStr}.txt`, txt, "text/plain;charset=utf-8");
-                statusMessage = ok
-                  ? `Downloaded cme-p1-audit-brief-${dateStr}.txt.`
-                  : "Plain-text brief prepared.";
-                statusFeedbackEl.textContent = statusMessage;
+                const { briefName, txt } = buildPayload();
+                const ok = downloadText(`${briefName}.txt`, txt, "text/plain;charset=utf-8");
+                announce(ok ? `Downloaded ${briefName}.txt.` : "The download could not start in this browser.");
               },
-            }, "Download Plain Text (.txt)"),
-            el("button", {
-              type: "button",
-              className: "cme-btn cme-btn-secondary",
-              onClick: async () => {
-                const { md } = buildPayload();
-                const ok = await copyText(md);
-                if (!isMounted) return;
-                statusMessage = ok
-                  ? "Audit brief copied to clipboard."
-                  : "Clipboard copy unavailable in this browser context; use Download (.md / .txt).";
-                statusFeedbackEl.textContent = statusMessage;
-              },
-            }, "Copy Brief")
+            }, "Download brief (.txt)"),
+            copyButton
           ),
           statusFeedbackEl
         );
 
         const shortlistSection = el("section", { className: "p1-shortlist-section" },
           el("div", { className: "p1-section-head" },
-            el("h3", null, `Shortlisted Models (${shortlistedModels.length})`),
-            badge(shortlistedModels.length > 0 ? "Active shortlist" : "Empty", shortlistedModels.length > 0 ? "info" : "unknown")
+            el("h2", null, `Your shortlist (${shortlistedModels.length})`),
+            null
           ),
           shortlistedModels.length === 0
             ? el("div", { className: "p1-shortlist-list" },
-                el("div", { className: "p1-shortlist-item" },
-                  el("p", null, "No PedDep models are shortlisted yet. Add models from the roster or start with the verified catalog lead."),
+                el("div", { className: "p1-shortlist-item p1-empty-state" },
+                  el("p", null, "No models are shortlisted yet. Tick models in the roster above, or start with TC-71, the one model with a checked repository listing."),
                   el("div", null,
                     el("button", {
                       type: "button",
                       className: "cme-btn cme-btn-primary",
+                      dataset: { focusKey: "shortlist-add-tc71" },
                       onClick: () => ctx.state.toggleShortlist("ACH-000424"),
-                    }, "Add TC-71 (ACH-000424) to shortlist")
+                    }, "Add TC-71 to shortlist")
                   )
                 )
               )
@@ -465,34 +577,37 @@
                   className: `p1-shortlist-item${isFocused ? " is-selected" : ""}`,
                 },
                 el("div", { className: "p1-shortlist-top" },
-                  el("div", null,
+                  el("div", { className: "p1-shortlist-name" },
                     el("strong", null, m.name),
                     " ",
                     el("code", null, m.id),
-                    ` · ${m.disease || "—"}`
+                    ` · ${m.disease || "Cancer type not recorded"}`
                   ),
                   el("div", { className: "p1-shortlist-actions" },
                     el("button", {
                       type: "button",
                       className: "cme-btn cme-btn-secondary",
-                      onClick: () => ctx.state.set({ selectedModelId: m.id }),
-                    }, "Inspect"),
+                      "aria-label": `View details for ${m.name}`,
+                      dataset: { focusKey: `shortlist-view-${m.id}` },
+                      onClick: () => selectModel(m.id),
+                    }, "View details"),
                     el("button", {
                       type: "button",
                       className: "cme-btn cme-btn-secondary",
                       "aria-label": `Remove ${m.name} from shortlist`,
+                      dataset: { focusKey: `shortlist-remove-${m.id}` },
                       onClick: () => ctx.state.toggleShortlist(m.id),
                     }, "Remove")
                   )
                 ),
                 el("div", { className: "p1-shortlist-badges" },
                   m.availability === "listed"
-                    ? badge(m.repository || "Listed", "verified")
-                    : badge("Not yet checked", "unknown"),
+                    ? badge(`Repository: ${m.repository || "listed"}`, "verified")
+                    : badge("Repository: not checked yet", "unknown"),
                   m.mapped
-                    ? badge("26Q1", "info")
-                    : badge("20Q1 archival", "warning"),
-                  badge("Growth: Unknown for this model", "unknown"),
+                    ? badge("DepMap 26Q1: matched", "info")
+                    : badge("DepMap: archival 20Q1 only", "warning"),
+                  badge("Growth: not recorded", "unknown"),
                   badge(`Review: ${rev.status}`, reviewTone(rev.status))
                 ),
                 rev.note ? el("p", { className: "p1-shortlist-note" }, `Note: ${rev.note}`) : null);
@@ -501,8 +616,8 @@
 
         const gapSection = el("section", { className: "p1-gap-section" },
           el("div", { className: "p1-section-head" },
-            el("h3", null, "What needs checking before study start"),
-            badge(gapScopeLabel, "info")
+            el("h2", null, "What to check before starting a study"),
+            el("p", { className: "p1-gap-scope" }, `${gapScopeLabel}.`)
           ),
           el("ul", { className: "p1-gap-checklist" }, ...gapItems.map((item) => {
             const maxChips = 4;
@@ -524,16 +639,17 @@
                   type: "button",
                   className: "p1-model-chip",
                   "aria-pressed": String(isChipSelected),
-                  dataset: { selected: isChipSelected ? "true" : "false" },
-                  onClick: () => ctx.state.set({ selectedModelId: m.id }),
+                  title: `View details for ${m.name}`,
+                  dataset: { selected: isChipSelected ? "true" : "false", focusKey: `chip-${item.id}-${m.id}` },
+                  onClick: () => selectModel(m.id),
                 }, `${m.name} (${m.id})`);
               }),
-              extraCount > 0 ? el("span", { className: "p1-gap-more" }, `+${extraCount} more`) : null
+              extraCount > 0 ? el("span", { className: "p1-gap-more" }, `and ${extraCount} more`) : null
             ) : null);
           }))
         );
 
-        container.replaceChildren(el("div", { className: "p1-exporter-stack" }, exportSection, shortlistSection, gapSection));
+        container.replaceChildren(el("div", { className: "p1-exporter-stack" }, shortlistSection, gapSection, exportSection));
       }
 
       // Review notes fire an event per keystroke; re-read stored reviews once typing pauses.
@@ -554,6 +670,8 @@
       return {
         update(nextCtx) {
           currentCtx = nextCtx;
+          // A finished-export message no longer describes the scope once the shortlist or cancer type changes.
+          if (!nextCtx.changed || nextCtx.changed.some((key) => key !== "selectedModelId")) statusMessage = "";
           render();
         },
         unmount() {

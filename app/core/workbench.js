@@ -13,12 +13,14 @@
     "p2_rare_cancer_navigator",
   ];
   const SELECTION_KEYS = ["selectedDisease", "selectedModelId", "shortlist"];
+  const APP_NAME = "Cancer Model Evaluation";
 
   let loadedData = null;
   let activeHandles = [];
   let mountedPrototype = "";
   let domRefs = null;
   let booted = false;
+  let tabsSignature = null;
 
   function orderedPrototypes() {
     const rank = (id) => (NAV_ORDER.includes(id) ? NAV_ORDER.indexOf(id) : NAV_ORDER.length);
@@ -54,29 +56,57 @@
       ),
       slots,
       el("footer", {className: "cme-evidence-notice", dataset: {evidenceNotice: "true"}},
-        badge("Scope", "verified"),
+        badge("Scope and limits", "info"),
         el("span", null, proto.evidenceDisclaimer)
       )
     );
   }
 
+  function renderTabs(st) {
+    const {tabsHost} = domRefs;
+    const protos = orderedPrototypes();
+    // Build the buttons once and only flip aria-current afterwards, so a tab
+    // activated from the keyboard keeps focus instead of being replaced.
+    const signature = protos.map((p) => p.id).join("|");
+    if (signature !== tabsSignature) {
+      tabsHost.replaceChildren(...protos.map((p) => el("button", {
+        type: "button",
+        className: "cme-proto-tab",
+        dataset: {prototypeId: p.id},
+        onClick: () => CME.state.set({activePrototype: p.id}),
+      }, p.shortLabel)));
+      tabsSignature = signature;
+    }
+    for (const tab of tabsHost.children) {
+      if (tab.dataset.prototypeId === st.activePrototype) tab.setAttribute("aria-current", "page");
+      else tab.removeAttribute("aria-current");
+    }
+  }
+
   function renderHeader(st) {
-    const {tabsHost, diseaseSelect, modelLine, shortlistLine} = domRefs;
-    tabsHost.replaceChildren(...orderedPrototypes().map((p) => el("button", {
-      type: "button",
-      className: "cme-proto-tab",
-      "aria-current": p.id === st.activePrototype ? "page" : null,
-      onClick: () => CME.state.set({activePrototype: p.id}),
-    }, p.shortLabel)));
+    const {diseaseSelect, modelValue, shortlistValue} = domRefs;
+    renderTabs(st);
     if (loadedData && diseaseSelect.options.length <= 1) {
       diseaseSelect.append(...loadedData.allDiseases.map((d) => el("option", {value: d}, d)));
     }
-    diseaseSelect.value = st.selectedDisease || "";
+    // Views can set a source-specific spelling ("Ewing's Sarcoma"); show the listed equivalent.
+    const listed = loadedData?.allDiseases || [];
+    const wanted = st.selectedDisease || "";
+    const key = (name) => CME.data.normalizeDisease(name).replace(/\bewings\b/g, "ewing").replace(/ cancer$/, "");
+    const shown = listed.includes(wanted) ? wanted : (listed.find((d) => key(d) === key(wanted)) || wanted);
+    diseaseSelect.value = shown;
+    if (loadedData && diseaseSelect.value !== shown) {
+      diseaseSelect.append(el("option", {value: shown}, shown));
+      diseaseSelect.value = shown;
+    }
     const activeModel = loadedData?.audit?.models?.find((m) => m.id === st.selectedModelId);
-    modelLine.textContent = activeModel
-      ? `Selected model: ${activeModel.name} (${activeModel.id})`
-      : `Selected model: ${st.selectedModelId}`;
-    shortlistLine.textContent = `Shortlisted models: ${st.shortlist.length}`;
+    const modelText = activeModel ? `${activeModel.name} · ${activeModel.id}` : st.selectedModelId || "None";
+    modelValue.textContent = modelText;
+    modelValue.setAttribute("title", modelText);
+    const count = st.shortlist.length;
+    shortlistValue.textContent = `${count} ${count === 1 ? "model" : "models"}`;
+    const activeProto = CME.getPrototype(st.activePrototype);
+    if (activeProto && typeof document !== "undefined") document.title = `${activeProto.shortLabel} · ${APP_NAME}`;
   }
 
   function renderStage(forceRebuild = false, prev = null) {
@@ -97,19 +127,51 @@
       }
       return;
     }
+    const switchedView = Boolean(mountedPrototype) && mountedPrototype !== st.activePrototype;
     mountedPrototype = st.activePrototype;
     unmountAll();
     domRefs.stage.replaceChildren(renderPrototype(CME.getPrototype(st.activePrototype), loadedData));
+    // A new view starts at its heading, not at the previous view's scroll offset.
+    if (switchedView && typeof window !== "undefined" && typeof window.scrollTo === "function") window.scrollTo(0, 0);
+  }
+
+  // The registry reads the URL hash only at startup; keep following it when it is edited or a link is followed later.
+  function applyHash() {
+    const raw = location.hash.slice(1);
+    const cur = CME.state.get();
+    const patch = {};
+    if (raw.includes("=")) {
+      const params = new URLSearchParams(raw);
+      if (CME.getPrototype(params.get("proto"))) patch.activePrototype = params.get("proto");
+      patch.selectedDisease = params.get("disease") || "";
+      if (params.get("model")) patch.selectedModelId = params.get("model");
+    } else if (CME.getPrototype(raw)) {
+      patch.activePrototype = raw;
+    }
+    for (const key of Object.keys(patch)) if (patch[key] === cur[key]) delete patch[key];
+    if (Object.keys(patch).length) CME.state.set(patch);
   }
 
   function buildShell(root) {
-    const tabsHost = el("nav", {className: "cme-proto-tabs", "aria-label": "Research workspaces"});
+    const tabsHost = el("nav", {className: "cme-proto-tabs", "aria-label": "Views"});
     const diseaseSelect = el("select", {
       "aria-label": "Cancer focus",
       onChange: (ev) => CME.state.set({selectedDisease: ev.target.value}),
     }, el("option", {value: ""}, "All cancer types"));
-    const modelLine = el("div", {className: "cme-context-line"});
-    const shortlistLine = el("div", {className: "cme-context-line"});
+    const modelValue = el("dd", {className: "cme-context-value"});
+    const shortlistValue = el("dd", {className: "cme-context-value"});
+    const stageStatus = el("div", {className: "cme-stage-status", role: "status"}, "Loading research data…");
+    const stage = el("div", {id: "cme-workbench-stage"});
+    const main = el("main", {className: "cme-workbench-main", id: "main-content", tabindex: "-1"}, stageStatus, stage);
+    const skipLink = el("a", {
+      className: "cme-skip-link",
+      href: "#main-content",
+      // Focus the content directly; following the href would overwrite the view hash.
+      onClick: (ev) => {
+        ev.preventDefault();
+        main.focus();
+      },
+    }, "Skip to main content");
     const sidebar = el("aside", {className: "cme-sidebar"},
       el("div", {className: "cme-brand-wrap"},
         el("span", {className: "cme-logo", "aria-hidden": "true"}, el("i"), el("i"), el("i"), el("i")),
@@ -118,19 +180,28 @@
           el("div", {className: "cme-brand-sub"}, "Research Workspace")
         )
       ),
-      el("div", {className: "cme-nav-group"}, el("div", {className: "cme-nav-label"}, "Workspace"), tabsHost),
+      el("div", {className: "cme-nav-group"}, el("div", {className: "cme-nav-label", "aria-hidden": "true"}, "Views"), tabsHost),
       el("div", {className: "cme-sidebar-context"},
         el("label", {className: "cme-context-field"}, "Cancer focus", diseaseSelect),
-        el("div", {className: "cme-context-meta"}, modelLine, shortlistLine)
+        el("dl", {className: "cme-context-meta"},
+          el("div", {className: "cme-context-line"}, el("dt", null, "Selected model"), modelValue),
+          el("div", {className: "cme-context-line"}, el("dt", null, "Shortlist"), shortlistValue)
+        )
       )
     );
-    const stageStatus = el("p", {className: "cme-stage-status", role: "status"}, "Loading research datasets…");
-    const stage = el("div", {id: "cme-workbench-stage"});
-    root.replaceChildren(el("div", {className: "cme-app-layout"},
-      sidebar,
-      el("main", {className: "cme-workbench-main", id: "main-content"}, stageStatus, stage)
+    root.replaceChildren(skipLink, el("div", {className: "cme-app-layout"}, sidebar, main));
+    domRefs = {tabsHost, diseaseSelect, modelValue, shortlistValue, stageStatus, stage};
+    renderHeader(CME.state.get());
+  }
+
+  function showLoadError(err, retry) {
+    domRefs.stageStatus.replaceChildren(el("div", {className: "cme-fault-card cme-load-error"},
+      el("strong", null, "The research data could not be loaded."),
+      el("p", {className: "cme-fault-msg"}, `Details: ${err?.message || err}`),
+      el("div", {className: "cme-fault-actions"},
+        el("button", {type: "button", className: "cme-btn cme-btn-secondary", onClick: retry}, "Retry")
+      )
     ));
-    domRefs = {tabsHost, diseaseSelect, modelLine, shortlistLine, stageStatus, stage};
   }
 
   async function boot(rootEl) {
@@ -138,15 +209,23 @@
     if (!root) return null;
     if (!booted) {
       buildShell(root);
-      CME.state.subscribe((_st, prev) => renderStage(false, prev));
+      CME.state.subscribe((st, prev) => {
+        // Before the data arrives only the sidebar can follow the state.
+        if (loadedData) renderStage(false, prev);
+        else renderHeader(st);
+      });
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+        window.addEventListener("hashchange", applyHash);
+      }
       booted = true;
     }
     try {
+      domRefs.stageStatus.textContent = "Loading research data…";
       loadedData = await CME.data.loadAll();
       domRefs.stageStatus.textContent = "";
       renderStage(true);
     } catch (err) {
-      domRefs.stageStatus.textContent = `Could not initialize workbench: ${err?.message || err}`;
+      showLoadError(err, () => boot(root));
     }
     return {data: loadedData};
   }

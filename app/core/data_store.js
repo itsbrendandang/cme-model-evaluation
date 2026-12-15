@@ -332,11 +332,20 @@
       const embedding = buildEmbedding(embeddingText, new Set(audit.models.map((m) => m.id)));
       const references = buildReferences(referencesText);
 
-      const diseaseSet = new Set();
-      for (const m of audit.models) if (m.disease) diseaseSet.add(m.disease);
-      for (const r of screening.rows) if (r.cancerType) diseaseSet.add(r.cancerType);
-      for (const r of metastasis.rows) if (r.cancerType) diseaseSet.add(r.cancerType);
-      const allDiseases = Array.from(diseaseSet).sort((a, b) => a.localeCompare(b));
+      // The three sources spell some cancers differently ("Ewing Sarcoma" / "Ewing's Sarcoma",
+      // "Rhabdoid" / "Rhabdoid Cancer"). List each once, preferring the roster's spelling.
+      const diseaseByKey = new Map();
+      const diseaseKey = (name) => normalizeDisease(name).replace(/\bewings\b/g, "ewing").replace(/ cancer$/, "");
+      for (const m of audit.models) {
+        if (!m.disease) continue;
+        const key = diseaseKey(m.disease);
+        const seen = diseaseByKey.get(key);
+        if (!seen || m.disease.length > seen.length) diseaseByKey.set(key, m.disease);
+      }
+      for (const r of [...screening.rows, ...metastasis.rows]) {
+        if (r.cancerType && !diseaseByKey.has(diseaseKey(r.cancerType))) diseaseByKey.set(diseaseKey(r.cancerType), r.cancerType);
+      }
+      const allDiseases = Array.from(diseaseByKey.values()).sort((a, b) => a.localeCompare(b));
 
       const elapsed = (typeof performance !== "undefined" && performance.now ? performance.now() : Date.now()) - t0;
       const totalRows =

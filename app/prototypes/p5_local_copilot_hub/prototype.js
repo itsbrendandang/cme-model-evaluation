@@ -9,14 +9,14 @@
   CME.registerPrototype({
     id: "p5_local_copilot_hub",
     shortLabel: "Ask & Overview",
-    name: "Cancer Model Evaluation",
-    tagline: "Query local cancer model evidence and trace it to the source.",
+    name: "Ask & Overview",
+    tagline: "Ask a question about patient-derived cancer models. Every answer is built from the open datasets bundled with this page and links back to its source.",
     layout: "stacked",
     evidenceDisclaimer:
-      "100% local deterministic synthesis (External network calls: 0). Verified catalog & cohort facts, GDSC2 v8.5 in-silico predictions (not clinical advice), and known cohort evidence gaps are strictly separated.",
+      "Answers are assembled in your browser from the bundled open datasets; nothing is sent over the network. Measured facts, computer predictions and known gaps are kept apart. Drug-sensitivity scores are predictions from a model trained on GDSC2 (release 8.5) cell-line data. They are not laboratory results for these models and not treatment advice.",
     slots: [
-      { id: "summary", label: "Platform Snapshot & Bibliography" },
-      { id: "primary", label: "Local Evidence Copilot" },
+      { id: "summary", label: "Data at a glance" },
+      { id: "primary", label: "Ask the data" },
     ],
     defaultFeatures: [
       { slot: "summary", featureId: "p5-tool-trace-inspector" },

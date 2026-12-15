@@ -6,13 +6,16 @@
     throw new Error("window.CME must be initialized before registering p2-oncologist-brief.");
   }
 
+  // Below this predicted score the drug-response model counts a drug as a predicted hit (docs/SCREENING.md).
+  const HIT_THRESHOLD = -1;
+
   const ORGAN_ORDER = [
     {key: "brain", label: "Brain"},
     {key: "lung", label: "Lung"},
     {key: "liver", label: "Liver"},
     {key: "bone", label: "Bone"},
     {key: "kidney", label: "Kidney"},
-    {key: "all5", label: "All 5 organs"},
+    {key: "all5", label: "All five combined"},
   ];
 
   const GENERIC_REF_TOKENS = new Set([
@@ -22,6 +25,16 @@
     "malignant", "non", "squamous", "tract", "gland", "germ",
     "small", "large", "of", "and", "the", "b",
   ]);
+
+  const plural = (n, one, many) => (n === 1 ? one : many);
+  const nameKey = (name) => CME.data.normalizeDisease(name).replace(/\bewings\b/g, "ewing");
+  // A dataset may file this cancer under a differently spelled or broader group; say so rather than relabel it.
+  const groupName = (row, focusDisease) => (nameKey(row.cancerType) === nameKey(focusDisease) ? focusDisease : `"${row.cancerType}"`);
+
+  function joinList(items) {
+    if (items.length <= 1) return items.join("");
+    return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+  }
 
   function matchReferenceRows(refs, focusDisease) {
     const norm = CME.data.normalizeDisease(focusDisease);
@@ -44,15 +57,13 @@
     });
   }
 
-  function formatNumFallback(ui, val, decimals = 2) {
-    if (ui && typeof ui.formatNum === "function") return ui.formatNum(val, decimals);
+  // Plain hyphen-minus so the exported text reads correctly in any editor.
+  function plainNum(val, decimals = 2) {
     const n = Number(val);
-    if (!Number.isFinite(n)) return "—";
-    const s = n.toFixed(decimals);
-    return s.startsWith("-") ? "−" + s.slice(1) : s;
+    return Number.isFinite(n) ? n.toFixed(decimals) : "n/a";
   }
 
-  function buildEvidenceSnapshot(data, focusDisease) {
+  function buildEvidenceSnapshot(data, focusDisease, isExample) {
     const allModels = data.audit?.models || [];
     const matchedPeddep = allModels.filter((m) => data.matchDisease(m.disease, focusDisease));
     const mappedPeddep = matchedPeddep.filter((m) => m.mapped);
@@ -63,7 +74,7 @@
     const matchedMet = data.findDiseaseRow(data.metastasis?.rows || [], focusDisease);
     const matchedScreening = data.findDiseaseRow(data.screening?.rows || [], focusDisease);
     const drugs = data.screening?.drugs || [];
-    const topDrugs = matchedScreening
+    const scoredDrugs = matchedScreening
       ? drugs
           .map((drug, idx) => ({
             drug,
@@ -74,23 +85,16 @@
           .filter((d) => d.score !== null && d.score !== undefined && Number.isFinite(Number(d.score)))
           .map((d) => ({drug: d.drug, score: Number(d.score)}))
           .sort((a, b) => a.score - b.score || a.drug.localeCompare(b.drug))
-          .slice(0, 6)
       : [];
 
-    const culture = data.audit?.culture || {
-      records: 650,
-      uniqueModels: 486,
-      complete: 462,
-      known: 553,
-      unresolved: 97,
-      snapshot: "July 28, 2026",
-    };
-    const culturePct = culture.known ? ((culture.complete / culture.known) * 100).toFixed(1) : "—";
-    const matchingRefs = matchReferenceRows(data.references?.rows || [], focusDisease);
-    const sources = data.audit?.sources || {};
+    const culture = data.audit?.culture || null;
+    const culturePct = culture && culture.known ? ((culture.complete / culture.known) * 100).toFixed(1) : null;
+    const allRefs = data.references?.rows || [];
 
     return {
       focusDisease,
+      isExample,
+      snapshot: data.audit?.snapshot || "",
       allModels,
       matchedPeddep,
       mappedPeddep,
@@ -98,92 +102,108 @@
       listedModels,
       unknownAvailCount,
       matchedMet,
+      metCount: (data.metastasis?.rows || []).length,
       matchedScreening,
-      topDrugs,
+      scrCount: (data.screening?.rows || []).length,
+      drugCount: drugs.length,
+      scoredDrugs,
+      topDrugs: scoredDrugs.slice(0, 6),
+      hitDrugs: scoredDrugs.filter((d) => d.score < HIT_THRESHOLD),
       culture,
       culturePct,
-      matchingRefs,
-      sources,
+      refCount: allRefs.length,
+      matchingRefs: matchReferenceRows(allRefs, focusDisease),
+      sources: data.audit?.sources || {},
     };
   }
 
-  function buildTailoredQuestions(snap, ui) {
+  // Organs tied for the highest share of cell lines counted as spreading.
+  function topOrgans(matchedMet) {
+    const single = ORGAN_ORDER.filter((o) => o.key !== "all5")
+      .map((o) => ({label: o.label.toLowerCase(), pct: matchedMet.pctMet[o.key]}));
+    const best = Math.max(...single.map((o) => o.pct));
+    return {pct: best, labels: single.filter((o) => o.pct === best).map((o) => o.label)};
+  }
+
+  function buildTailoredQuestions(snap) {
     const questions = [];
-    const {focusDisease, matchedPeddep, listedModels, unknownAvailCount, matchedMet, matchedScreening, topDrugs} = snap;
+    const {focusDisease, matchedPeddep, allModels, matchedMet, matchedScreening, hitDrugs, scoredDrugs} = snap;
+
+    questions.push({
+      id: "q-clinical-evidence",
+      defaultChecked: true,
+      text: `Laboratory and computer results cannot show how a treatment works in people. Which treatments for ${focusDisease} have been studied in patients, and what did those studies find? Are there clinical trials I should know about?`,
+    });
 
     if (matchedPeddep.length > 0) {
-      const listedNote = listedModels.length
-        ? ` (including ${listedModels.map((m) => `${m.name} at ${m.repository}`).join(", ")})`
-        : "";
+      const n = matchedPeddep.length;
       questions.push({
         id: "q-peddep-relevance",
         defaultChecked: true,
-        text: `Published PedDep research (Dharia et al. 2021) includes ${matchedPeddep.length} pediatric cell line model(s) for ${focusDisease}${listedNote}. How closely does my tumor's subtype or molecular profile match these laboratory models?`,
+        text: `A 2021 laboratory study (Dharia et al.) tested ${n} ${focusDisease} cell ${plural(n, "line", "lines")}. How similar is my tumor, including its subtype and genetic features, to the cell lines used in research like this?`,
       });
     } else {
       questions.push({
         id: "q-peddep-gap",
         defaultChecked: true,
-        text: `There are 0 cell lines for ${focusDisease} in the 82-model PedDep 2021 pediatric CRISPR dataset. Are there newer disease-specific registries, patient-derived models, or molecular studies relevant to our subtype?`,
+        text: `The laboratory study in this guide (Dharia et al. 2021, ${allModels.length} childhood-cancer cell lines) did not include ${focusDisease}. Is there other laboratory or clinical research that applies to my specific diagnosis?`,
       });
     }
 
     if (matchedMet) {
-      const singleOrgans = ORGAN_ORDER.filter((o) => o.key !== "all5");
-      const topOrgan = singleOrgans
-        .map((o) => ({label: o.label.toLowerCase(), pct: matchedMet.pctMet[o.key], pot: matchedMet.potentials[o.key]}))
-        .sort((a, b) => b.pct - a.pct || b.pot - a.pot)[0];
+      const top = topOrgans(matchedMet);
+      const n = matchedMet.nLines;
+      const finding = top.pct > 0
+        ? `${groupName(matchedMet, focusDisease)} cell lines were most often counted as spreading to the ${joinList(top.labels)} (${top.pct}% of ${n} cell lines${top.labels.length > 1 ? " each" : ""})`
+        : `none of the ${n} ${groupName(matchedMet, focusDisease)} cell lines was counted as spreading to the five organs studied`;
       questions.push({
         id: "q-metmap-monitoring",
         defaultChecked: true,
-        text: `In MetMap 500 mouse studies (${matchedMet.cancerType}, ${matchedMet.nLines} barcoded lines), organ colonization was most frequent in ${topOrgan.label} (${topOrgan.pct}% of lines above −2). Which scans or organ-specific monitoring are most important in my clinical staging?`,
+        text: `In a mouse study (MetMap 500), ${finding}. I understand this describes lab-grown cells in mice, not people. Which parts of the body do you check or monitor for my cancer, and why?`,
       });
     } else {
       questions.push({
         id: "q-metmap-gap",
         defaultChecked: false,
-        text: `No MetMap 500 mouse organ-spread dataset matched ${focusDisease}. Which sites of spread are most important to monitor during staging and follow-up?`,
+        text: `This guide has no mouse study of how ${focusDisease} cells spread. Which parts of the body do you check or monitor for my cancer, and how often?`,
       });
     }
 
-    if (matchedScreening && topDrugs.length > 0) {
-      const drugList = topDrugs
-        .slice(0, 3)
-        .map((d) => `${d.drug} (z = ${formatNumFallback(ui, d.score, 2)})`)
-        .join(", ");
+    if (matchedScreening && hitDrugs.length > 0) {
+      const drugList = joinList(hitDrugs.slice(0, 3).map((d) => d.drug));
       questions.push({
         id: "q-gdsc2-signals",
         defaultChecked: true,
-        text: `In GDSC2 dish-assay computer predictions (${matchedScreening.cancerType}), compounds including ${drugList} had the lowest negative z-scores. Are any pathways or drug classes related to those signals being evaluated in human clinical trials, and what limits translation from cell lines?`,
+        text: `A computer model predicted that ${groupName(matchedScreening, focusDisease)} cell lines may be sensitive to ${drugList} in a lab dish. I understand these are predictions, not treatment recommendations. Are any of these drugs, or drugs that work in a similar way, being studied in clinical trials for my type of cancer?`,
+      });
+    } else if (matchedScreening && scoredDrugs.length > 0) {
+      questions.push({
+        id: "q-gdsc2-no-signal",
+        defaultChecked: false,
+        text: `A computer model in this guide scored ${scoredDrugs.length} drugs for ${groupName(matchedScreening, focusDisease)} cell lines, and none reached its cut-off for a predicted effect. What research or clinical trials are looking for new options for my type of cancer?`,
       });
     } else {
       questions.push({
         id: "q-gdsc2-gap",
         defaultChecked: false,
-        text: `No GDSC2 computational drug-screening row exists for ${focusDisease}. Would tumor genomic or fusion profiling help identify targeted therapies or clinical trials?`,
+        text: `This guide has no computer drug predictions for ${focusDisease}. Would testing my tumor’s genes (molecular or genomic profiling) help identify targeted treatments or clinical trials?`,
       });
     }
 
     questions.push({
-      id: "q-clinical-evidence",
-      defaultChecked: true,
-      text: `Lab cell lines and computer models cannot measure human dosing, toxicity, or immune response. What standard-of-care treatments and clinical trials have clinical outcome data in patients with ${focusDisease}?`,
-    });
-
-    questions.push({
       id: "q-growth-stock-gaps",
       defaultChecked: false,
-      text: matchedPeddep.length > 0
-        ? `${unknownAvailCount} of ${matchedPeddep.length} matched PedDep models lack verified repository stock checks, and all lack per-model growth dates. If tumor banking or patient-derived modeling is discussed, what realistic timeline and success rate should we expect?`
-        : `81 of 82 PedDep models lack verified repository stock checks and per-model growth dates are unlinked to individual lines. If tumor biobanking is considered, what should we expect in practice?`,
+      text: "If storing a sample of my tumor, or growing a laboratory model from it, is an option for me, what would it involve, how long would it take, and how often does it succeed?",
     });
 
     return questions;
   }
 
-  function buildBriefText(snap, selectedQuestions, notesText, ui) {
+  function buildBriefText(snap, selectedQuestions, notesText) {
     const {
       focusDisease,
+      isExample,
+      snapshot,
       allModels,
       matchedPeddep,
       mappedPeddep,
@@ -191,92 +211,120 @@
       listedModels,
       unknownAvailCount,
       matchedMet,
+      metCount,
       matchedScreening,
+      scrCount,
+      drugCount,
+      scoredDrugs,
       topDrugs,
+      hitDrugs,
       culture,
       culturePct,
+      refCount,
       matchingRefs,
       sources,
     } = snap;
 
+    let prepared = "";
+    try {
+      prepared = new Date().toLocaleDateString("en-US", {year: "numeric", month: "long", day: "numeric"});
+    } catch {
+      prepared = "";
+    }
+
     const lines = [];
-    lines.push(`ONCOLOGIST DISCUSSION BRIEF — ${focusDisease.toUpperCase()}`);
-    lines.push("RESEARCH TOOL — NOT MEDICAL ADVICE");
+    lines.push("DISCUSSION BRIEF FOR MY ONCOLOGIST");
+    lines.push(`Cancer type: ${focusDisease}${isExample ? " (EXAMPLE ONLY - no cancer type was chosen)" : ""}`);
+    lines.push(`Prepared${prepared ? ` ${prepared}` : ""} with Cancer Model Evaluation${snapshot ? ` (data snapshot ${snapshot})` : ""}`);
+    lines.push("");
+    lines.push("RESEARCH INFORMATION - NOT MEDICAL ADVICE");
     lines.push(
-      "This brief summarizes published preclinical research datasets (Dharia et al. 2021 / PedDep, MetMap 500, GDSC2 v8.5, and verified culture catalog aggregates). It is designed for patient/family preparation with an oncology team and is NOT medical advice or a treatment recommendation."
+      "This brief summarizes published laboratory research on cancer cell lines and predictions from a computer model. It was prepared by a patient or family member to support a conversation with an oncology team. It does not diagnose, predict an individual outcome, or recommend any treatment."
     );
     lines.push("");
-    lines.push("1. PRECLINICAL EVIDENCE SUMMARY");
-    lines.push(
-      `- PedDep 2021 CRISPR Cell Lines: ${matchedPeddep.length} matching model(s) out of ${allModels.length} total study models (${mappedPeddep.length} mapped to DepMap 26Q1; ${archivalPeddep.length} archival 20Q1).`
-    );
-    if (matchedPeddep.length > 0) {
-      const sampleNames = matchedPeddep.slice(0, 6).map((m) => `${m.name} (${m.id})`).join(", ");
-      lines.push(`  Models: ${sampleNames}${matchedPeddep.length > 6 ? `, +${matchedPeddep.length - 6} more` : ""}.`);
-      const listedText = listedModels.length
-        ? listedModels.map((m) => `${m.name} listed at ${m.repository} (checked ${m.repositoryChecked}; live stock unverified)`).join("; ")
-        : "None catalog-listed yet";
-      lines.push(`  Repository verification: ${unknownAvailCount}/${matchedPeddep.length} availability "unknown". ${listedText}.`);
-    } else {
-      lines.push(`  Repository verification: 0 models in PedDep for ${focusDisease} (across full 82-model cohort: 81 unknown, 1 listed: TC-71 at DSMZ ACC 516).`);
-    }
 
-    if (matchedMet) {
-      const organStr = ORGAN_ORDER
-        .map((o) => `${o.label}: ${formatNumFallback(ui, matchedMet.potentials[o.key], 2)} (${matchedMet.pctMet[o.key]}% > −2)`)
-        .join(" | ");
-      lines.push(`- MetMap 500 Mouse Organ Spread (${matchedMet.cancerType}, ${matchedMet.nLines} barcoded cell lines):`);
-      lines.push(`  ${organStr}`);
-      lines.push("  Note: Higher % of lines and log10 potential closer to 0 indicate stronger mouse organ colonization.");
-    } else {
-      lines.push(`- MetMap 500 Mouse Organ Spread: No matching cancer-type row found for ${focusDisease}.`);
-    }
-
-    if (matchedScreening && topDrugs.length > 0) {
-      const drugStr = topDrugs
-        .map((d, idx) => `#${idx + 1} ${d.drug} (z = ${formatNumFallback(ui, d.score, 2)})`)
-        .join(", ");
-      lines.push(`- GDSC2 Virtual Drug Screening (${matchedScreening.cancerType}, top ${topDrugs.length} lowest z-scores):`);
-      lines.push(`  ${drugStr}`);
-      lines.push("  Note: Negative z means stronger cell-killing signal in dish assays — computer prediction from GDSC2, not a clinical recommendation.");
-    } else {
-      lines.push(`- GDSC2 Virtual Drug Screening: No matching cancer-type row found for ${focusDisease}.`);
-    }
-
-    lines.push("- What Is Still Unknown:");
-    lines.push(`  * Per-model growth dates are "unknown" for all ${allModels.length}/${allModels.length} PedDep models; catalog aggregate ${culture.complete}/${culture.known} (${culturePct}%) across ${culture.records} records (snapshot ${culture.snapshot}) has no per-model links.`);
-    lines.push("  * Patient clinical responses, safe human dosing, toxicity, and immune effects cannot be determined from these datasets.");
-    lines.push("");
-
-    lines.push("2. QUESTIONS FOR YOUR ONCOLOGIST");
+    lines.push("1. QUESTIONS I WOULD LIKE TO ASK");
     if (selectedQuestions.length > 0) {
       selectedQuestions.forEach((q, idx) => {
         lines.push(`${idx + 1}. ${q.text}`);
       });
     } else {
-      lines.push("(No checklist questions selected.)");
+      lines.push("(No questions selected.)");
     }
     lines.push("");
 
-    lines.push("3. PERSONAL NOTES & OBSERVATIONS");
-    lines.push(notesText && notesText.trim() ? notesText.trim() : "(No custom notes added.)");
+    lines.push("2. MY NOTES");
+    lines.push(notesText && notesText.trim() ? notesText.trim() : "(No notes added.)");
     lines.push("");
 
-    lines.push("4. CITATIONS, DOIs & PRIMARY SOURCES");
-    lines.push(`- Primary PedDep Study: Dharia et al. (2021), Nature Genetics — ${sources.study?.url || "https://pmc.ncbi.nlm.nih.gov/articles/PMC8049517/"}`);
-    if (matchingRefs.length > 0) {
-      lines.push(`- Matching PedDep References (${matchingRefs.length} matching "${focusDisease}"):`);
-      for (const ref of matchingRefs) {
-        lines.push(`  [#${ref.number} | PMC ${ref.pmc}] ${ref.citation} — ${ref.url}`);
-      }
+    lines.push("3. WHAT THE RESEARCH DATA SHOWS (for reference)");
+    lines.push("");
+    lines.push("A. Measured in the lab: pediatric CRISPR dependency study (Dharia et al. 2021, \"PedDep\")");
+    if (matchedPeddep.length > 0) {
+      const n = matchedPeddep.length;
+      lines.push(`   ${n} of the study's ${allModels.length} cell lines ${plural(n, "is", "are")} ${focusDisease}. ${mappedPeddep.length} of ${n} ${plural(mappedPeddep.length, "is", "are")} in the DepMap 26Q1 release${archivalPeddep.length ? `; ${archivalPeddep.length} (${archivalPeddep.map((m) => m.name).join(", ")}) ${plural(archivalPeddep.length, "appears", "appear")} only in the study's 20Q1 table` : ""}.`);
+      lines.push(`   Cell lines (DepMap ID): ${matchedPeddep.map((m) => `${m.name} (${m.id})`).join(", ")}.`);
+      const listedText = listedModels.length
+        ? ` ${listedModels.map((m) => `${m.name} is listed at ${m.repository} (checked ${m.repositoryChecked}; current stock not confirmed)`).join("; ")}.`
+        : "";
+      lines.push(`   Cell bank supply: not checked for ${unknownAvailCount} of ${n}.${listedText}`);
     } else {
-      lines.push(`- Matching PedDep References: 0 citation titles matched specific keywords for "${focusDisease}" across the 77-reference bibliography.`);
+      lines.push(`   None of the study's ${allModels.length} cell lines is ${focusDisease}.`);
     }
-    for (const key of ["cohort", "embedding", "culture", "repository", "identity"]) {
+    lines.push("");
+
+    lines.push("B. Measured in mice: MetMap 500 organ spread (Jin et al. 2020)");
+    if (matchedMet) {
+      lines.push(`   ${matchedMet.nLines} ${groupName(matchedMet, focusDisease)} cell ${plural(matchedMet.nLines, "line", "lines")}. Share of cell lines with metastatic potential above -2 (mean log10 potential in brackets):`);
+      for (const o of ORGAN_ORDER) {
+        lines.push(`   - ${o.label}: ${matchedMet.pctMet[o.key]}% (${plainNum(matchedMet.potentials[o.key])})`);
+      }
+      lines.push("   Scale: about -4 = not detected; above -2 = counted as metastatic in mice. Not a prediction of spread in patients.");
+    } else {
+      lines.push(`   ${focusDisease} is not among the ${metCount} cancer types in this dataset.`);
+    }
+    lines.push("");
+
+    lines.push("C. Computer prediction: drug sensitivity model trained on GDSC2 release 8.5");
+    if (matchedScreening && topDrugs.length > 0) {
+      lines.push(`   ${scoredDrugs.length} drugs scored for ${groupName(matchedScreening, focusDisease)} cell lines; ${hitDrugs.length} of ${scoredDrugs.length} below the model's cut-off of -1. ${topDrugs.length} lowest predicted mean z-scores:`);
+      topDrugs.forEach((d, idx) => {
+        lines.push(`   ${idx + 1}. ${d.drug}: z = ${plainNum(d.score)}`);
+      });
+      lines.push("   Scale: z-score of predicted ln IC50; negative = more sensitive than a typical cell line. Predictions for cells in a dish, not clinical evidence.");
+    } else {
+      lines.push(`   ${focusDisease} is not among the ${scrCount} cancer types (${drugCount} drugs) in this dataset.`);
+    }
+    lines.push("");
+
+    lines.push("D. Not known from this data");
+    lines.push("   - Response in patients, safe dosing, side effects and immune effects: not measured in any of these datasets.");
+    lines.push(`   - Time to grow: not recorded for any of the ${allModels.length} study cell lines.`);
+    if (culture) {
+      lines.push(`   - Separate catalog of ${culture.records} verified direct-patient lab cultures (snapshot ${culture.snapshot}): ${culture.complete} of ${culture.known} with a final status (${culturePct}%) completed expansion; ${culture.unresolved} unresolved. Verified records only, all cancer types combined, not linked to the cell lines above.`);
+    }
+    lines.push("");
+
+    lines.push("4. SOURCES");
+    lines.push(`- Dharia et al. (2021), Nature Genetics: ${sources.study?.url || "https://pmc.ncbi.nlm.nih.gov/articles/PMC8049517/"}`);
+    lines.push("- MetMap 500: Jin et al. (2020), Nature.");
+    lines.push("- GDSC2 release 8.5 (Genomics of Drug Sensitivity in Cancer, Sanger Institute).");
+    const sourceKeys = listedModels.length
+      ? ["cohort", "embedding", "culture", "repository", "identity"]
+      : ["cohort", "embedding", "culture"];
+    for (const key of sourceKeys) {
       const src = sources[key];
       if (src && src.url) {
-        lines.push(`- ${src.label}: ${src.url}`);
+        lines.push(`- ${String(src.label).replaceAll("·", "-")}: ${src.url}`);
       }
+    }
+    if (matchingRefs.length > 0) {
+      lines.push(`- Papers cited by Dharia et al. that mention ${focusDisease} (${matchingRefs.length} of ${refCount}):`);
+      for (const ref of matchingRefs) {
+        lines.push(`  [${ref.number}] ${ref.citation} ${ref.url}`);
+      }
+    } else {
+      lines.push(`- None of the ${refCount} papers cited by Dharia et al. mentions ${focusDisease} in its citation.`);
     }
 
     return lines.join("\n");
@@ -287,6 +335,63 @@
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "") || "brief";
+  }
+
+  // Clipboard API can be blocked (insecure context, denied permission); fall back to a selection copy.
+  function legacyCopy(text) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.setAttribute("aria-hidden", "true");
+      Object.assign(ta.style, {position: "fixed", top: "0", left: "0", width: "1px", height: "1px", opacity: "0"});
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return Boolean(ok);
+    } catch {
+      return false;
+    }
+  }
+
+  // Print only the brief, not the whole workspace, by handing it to a throwaway frame.
+  function printBrief(title, text) {
+    try {
+      const frame = document.createElement("iframe");
+      frame.setAttribute("aria-hidden", "true");
+      frame.setAttribute("tabindex", "-1");
+      frame.title = "Print version of the discussion brief";
+      Object.assign(frame.style, {position: "fixed", right: "0", bottom: "0", width: "0", height: "0", border: "0", opacity: "0"});
+      frame.dataset.p2PrintFrame = "true";
+      document.body.appendChild(frame);
+      const win = frame.contentWindow;
+      const doc = frame.contentDocument;
+      if (!win || !doc || typeof win.print !== "function") {
+        frame.remove();
+        return false;
+      }
+      doc.title = title;
+      const pre = doc.createElement("pre");
+      pre.textContent = text;
+      Object.assign(pre.style, {
+        margin: "0",
+        whiteSpace: "pre-wrap",
+        overflowWrap: "anywhere",
+        font: "11pt/1.5 -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif",
+        color: "#000",
+      });
+      doc.body.style.margin = "18mm 16mm";
+      doc.body.appendChild(pre);
+      const cleanup = () => frame.remove();
+      win.addEventListener("afterprint", cleanup);
+      setTimeout(cleanup, 120000);
+      win.focus();
+      win.print();
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   CME.registerFeature({
@@ -300,37 +405,34 @@
       let notesText = "";
       const checkedMap = new Map();
       let statusTimer = null;
+      let packetOpen = false;
+      const {el} = ctx.ui;
 
-      const root = ctx.ui.el("section", {className: "cme-p2-brief-root"});
-      const disclaimerEl = ctx.ui.el("div", {
-        className: "cme-p2-disclaimer cme-evidence-notice",
-        role: "note",
-        dataset: {patientDisclaimer: "true"},
-      },
-      ctx.ui.badge("Research tool — not medical advice", "warning"),
-      ctx.ui.el("span", null, "Use this checklist and citation summary to prepare questions for your oncology care team."));
+      const root = el("section", {className: "cme-p2-brief-root"});
+      const titleEl = el("h2", {className: "cme-p2-section-title"});
+      const leadEl = el("p", {className: "cme-p2-section-lead"});
+      const exampleNoteEl = el("div", {className: "cme-p2-example-note", role: "note", hidden: true});
 
-      const focusSummaryEl = ctx.ui.el("p", {className: "cme-p2-brief-focus"});
-      const countBadgeHost = ctx.ui.el("span", {className: "cme-p2-count-host"});
-      const checklistHeader = ctx.ui.el("div", {className: "cme-p2-checklist-head"},
-        ctx.ui.el("h3", {className: "cme-p2-subhead"}, "Questions for Your Oncologist"),
-        countBadgeHost
+      const checklistHeadId = ctx.uid("brief-checklist-head");
+      const countEl = el("span", {className: "cme-p2-count", "aria-live": "polite"});
+      const checklistHeader = el("div", {className: "cme-p2-checklist-head"},
+        el("h3", {className: "cme-p2-subhead", id: checklistHeadId}, "Step 1. Choose your questions"),
+        countEl
       );
-      const checklistEl = ctx.ui.el("div", {className: "cme-p2-checklist"});
+      const checklistEl = el("div", {className: "cme-p2-checklist", role: "group", "aria-labelledby": checklistHeadId});
 
       const notesId = ctx.uid("brief-notes");
-      const notesLabel = ctx.ui.el("label", {htmlFor: notesId, className: "cme-p2-notes-label"},
-        "Your notes, symptoms, or clinic questions to include in the brief"
-      );
-      const notesTextarea = ctx.ui.el("textarea", {
+      const notesHintId = ctx.uid("brief-notes-hint");
+      const notesTextarea = el("textarea", {
         id: notesId,
         className: "cme-p2-notes-textarea",
         rows: 4,
-        placeholder: "Add pathology details, prior treatments, or personal priorities for your clinic visit…",
+        "aria-describedby": notesHintId,
+        placeholder: "For example: test results you have, treatments so far, symptoms, or what matters most to you.",
       });
 
-      const statusEl = ctx.ui.el("p", {className: "cme-p2-brief-status", role: "status"});
-      const packetHost = ctx.ui.el("div", {className: "cme-p2-packet-host"});
+      const statusEl = el("p", {className: "cme-p2-brief-status", role: "status"});
+      const packetHost = el("div", {className: "cme-p2-packet-host"});
 
       let currentSnap = null;
       let currentQuestions = [];
@@ -339,13 +441,13 @@
       const getSelectedQuestions = () =>
         currentQuestions.filter((q) => (checkedMap.has(q.id) ? checkedMap.get(q.id) : q.defaultChecked));
 
+      const currentBriefText = () => buildBriefText(currentSnap, getSelectedQuestions(), notesText);
+
       const refreshPreviewAndCount = () => {
         const selected = getSelectedQuestions();
-        countBadgeHost.replaceChildren(
-          currentCtx.ui.badge(`${selected.length} of ${currentQuestions.length} selected`, "info")
-        );
+        countEl.textContent = `${selected.length} of ${currentQuestions.length} selected`;
         if (previewPreEl && currentSnap) {
-          previewPreEl.textContent = buildBriefText(currentSnap, selected, notesText, currentCtx.ui);
+          previewPreEl.textContent = currentBriefText();
         }
       };
 
@@ -355,7 +457,7 @@
         statusTimer = setTimeout(() => {
           statusEl.textContent = "";
           statusTimer = null;
-        }, 4000);
+        }, 6000);
       };
 
       notesTextarea.addEventListener("input", (ev) => {
@@ -363,30 +465,50 @@
         refreshPreviewAndCount();
       });
 
-      const downloadBtn = ctx.ui.el("button", {
+      const downloadBtn = el("button", {
         type: "button",
         className: "cme-btn cme-btn-primary",
         onClick: () => {
           if (!currentSnap) return;
-          const text = buildBriefText(currentSnap, getSelectedQuestions(), notesText, currentCtx.ui);
           const filename = `oncologist-brief-${slugifyDisease(currentSnap.focusDisease)}.txt`;
-          const ok = currentCtx.ui.downloadText(filename, text, "text/plain;charset=utf-8");
-          setTransientStatus(ok ? `Downloaded ${filename}.` : "Download unavailable in this browser context.");
+          const ok = currentCtx.ui.downloadText(filename, currentBriefText(), "text/plain;charset=utf-8");
+          setTransientStatus(ok ? `Downloaded ${filename}. Check your downloads folder.` : "Download is not available in this browser. Try Copy instead.");
         },
-      }, "Download Discussion Brief (.txt)");
+      }, "Download brief (.txt)");
 
-      const copyBtn = ctx.ui.el("button", {
+      const copyBtn = el("button", {
         type: "button",
         className: "cme-btn cme-btn-secondary",
         onClick: async () => {
           if (!currentSnap) return;
-          const text = buildBriefText(currentSnap, getSelectedQuestions(), notesText, currentCtx.ui);
-          const ok = await currentCtx.ui.copyText(text);
-          setTransientStatus(ok ? "Discussion brief copied to clipboard." : "Clipboard access unavailable; use Download Discussion Brief (.txt).");
+          const text = currentBriefText();
+          const ok = (await currentCtx.ui.copyText(text)) || legacyCopy(text);
+          setTransientStatus(ok
+            ? "Copied. You can now paste the brief into an email, a message or a document."
+            : "Copying is blocked in this browser. Use Download instead, or open the preview below and select the text.");
         },
-      }, "Copy Brief");
+      }, "Copy brief");
 
-      const actionsEl = ctx.ui.el("div", {className: "cme-p2-brief-actions"}, downloadBtn, copyBtn);
+      const printBtn = el("button", {
+        type: "button",
+        className: "cme-btn cme-btn-secondary",
+        onClick: () => {
+          if (!currentSnap) return;
+          const ok = printBrief(`Discussion brief: ${currentSnap.focusDisease}`, currentBriefText());
+          setTransientStatus(ok
+            ? "Print dialog opened. Only the brief is printed, not this page."
+            : "Printing is not available here. Use Download and print the file instead.");
+        },
+      }, "Print brief");
+
+      const actionsEl = el("div", {className: "cme-p2-brief-actions"}, downloadBtn, copyBtn, printBtn);
+
+      const focusDiagnosisSelect = () => {
+        const select = root.closest?.(".cme-proto-shell")?.querySelector?.(".cme-p2-diagnosis-select");
+        if (!select) return;
+        select.scrollIntoView?.({block: "center"});
+        select.focus?.();
+      };
 
       const render = (nextCtx) => {
         currentCtx = nextCtx;
@@ -395,8 +517,9 @@
           ? nextCtx.state.get().selectedDisease
           : "") || "";
         const focusDisease = data.resolveFocusDisease(rawSelected);
-        currentSnap = buildEvidenceSnapshot(data, focusDisease);
-        currentQuestions = buildTailoredQuestions(currentSnap, nextCtx.ui);
+        const isExample = !rawSelected;
+        currentSnap = buildEvidenceSnapshot(data, focusDisease, isExample);
+        currentQuestions = buildTailoredQuestions(currentSnap);
 
         for (const q of currentQuestions) {
           if (!checkedMap.has(q.id)) {
@@ -404,14 +527,22 @@
           }
         }
 
-        focusSummaryEl.textContent =
-          `Tailored for ${focusDisease}: ${currentSnap.matchedPeddep.length} PedDep model(s)` +
-          ` · ${currentSnap.matchedMet ? `${currentSnap.matchedMet.nLines} MetMap lines` : "no MetMap row"}` +
-          ` · ${currentSnap.matchedScreening ? `${currentSnap.topDrugs.length} GDSC2 top drug signals` : "no GDSC2 row"}.`;
+        const {link} = nextCtx.ui;
+
+        titleEl.textContent = `A brief to take to your oncologist: ${focusDisease}${isExample ? " (example)" : ""}`;
+        leadEl.textContent = "Pick the questions you want to ask, add your own notes, then download, copy or print a short brief. It includes a short summary of the research above for your oncologist, with sources.";
+
+        exampleNoteEl.hidden = !isExample;
+        exampleNoteEl.replaceChildren(...(isExample
+          ? [
+              el("span", null, `This brief is written for the example cancer, ${focusDisease}. Choose your own cancer type first so the questions and summary fit your diagnosis.`),
+              el("button", {type: "button", className: "cme-btn cme-btn-secondary", onClick: focusDiagnosisSelect}, "Choose a cancer type"),
+            ]
+          : []));
 
         checklistEl.replaceChildren(...currentQuestions.map((q) => {
           const isChecked = checkedMap.has(q.id) ? checkedMap.get(q.id) : q.defaultChecked;
-          const cb = nextCtx.ui.el("input", {
+          const cb = el("input", {
             type: "checkbox",
             id: nextCtx.uid(`question-${q.id}`),
             className: "cme-p2-question-checkbox",
@@ -421,9 +552,9 @@
               refreshPreviewAndCount();
             },
           });
-          return nextCtx.ui.el("label", {className: "cme-p2-question-label"},
+          return el("label", {className: "cme-p2-question-label"},
             cb,
-            nextCtx.ui.el("span", {className: "cme-p2-question-text"}, q.text)
+            el("span", {className: "cme-p2-question-text"}, q.text)
           );
         }));
 
@@ -431,68 +562,78 @@
           notesTextarea.value = notesText;
         }
 
-        const {el, link, badge} = nextCtx.ui;
-
         const refsList = currentSnap.matchingRefs.length
           ? el("ul", {className: "cme-p2-packet-refs"},
-              ...currentSnap.matchingRefs.map((ref) =>
-                el("li", null,
-                  el("strong", null, `#${ref.number} (PMC ${ref.pmc})`),
-                  ": ",
-                  ref.citation,
-                  " ",
-                  ref.url ? link("DOI ↗", ref.url) : null
-                )
-              )
+              ...currentSnap.matchingRefs.map((ref) => {
+                const a = ref.url ? link("Open paper", ref.url) : null;
+                if (a) a.setAttribute("aria-label", `Open paper for reference ${ref.number} (opens in a new tab)`);
+                return el("li", null, el("strong", null, `[${ref.number}] `), ref.citation, " ", a);
+              })
             )
           : el("p", {className: "cme-p2-empty-note"},
-              `No individual reference titles in Dharia et al. 2021 matched "${focusDisease}". Primary study and catalog source links are included below.`
+              `None of the ${currentSnap.refCount} papers cited by the study mentions ${focusDisease} in its citation. The main sources are listed below.`
             );
 
+        const sourceKeys = currentSnap.listedModels.length
+          ? ["study", "cohort", "embedding", "culture", "repository", "identity"]
+          : ["study", "cohort", "embedding", "culture"];
         const sourceLinks = el("ul", {className: "cme-p2-packet-sources"},
-          ...["study", "cohort", "embedding", "culture", "repository", "identity"]
+          ...sourceKeys
             .map((k) => currentSnap.sources[k])
             .filter((s) => s && s.url)
-            .map((s) => el("li", null, link(s.label, s.url)))
+            .map((s) => el("li", null, link(s.label, s.url), s.scope ? el("span", {className: "cme-p2-source-scope"}, ` ${s.scope}`) : null)),
+          el("li", null, "MetMap 500: Jin et al. (2020), Nature. ", el("span", {className: "cme-p2-source-scope"}, "Spread of barcoded cancer cell lines to five organs in mice.")),
+          el("li", null, "GDSC2, release 8.5. ", el("span", {className: "cme-p2-source-scope"}, "Public lab drug-testing data used to train the computer model."))
         );
 
-        previewPreEl = el("pre", {className: "cme-p2-brief-preview"});
+        previewPreEl = el("pre", {className: "cme-p2-brief-preview", tabindex: "0", "aria-label": "Brief text preview"});
         const packetContent = el("div", {className: "cme-p2-packet-content"},
           el("div", {className: "cme-p2-packet-block"},
-            el("div", {className: "cme-p2-packet-head"},
-              el("h4", {className: "cme-p2-subhead"}, `Citations & Source Links for ${focusDisease}`),
-              badge(`${currentSnap.matchingRefs.length} disease match${currentSnap.matchingRefs.length === 1 ? "" : "es"}`, currentSnap.matchingRefs.length ? "verified" : "info")
-            ),
-            refsList,
-            el("h5", {className: "cme-p2-subhead-sm"}, "Primary Datasets & Catalog Sources"),
-            sourceLinks
+            el("h4", {className: "cme-p2-subhead-sm"}, "Exactly what will be downloaded, copied or printed"),
+            previewPreEl
           ),
           el("div", {className: "cme-p2-packet-block"},
-            el("h4", {className: "cme-p2-subhead"}, "Brief Preview (.txt export)"),
-            previewPreEl
+            el("h4", {className: "cme-p2-subhead-sm"},
+              `Papers that mention ${focusDisease} (${currentSnap.matchingRefs.length} of ${currentSnap.refCount} cited by the study)`
+            ),
+            refsList,
+            el("h4", {className: "cme-p2-subhead-sm"}, "Where the data comes from"),
+            sourceLinks
           )
         );
 
         packetHost.replaceChildren(
-          el("details", {className: "cme-p2-packet-details"},
-            el("summary", {className: "cme-p2-packet-summary"},
-              `Preview Brief Text & Matching Citations (${currentSnap.matchingRefs.length} matching DOIs)`
-            ),
-            packetContent
-          )
+          el("details", {
+            className: "cme-p2-packet-details",
+            open: packetOpen,
+            onToggle: (event) => {
+              packetOpen = Boolean(event.target.open);
+            },
+          },
+          el("summary", {className: "cme-p2-packet-summary"}, "Preview the brief and its sources"),
+          packetContent)
         );
 
         refreshPreviewAndCount();
       };
 
       root.append(
-        disclaimerEl,
-        focusSummaryEl,
+        el("header", {className: "cme-p2-section-head"}, titleEl, leadEl),
+        exampleNoteEl,
         checklistHeader,
         checklistEl,
-        ctx.ui.el("div", {className: "cme-p2-notes-group"}, notesLabel, notesTextarea),
-        actionsEl,
-        statusEl,
+        el("div", {className: "cme-p2-notes-group"},
+          el("label", {htmlFor: notesId, className: "cme-p2-subhead cme-p2-notes-label"}, "Step 2. Add your own notes (optional)"),
+          el("p", {className: "cme-p2-notes-hint", id: notesHintId},
+            "Notes stay in this browser tab and are only added to the brief you export. They are not saved or sent anywhere."
+          ),
+          notesTextarea
+        ),
+        el("div", {className: "cme-p2-export-group"},
+          el("h3", {className: "cme-p2-subhead"}, "Step 3. Take it with you"),
+          actionsEl,
+          statusEl
+        ),
         packetHost
       );
       container.replaceChildren(root);
@@ -501,6 +642,11 @@
 
       return {
         update(nextCtx) {
+          // Only the cancer focus changes what this module shows.
+          if (Array.isArray(nextCtx.changed) && !nextCtx.changed.includes("selectedDisease")) {
+            currentCtx = nextCtx;
+            return;
+          }
           render(nextCtx);
         },
         unmount() {

@@ -61,7 +61,7 @@
   function formatNum(value, decimals = 2) {
     const num = Number(value);
     if (value === null || value === undefined || value === "" || !Number.isFinite(num)) return "—";
-    const fixed = num.toFixed(decimals);
+    const fixed = num.toFixed(decimals).replace(/^-(0(?:\.0+)?)$/, "$1");
     return fixed.startsWith("-") ? "−" + fixed.slice(1) : fixed;
   }
 
@@ -210,11 +210,11 @@
       dataset: {qcFaultBoundary: "true", featureId},
     },
     el("div", {className: "cme-fault-head"},
-      badge("Module isolated", "warning"),
+      badge("Section unavailable", "warning"),
       el("strong", null, featDef ? featDef.title : featureId)
     ),
     el("p", {className: "cme-fault-msg"},
-      "This module hit an error and was isolated so the rest of the page keeps working: ",
+      "This section could not be displayed. The rest of the page still works. Details: ",
       error?.message || String(error)),
     el("div", {className: "cme-fault-actions"},
       el("button", {type: "button", className: "cme-btn cme-btn-secondary", onClick: retryFn}, "Retry")
