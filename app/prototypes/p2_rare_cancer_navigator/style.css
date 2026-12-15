@@ -84,28 +84,28 @@
    Feature 1: p2-diagnosis-summary
    ========================================================================== */
 .cme-feat-p2-diagnosis-summary,
-.cme-feat-p2-diagnosis-summary .cme-p2-summary-root {
+.proto-p2_rare_cancer_navigator .cme-p2-summary-root {
   display: grid;
   gap: 18px;
   color: #111827;
   font-family: var(--sans);
 }
 
-.cme-feat-p2-diagnosis-summary h2,
-.cme-feat-p2-diagnosis-summary h3 {
+.proto-p2_rare_cancer_navigator h2,
+.proto-p2_rare_cancer_navigator h3 {
   margin: 0;
   color: #111827;
   line-height: 1.3;
   letter-spacing: -0.015em;
 }
 
-.cme-feat-p2-diagnosis-summary p {
+.proto-p2_rare_cancer_navigator p {
   margin: 0;
   line-height: 1.55;
 }
 
 .cme-feat-p2-diagnosis-summary .cme-p2-disclaimer,
-.cme-feat-p2-diagnosis-summary [data-patient-disclaimer="true"] {
+.proto-p2_rare_cancer_navigator [data-patient-disclaimer="true"] {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -120,12 +120,10 @@
   line-height: 1.5;
 }
 
-.cme-feat-p2-diagnosis-summary .cme-p2-disclaimer-text {
+.proto-p2_rare_cancer_navigator .cme-p2-disclaimer-text {
   flex: 1 1 260px;
 }
-
-.cme-feat-p2-diagnosis-summary .cme-p2-picker-row,
-.cme-feat-p2-diagnosis-summary .cme-p2-summary-controls {
+.proto-p2_rare_cancer_navigator .cme-p2-summary-controls {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -137,15 +135,13 @@
   border-radius: 10px;
 }
 
-.cme-feat-p2-diagnosis-summary .cme-p2-select-group {
+.proto-p2_rare_cancer_navigator .cme-p2-select-group {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
-
-.cme-feat-p2-diagnosis-summary .cme-p2-picker-row label,
-.cme-feat-p2-diagnosis-summary .cme-p2-select-label {
+.proto-p2_rare_cancer_navigator .cme-p2-select-label {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -154,9 +150,7 @@
   font-weight: 600;
   color: #111827;
 }
-
-.cme-feat-p2-diagnosis-summary .cme-p2-picker-row select,
-.cme-feat-p2-diagnosis-summary .cme-p2-diagnosis-select {
+.proto-p2_rare_cancer_navigator .cme-p2-diagnosis-select {
   min-height: 36px;
   min-width: 220px;
   max-width: 100%;
@@ -169,14 +163,11 @@
   font-weight: 500;
 }
 
-.cme-feat-p2-diagnosis-summary .cme-p2-focus-note {
+.proto-p2_rare_cancer_navigator .cme-p2-focus-note {
   font-size: 12.5px;
   color: #6B7280;
 }
-
-/* Clean 4-Column Hairline Metric Strip */
-.cme-feat-p2-diagnosis-summary .cme-p2-kpi-grid,
-.cme-feat-p2-diagnosis-summary .cme-p2-summary-grid {
+.proto-p2_rare_cancer_navigator .cme-p2-summary-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
@@ -185,9 +176,7 @@
   border-radius: 12px;
   overflow: hidden;
 }
-
-.cme-feat-p2-diagnosis-summary .cme-p2-kpi-card,
-.cme-feat-p2-diagnosis-summary .cme-p2-summary-card {
+.proto-p2_rare_cancer_navigator .cme-p2-summary-card {
   background: #FFFFFF;
   border: 0;
   border-radius: 0;
@@ -198,16 +187,14 @@
   min-width: 0;
 }
 
-.cme-feat-p2-diagnosis-summary .cme-p2-summary-card-head {
+.proto-p2_rare_cancer_navigator .cme-p2-summary-card-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
 }
-
-.cme-feat-p2-diagnosis-summary .cme-p2-kpi-label,
-.cme-feat-p2-diagnosis-summary .cme-p2-summary-card-title {
+.proto-p2_rare_cancer_navigator .cme-p2-summary-card-title {
   font-family: var(--sans);
   font-size: 12px;
   font-weight: 600;
@@ -215,9 +202,7 @@
   letter-spacing: 0;
   line-height: 1.35;
 }
-
-.cme-feat-p2-diagnosis-summary .cme-p2-kpi-value,
-.cme-feat-p2-diagnosis-summary .cme-p2-summary-card-value {
+.proto-p2_rare_cancer_navigator .cme-p2-summary-card-value {
   font-size: 20px;
   font-weight: 600;
   line-height: 1.2;
@@ -225,15 +210,13 @@
   color: #111827;
   font-variant-numeric: tabular-nums;
 }
-
-.cme-feat-p2-diagnosis-summary .cme-p2-kpi-note,
-.cme-feat-p2-diagnosis-summary .cme-p2-summary-card-note {
+.proto-p2_rare_cancer_navigator .cme-p2-summary-card-note {
   font-size: 12.5px;
   line-height: 1.5;
   color: #4B5563;
 }
 
-.cme-feat-p2-diagnosis-summary .cme-p2-summary-card-meta {
+.proto-p2_rare_cancer_navigator .cme-p2-summary-card-meta {
   margin-top: auto;
   font-size: 11.5px;
   line-height: 1.45;
@@ -242,56 +225,45 @@
   border-top: 1px solid #F1F3F5;
   font-variant-numeric: tabular-nums;
 }
-
-.cme-feat-p2-diagnosis-summary[data-variant="concise-summary"] .cme-p2-kpi-card,
-.cme-feat-p2-diagnosis-summary[data-variant="clinical-concise"] .cme-p2-summary-card {
+.proto-p2_rare_cancer_navigator[data-variant="clinical-concise"] .cme-p2-summary-card {
   padding: 12px 14px;
   gap: 6px;
 }
 
-.cme-feat-p2-diagnosis-summary[data-variant="clinical-concise"] .cme-p2-summary-card-value {
+.proto-p2_rare_cancer_navigator[data-variant="clinical-concise"] .cme-p2-summary-card-value {
   font-size: 18px;
 }
-
-.cme-feat-p2-diagnosis-summary .cme-p2-details,
-.cme-feat-p2-diagnosis-summary .cme-p2-explainer-details,
-.cme-feat-p2-diagnosis-summary details {
+.proto-p2_rare_cancer_navigator .cme-p2-explainer-details,
+.proto-p2_rare_cancer_navigator details {
   background: #FFFFFF;
   border: 1px solid #E5E7EB;
   border-radius: 10px;
   padding: 11px 14px;
 }
-
-.cme-feat-p2-diagnosis-summary .cme-p2-details summary,
-.cme-feat-p2-diagnosis-summary .cme-p2-explainer-summary,
-.cme-feat-p2-diagnosis-summary details > summary {
+.proto-p2_rare_cancer_navigator .cme-p2-explainer-summary,
+.proto-p2_rare_cancer_navigator details > summary {
   cursor: pointer;
   font-weight: 600;
   font-size: 13px;
   color: #0066CC;
   list-style-position: inside;
 }
-
-.cme-feat-p2-diagnosis-summary .cme-p2-details[open] summary,
-.cme-feat-p2-diagnosis-summary details[open] > summary {
+.proto-p2_rare_cancer_navigator details[open] > summary {
   margin-bottom: 8px;
 }
 
-.cme-feat-p2-diagnosis-summary .cme-p2-explainer-body {
+.proto-p2_rare_cancer_navigator .cme-p2-explainer-body {
   display: grid;
   gap: 8px;
 }
-
-.cme-feat-p2-diagnosis-summary .cme-p2-details p,
-.cme-feat-p2-diagnosis-summary .cme-p2-details li,
-.cme-feat-p2-diagnosis-summary details p,
-.cme-feat-p2-diagnosis-summary details li {
+.proto-p2_rare_cancer_navigator details p,
+.proto-p2_rare_cancer_navigator details li {
   font-size: 13px;
   color: #4B5563;
   line-height: 1.55;
 }
 
-.cme-feat-p2-diagnosis-summary .cme-p2-explainer-body strong {
+.proto-p2_rare_cancer_navigator .cme-p2-explainer-body strong {
   color: #111827;
   font-weight: 600;
 }
@@ -300,30 +272,30 @@
    Feature 2: p2-evidence-explainer (Flat Tier Flow, Zero Nested Boxes)
    ========================================================================== */
 .cme-feat-p2-evidence-explainer,
-.cme-feat-p2-evidence-explainer .cme-p2-explainer-root {
+.proto-p2_rare_cancer_navigator .cme-p2-explainer-root {
   display: grid;
   gap: 24px;
   color: #111827;
   font-family: var(--sans);
 }
 
-.cme-feat-p2-evidence-explainer h2,
-.cme-feat-p2-evidence-explainer h3,
-.cme-feat-p2-evidence-explainer h4 {
+.proto-p2_rare_cancer_navigator h2,
+.proto-p2_rare_cancer_navigator h3,
+.proto-p2_rare_cancer_navigator h4 {
   margin: 0;
   color: #111827;
   line-height: 1.3;
   letter-spacing: -0.015em;
 }
 
-.cme-feat-p2-evidence-explainer p {
+.proto-p2_rare_cancer_navigator p {
   margin: 0;
   line-height: 1.55;
 }
 
-.cme-feat-p2-evidence-explainer [data-evidence-tier="measured"],
-.cme-feat-p2-evidence-explainer [data-evidence-tier="predicted"],
-.cme-feat-p2-evidence-explainer [data-evidence-tier="unknown"] {
+.proto-p2_rare_cancer_navigator [data-evidence-tier="measured"],
+.proto-p2_rare_cancer_navigator [data-evidence-tier="predicted"],
+.proto-p2_rare_cancer_navigator [data-evidence-tier="unknown"] {
   background: #FFFFFF;
   border: 0;
   border-top: 1px solid #E5E7EB;
@@ -333,44 +305,42 @@
   gap: 14px;
 }
 
-.cme-feat-p2-evidence-explainer [data-evidence-tier="measured"]:first-child,
-.cme-feat-p2-evidence-explainer [data-evidence-tier="predicted"]:first-child,
-.cme-feat-p2-evidence-explainer [data-evidence-tier="unknown"]:first-child {
+.proto-p2_rare_cancer_navigator [data-evidence-tier="measured"]:first-child,
+.proto-p2_rare_cancer_navigator [data-evidence-tier="predicted"]:first-child,
+.proto-p2_rare_cancer_navigator [data-evidence-tier="unknown"]:first-child {
   border-top: 0;
   padding-top: 0;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-tier-head {
+.proto-p2_rare_cancer_navigator .cme-p2-tier-head {
   display: grid;
   gap: 5px;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-tier-title-wrap {
+.proto-p2_rare_cancer_navigator .cme-p2-tier-title-wrap {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-tier-title {
+.proto-p2_rare_cancer_navigator .cme-p2-tier-title {
   font-size: 17px;
   font-weight: 600;
   color: #111827;
 }
-
-.cme-feat-p2-evidence-explainer .cme-p2-tier-sub,
-.cme-feat-p2-evidence-explainer .cme-p2-tier-subtitle,
-.cme-feat-p2-evidence-explainer .cme-p2-tier-note {
+.proto-p2_rare_cancer_navigator .cme-p2-tier-subtitle,
+.proto-p2_rare_cancer_navigator .cme-p2-tier-note {
   font-size: 13px;
   color: #6B7280;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-tier-body {
+.proto-p2_rare_cancer_navigator .cme-p2-tier-body {
   display: grid;
   gap: 16px;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-subblock {
+.proto-p2_rare_cancer_navigator .cme-p2-subblock {
   display: grid;
   gap: 10px;
 }
@@ -381,7 +351,7 @@
   color: #111827;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-muted {
+.proto-p2_rare_cancer_navigator .cme-p2-muted {
   color: #6B7280;
   font-size: 12px;
 }
@@ -402,8 +372,7 @@
   gap: 10px;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-model-card,
-.cme-feat-p2-evidence-explainer .cme-p2-model-row {
+.proto-p2_rare_cancer_navigator .cme-p2-model-card {
   background: #FFFFFF;
   border: 1px solid #E5E7EB;
   border-radius: 10px;
@@ -412,29 +381,14 @@
   gap: 8px;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-model-head {
+.proto-p2_rare_cancer_navigator .cme-p2-model-head {
   display: flex;
   align-items: center;
   gap: 7px;
   flex-wrap: wrap;
 }
-
-.cme-feat-p2-evidence-explainer .cme-p2-model-list {
-  display: grid;
-  gap: 8px;
-}
-
-.cme-feat-p2-evidence-explainer .cme-p2-model-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.cme-feat-p2-evidence-explainer .cme-p2-model-id,
-.cme-feat-p2-evidence-explainer .cme-p2-code,
-.cme-feat-p2-evidence-explainer code {
+.proto-p2_rare_cancer_navigator .cme-p2-code,
+.proto-p2_rare_cancer_navigator code {
   font-family: var(--mono);
   font-size: 11.5px;
   color: #111827;
@@ -443,31 +397,31 @@
   border-radius: 5px;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-dl {
+.proto-p2_rare_cancer_navigator .cme-p2-dl {
   margin: 0;
   display: grid;
   gap: 6px;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-dl-row {
+.proto-p2_rare_cancer_navigator .cme-p2-dl-row {
   display: grid;
   gap: 1px;
   font-size: 12.5px;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-dl-row dt {
+.proto-p2_rare_cancer_navigator .cme-p2-dl-row dt {
   font-family: var(--sans);
   font-size: 11px;
   font-weight: 600;
   color: #6B7280;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-dl-row dd {
+.proto-p2_rare_cancer_navigator .cme-p2-dl-row dd {
   margin: 0;
   color: #111827;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-repo-cell {
+.proto-p2_rare_cancer_navigator .cme-p2-repo-cell {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -475,15 +429,12 @@
 }
 
 /* MetMap 500 Organ Grid & Bars */
-.cme-feat-p2-evidence-explainer .cme-p2-organ-grid,
-.cme-feat-p2-evidence-explainer .cme-p2-metmap-grid {
+.cme-feat-p2-evidence-explainer .cme-p2-organ-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 10px;
 }
-
-.cme-feat-p2-evidence-explainer .cme-p2-organ-card,
-.cme-feat-p2-evidence-explainer .cme-p2-organ-tile {
+.proto-p2_rare_cancer_navigator .cme-p2-organ-tile {
   background: #F9FAFB;
   border: 1px solid #E5E7EB;
   border-radius: 10px;
@@ -491,9 +442,7 @@
   display: grid;
   gap: 7px;
 }
-
-.cme-feat-p2-evidence-explainer .cme-p2-organ-label,
-.cme-feat-p2-evidence-explainer .cme-p2-organ-head {
+.proto-p2_rare_cancer_navigator .cme-p2-organ-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -503,66 +452,46 @@
   color: #111827;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-organ-pct,
-.cme-feat-p2-evidence-explainer .cme-p2-organ-pot {
+.proto-p2_rare_cancer_navigator .cme-p2-organ-pct,
+.proto-p2_rare_cancer_navigator .cme-p2-organ-pot {
   font-family: var(--sans);
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   color: #6B7280;
 }
-
-.cme-feat-p2-evidence-explainer .cme-p2-organ-bar-track,
-.cme-feat-p2-evidence-explainer .cme-p2-met-bar,
-.cme-feat-p2-evidence-explainer .cme-p2-bar-track {
+.proto-p2_rare_cancer_navigator .cme-p2-bar-track {
   width: 100%;
   height: 6px;
   background: #E5E7EB;
   border-radius: 999px;
   overflow: hidden;
 }
-
-.cme-feat-p2-evidence-explainer .cme-p2-organ-bar-fill,
-.cme-feat-p2-evidence-explainer .cme-p2-bar-fill {
+.proto-p2_rare_cancer_navigator .cme-p2-bar-fill {
   height: 100%;
   background: #0066CC;
   border-radius: 999px;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-bar-measured {
+.proto-p2_rare_cancer_navigator .cme-p2-bar-measured {
   background: #0066CC;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-bar-predicted {
+.proto-p2_rare_cancer_navigator .cme-p2-bar-predicted {
   background: #0066CC;
 }
 
-.cme-feat-p2-evidence-explainer progress {
+.proto-p2_rare_cancer_navigator progress {
   width: 100%;
   height: 6px;
   accent-color: #0066CC;
 }
-
-/* GDSC2 Top 6 Drug Signals & Negative-z Caveat */
-.cme-feat-p2-evidence-explainer .cme-p2-drug-list,
-.cme-feat-p2-evidence-explainer .cme-p2-drug-grid {
+.proto-p2_rare_cancer_navigator .cme-p2-drug-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
   gap: 10px;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-drug-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 10px 13px;
-  background: #FFFFFF;
-  border: 1px solid #E5E7EB;
-  border-radius: 10px;
-}
-
-.cme-feat-p2-evidence-explainer .cme-p2-drug-card {
+.proto-p2_rare_cancer_navigator .cme-p2-drug-card {
   display: grid;
   gap: 7px;
   padding: 11px 13px;
@@ -571,7 +500,7 @@
   border-radius: 10px;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-drug-head {
+.proto-p2_rare_cancer_navigator .cme-p2-drug-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -579,7 +508,7 @@
   flex-wrap: wrap;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-drug-rank {
+.proto-p2_rare_cancer_navigator .cme-p2-drug-rank {
   font-family: var(--sans);
   font-size: 11.5px;
   font-weight: 600;
@@ -587,19 +516,11 @@
   color: #6B7280;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-drug-meta {
+.proto-p2_rare_cancer_navigator .cme-p2-drug-meta {
   font-size: 12px;
   color: #6B7280;
 }
-
-.cme-feat-p2-evidence-explainer .cme-p2-drug-name {
-  font-weight: 600;
-  font-size: 13.5px;
-  color: #111827;
-}
-
-.cme-feat-p2-evidence-explainer .cme-p2-drug-score,
-.cme-feat-p2-evidence-explainer [data-evidence-tier="predicted"] .cme-p2-code {
+.proto-p2_rare_cancer_navigator [data-evidence-tier="predicted"] .cme-p2-code {
   font-family: var(--sans);
   font-size: 12px;
   font-weight: 600;
@@ -609,11 +530,7 @@
   padding: 2px 8px;
   border-radius: 999px;
 }
-
-.cme-feat-p2-evidence-explainer .cme-p2-negative-z-note,
-.cme-feat-p2-evidence-explainer .cme-p2-z-note,
-.cme-feat-p2-evidence-explainer .cme-p2-scale-note,
-.cme-feat-p2-evidence-explainer .cme-p2-caveat {
+.proto-p2_rare_cancer_navigator .cme-p2-scale-note {
   background: #F9FAFB;
   color: #374151;
   border: 1px solid #E5E7EB;
@@ -630,7 +547,7 @@
   gap: 10px;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-unknown-card {
+.proto-p2_rare_cancer_navigator .cme-p2-unknown-card {
   background: #F9FAFB;
   border: 1px solid #E5E7EB;
   border-radius: 10px;
@@ -639,7 +556,7 @@
   gap: 6px;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-unknown-head {
+.proto-p2_rare_cancer_navigator .cme-p2-unknown-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -647,41 +564,18 @@
   flex-wrap: wrap;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-unknown-card p {
+.proto-p2_rare_cancer_navigator .cme-p2-unknown-card p {
   font-size: 13px;
   color: #4B5563;
 }
-
-/* Ledger Table Variant */
-.cme-feat-p2-evidence-explainer .cme-p2-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-  border: 1px solid #E5E7EB;
-  border-radius: 10px;
-  background: #FFFFFF;
-}
-
-.cme-feat-p2-evidence-explainer .cme-p2-table-caption {
-  text-align: left;
-  padding: 10px 12px 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #4B5563;
-  background: #FFFFFF;
-  border-bottom: 1px solid #E5E7EB;
-}
-
-.cme-feat-p2-evidence-explainer .cme-p2-ledger-table,
-.cme-feat-p2-evidence-explainer table {
+.proto-p2_rare_cancer_navigator table {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
   text-align: left;
   font-variant-numeric: tabular-nums;
 }
-
-.cme-feat-p2-evidence-explainer .cme-p2-ledger-table th,
-.cme-feat-p2-evidence-explainer table th {
+.proto-p2_rare_cancer_navigator table th {
   background: #F9FAFB;
   color: #6B7280;
   font-family: var(--sans);
@@ -692,9 +586,7 @@
   border-bottom: 1px solid #E5E7EB;
   white-space: nowrap;
 }
-
-.cme-feat-p2-evidence-explainer .cme-p2-ledger-table tbody th,
-.cme-feat-p2-evidence-explainer table tbody th {
+.proto-p2_rare_cancer_navigator table tbody th {
   background: transparent;
   color: #111827;
   font-family: var(--sans);
@@ -702,73 +594,58 @@
   font-weight: 600;
   white-space: normal;
 }
-
-.cme-feat-p2-evidence-explainer .cme-p2-ledger-table td,
-.cme-feat-p2-evidence-explainer .cme-p2-ledger-table tbody th,
-.cme-feat-p2-evidence-explainer table td,
-.cme-feat-p2-evidence-explainer table tbody th {
+.proto-p2_rare_cancer_navigator table td,
+.proto-p2_rare_cancer_navigator table tbody th {
   padding: 9px 12px;
   border-bottom: 1px solid #F1F3F5;
   vertical-align: top;
   line-height: 1.45;
   color: #374151;
 }
-
-.cme-feat-p2-evidence-explainer .cme-p2-ledger-table tbody tr:last-child td,
-.cme-feat-p2-evidence-explainer .cme-p2-ledger-table tbody tr:last-child th,
-.cme-feat-p2-evidence-explainer table tbody tr:last-child td,
-.cme-feat-p2-evidence-explainer table tbody tr:last-child th {
+.proto-p2_rare_cancer_navigator table tbody tr:last-child td,
+.proto-p2_rare_cancer_navigator table tbody tr:last-child th {
   border-bottom: none;
 }
-
-.cme-feat-p2-evidence-explainer .cme-p2-ledger-table tbody tr:hover,
-.cme-feat-p2-evidence-explainer table tbody tr:hover {
+.proto-p2_rare_cancer_navigator table tbody tr:hover {
   background: #F9FAFB;
 }
 
-.cme-feat-p2-evidence-explainer tr[data-evidence-tier="measured"],
-.cme-feat-p2-evidence-explainer tr[data-evidence-tier="predicted"],
-.cme-feat-p2-evidence-explainer tr[data-evidence-tier="unknown"] {
+.proto-p2_rare_cancer_navigator tr[data-evidence-tier="measured"],
+.proto-p2_rare_cancer_navigator tr[data-evidence-tier="predicted"],
+.proto-p2_rare_cancer_navigator tr[data-evidence-tier="unknown"] {
   background: #FFFFFF;
 }
-
-/* Expandable References <details> / <ol> */
-.cme-feat-p2-evidence-explainer .cme-p2-ref-details,
-.cme-feat-p2-evidence-explainer .cme-p2-refs-details,
-.cme-feat-p2-evidence-explainer details {
+.proto-p2_rare_cancer_navigator .cme-p2-refs-details,
+.proto-p2_rare_cancer_navigator details {
   background: #FFFFFF;
   border: 1px solid #E5E7EB;
   border-radius: 10px;
   padding: 12px 14px;
 }
-
-.cme-feat-p2-evidence-explainer .cme-p2-ref-details summary,
-.cme-feat-p2-evidence-explainer .cme-p2-refs-summary,
-.cme-feat-p2-evidence-explainer details > summary {
+.proto-p2_rare_cancer_navigator .cme-p2-refs-summary,
+.proto-p2_rare_cancer_navigator details > summary {
   cursor: pointer;
   font-weight: 600;
   font-size: 13px;
   color: #0066CC;
   list-style-position: inside;
 }
-
-.cme-feat-p2-evidence-explainer .cme-p2-ref-details[open] summary,
-.cme-feat-p2-evidence-explainer details[open] > summary {
+.proto-p2_rare_cancer_navigator details[open] > summary {
   margin-bottom: 10px;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-refs-body {
+.proto-p2_rare_cancer_navigator .cme-p2-refs-body {
   display: grid;
   gap: 12px;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-ref-matches {
+.proto-p2_rare_cancer_navigator .cme-p2-ref-matches {
   display: grid;
   gap: 8px;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-ref-list,
-.cme-feat-p2-evidence-explainer details ol {
+.proto-p2_rare_cancer_navigator .cme-p2-ref-list,
+.proto-p2_rare_cancer_navigator details ol {
   margin: 0;
   padding-left: 24px;
   display: grid;
@@ -780,31 +657,31 @@
   color: #374151;
 }
 
-.cme-feat-p2-evidence-explainer ul.cme-p2-ref-list {
+.proto-p2_rare_cancer_navigator ul.cme-p2-ref-list {
   list-style: none;
   padding-left: 0;
   max-height: none;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-ref-item {
+.proto-p2_rare_cancer_navigator .cme-p2-ref-item {
   padding: 7px 10px;
   border-radius: 8px;
   border: 1px solid transparent;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-ref-item.is-match {
+.proto-p2_rare_cancer_navigator .cme-p2-ref-item.is-match {
   background: #EFF6FF;
   border-color: #BFDBFE;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-ref-meta {
+.proto-p2_rare_cancer_navigator .cme-p2-ref-meta {
   font-family: var(--mono);
   font-size: 11.5px;
   color: #6B7280;
 }
 
-.cme-feat-p2-evidence-explainer .cme-p2-ref-list a,
-.cme-feat-p2-evidence-explainer details a {
+.proto-p2_rare_cancer_navigator .cme-p2-ref-list a,
+.proto-p2_rare_cancer_navigator details a {
   color: #0066CC;
   overflow-wrap: anywhere;
 }
@@ -813,30 +690,30 @@
    Feature 3: p2-oncologist-brief
    ========================================================================== */
 .cme-feat-p2-oncologist-brief,
-.cme-feat-p2-oncologist-brief .cme-p2-brief-root {
+.proto-p2_rare_cancer_navigator .cme-p2-brief-root {
   display: grid;
   gap: 16px;
   color: #111827;
   font-family: var(--sans);
 }
 
-.cme-feat-p2-oncologist-brief h2,
-.cme-feat-p2-oncologist-brief h3,
-.cme-feat-p2-oncologist-brief h4,
-.cme-feat-p2-oncologist-brief h5 {
+.proto-p2_rare_cancer_navigator h2,
+.proto-p2_rare_cancer_navigator h3,
+.proto-p2_rare_cancer_navigator h4,
+.proto-p2_rare_cancer_navigator h5 {
   margin: 0;
   color: #111827;
   line-height: 1.3;
   letter-spacing: -0.015em;
 }
 
-.cme-feat-p2-oncologist-brief p {
+.proto-p2_rare_cancer_navigator p {
   margin: 0;
   line-height: 1.55;
 }
 
 .cme-feat-p2-oncologist-brief .cme-p2-disclaimer,
-.cme-feat-p2-oncologist-brief [data-patient-disclaimer="true"] {
+.proto-p2_rare_cancer_navigator [data-patient-disclaimer="true"] {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -851,12 +728,12 @@
   line-height: 1.5;
 }
 
-.cme-feat-p2-oncologist-brief .cme-p2-brief-focus {
+.proto-p2_rare_cancer_navigator .cme-p2-brief-focus {
   font-size: 13px;
   color: #4B5563;
 }
 
-.cme-feat-p2-oncologist-brief .cme-p2-checklist-head {
+.proto-p2_rare_cancer_navigator .cme-p2-checklist-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -870,22 +747,20 @@
   color: #111827;
 }
 
-.cme-feat-p2-oncologist-brief .cme-p2-subhead-sm {
+.proto-p2_rare_cancer_navigator .cme-p2-subhead-sm {
   font-size: 13px;
   font-weight: 600;
   color: #4B5563;
 }
 
-.cme-feat-p2-oncologist-brief .cme-p2-checklist {
+.proto-p2_rare_cancer_navigator .cme-p2-checklist {
   display: grid;
   gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
-.cme-feat-p2-oncologist-brief .cme-p2-check-item,
-.cme-feat-p2-oncologist-brief .cme-p2-question-label {
+.proto-p2_rare_cancer_navigator .cme-p2-question-label {
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -899,21 +774,15 @@
   cursor: pointer;
   transition: border-color 0.14s ease, background-color 0.14s ease;
 }
-
-.cme-feat-p2-oncologist-brief .cme-p2-check-item:hover,
-.cme-feat-p2-oncologist-brief .cme-p2-question-label:hover {
+.proto-p2_rare_cancer_navigator .cme-p2-question-label:hover {
   border-color: #D1D5DB;
   background: #F9FAFB;
 }
-
-.cme-feat-p2-oncologist-brief .cme-p2-check-item:has(input:checked),
-.cme-feat-p2-oncologist-brief .cme-p2-question-label:has(input:checked) {
+.proto-p2_rare_cancer_navigator .cme-p2-question-label:has(input:checked) {
   background: #EFF6FF;
   border-color: #BFDBFE;
 }
-
-.cme-feat-p2-oncologist-brief .cme-p2-check-item input[type="checkbox"],
-.cme-feat-p2-oncologist-brief .cme-p2-question-checkbox {
+.proto-p2_rare_cancer_navigator .cme-p2-question-checkbox {
   width: 17px;
   height: 17px;
   margin: 2px 0 0;
@@ -922,25 +791,19 @@
   cursor: pointer;
 }
 
-.cme-feat-p2-oncologist-brief .cme-p2-question-text {
+.proto-p2_rare_cancer_navigator .cme-p2-question-text {
   flex: 1;
 }
-
-.cme-feat-p2-oncologist-brief .cme-p2-notes-wrap,
-.cme-feat-p2-oncologist-brief .cme-p2-notes-group {
+.proto-p2_rare_cancer_navigator .cme-p2-notes-group {
   display: grid;
   gap: 6px;
 }
-
-.cme-feat-p2-oncologist-brief .cme-p2-notes-wrap label,
-.cme-feat-p2-oncologist-brief .cme-p2-notes-label {
+.proto-p2_rare_cancer_navigator .cme-p2-notes-label {
   font-size: 13px;
   font-weight: 600;
   color: #111827;
 }
-
-.cme-feat-p2-oncologist-brief .cme-p2-notes-wrap textarea,
-.cme-feat-p2-oncologist-brief .cme-p2-notes-textarea {
+.proto-p2_rare_cancer_navigator .cme-p2-notes-textarea {
   width: 100%;
   min-height: 92px;
   resize: vertical;
@@ -952,31 +815,27 @@
   font-size: 13px;
   line-height: 1.5;
 }
-
-.cme-feat-p2-oncologist-brief .cme-p2-actions,
-.cme-feat-p2-oncologist-brief .cme-p2-brief-actions {
+.proto-p2_rare_cancer_navigator .cme-p2-brief-actions {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
-
-.cme-feat-p2-oncologist-brief .cme-p2-action-status,
-.cme-feat-p2-oncologist-brief .cme-p2-brief-status {
+.proto-p2_rare_cancer_navigator .cme-p2-brief-status {
   font-size: 12.5px;
   color: #0066CC;
   font-weight: 500;
   min-height: 1.2em;
 }
 
-.cme-feat-p2-oncologist-brief .cme-p2-packet-details {
+.proto-p2_rare_cancer_navigator .cme-p2-packet-details {
   background: #F9FAFB;
   border: 1px solid #E5E7EB;
   border-radius: 10px;
   padding: 11px 14px;
 }
 
-.cme-feat-p2-oncologist-brief .cme-p2-packet-summary {
+.proto-p2_rare_cancer_navigator .cme-p2-packet-summary {
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
@@ -984,21 +843,21 @@
   list-style-position: inside;
 }
 
-.cme-feat-p2-oncologist-brief .cme-p2-packet-details[open] .cme-p2-packet-summary {
+.proto-p2_rare_cancer_navigator .cme-p2-packet-details[open] .cme-p2-packet-summary {
   margin-bottom: 10px;
 }
 
-.cme-feat-p2-oncologist-brief .cme-p2-packet-content {
+.proto-p2_rare_cancer_navigator .cme-p2-packet-content {
   display: grid;
   gap: 14px;
 }
 
-.cme-feat-p2-oncologist-brief .cme-p2-packet-block {
+.proto-p2_rare_cancer_navigator .cme-p2-packet-block {
   display: grid;
   gap: 8px;
 }
 
-.cme-feat-p2-oncologist-brief .cme-p2-packet-head {
+.proto-p2_rare_cancer_navigator .cme-p2-packet-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1006,8 +865,8 @@
   flex-wrap: wrap;
 }
 
-.cme-feat-p2-oncologist-brief .cme-p2-packet-refs,
-.cme-feat-p2-oncologist-brief .cme-p2-packet-sources {
+.proto-p2_rare_cancer_navigator .cme-p2-packet-refs,
+.proto-p2_rare_cancer_navigator .cme-p2-packet-sources {
   margin: 0;
   padding-left: 18px;
   display: grid;
@@ -1022,7 +881,7 @@
   color: #6B7280;
 }
 
-.cme-feat-p2-oncologist-brief .cme-p2-brief-preview {
+.proto-p2_rare_cancer_navigator .cme-p2-brief-preview {
   margin: 0;
   background: #FFFFFF;
   border: 1px solid #E5E7EB;
@@ -1038,7 +897,7 @@
   overflow-wrap: anywhere;
 }
 
-.cme-feat-p2-oncologist-brief .cme-p2-brief-preview pre {
+.proto-p2_rare_cancer_navigator .cme-p2-brief-preview pre {
   margin: 0;
   font-family: var(--mono);
   font-size: 11.5px;
@@ -1062,41 +921,28 @@
 }
 
 @media (max-width: 600px) {
-  .cme-feat-p2-diagnosis-summary .cme-p2-kpi-grid,
-  .cme-feat-p2-diagnosis-summary .cme-p2-summary-grid,
-  .cme-feat-p2-diagnosis-summary[data-variant="concise-summary"] .cme-p2-kpi-grid {
+  .proto-p2_rare_cancer_navigator .cme-p2-summary-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .cme-feat-p2-diagnosis-summary .cme-p2-picker-row,
-  .cme-feat-p2-diagnosis-summary .cme-p2-summary-controls {
+  .proto-p2_rare_cancer_navigator .cme-p2-summary-controls {
     align-items: stretch;
   }
-
-  .cme-feat-p2-diagnosis-summary .cme-p2-picker-row label,
-  .cme-feat-p2-diagnosis-summary .cme-p2-picker-row select,
-  .cme-feat-p2-diagnosis-summary .cme-p2-select-group,
-  .cme-feat-p2-diagnosis-summary .cme-p2-diagnosis-select {
+  .proto-p2_rare_cancer_navigator .cme-p2-select-group,
+  .proto-p2_rare_cancer_navigator .cme-p2-diagnosis-select {
     width: 100%;
     min-width: 0;
   }
 
-  .cme-feat-p2-evidence-explainer .cme-p2-organ-grid,
-  .cme-feat-p2-evidence-explainer .cme-p2-metmap-grid,
-  .cme-feat-p2-evidence-explainer .cme-p2-drug-grid {
+  .proto-p2_rare_cancer_navigator .cme-p2-organ-grid,
+  .proto-p2_rare_cancer_navigator .cme-p2-drug-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .cme-feat-p2-evidence-explainer .cme-p2-ledger-table th,
-  .cme-feat-p2-evidence-explainer .cme-p2-ledger-table td,
-  .cme-feat-p2-evidence-explainer table th,
-  .cme-feat-p2-evidence-explainer table td {
+  .proto-p2_rare_cancer_navigator table th,
+  .proto-p2_rare_cancer_navigator table td {
     padding: 8px;
     font-size: 12px;
   }
-
-  .cme-feat-p2-oncologist-brief .cme-p2-actions button,
-  .cme-feat-p2-oncologist-brief .cme-p2-brief-actions button {
+  .proto-p2_rare_cancer_navigator .cme-p2-brief-actions button {
     flex: 1 1 auto;
   }
 }

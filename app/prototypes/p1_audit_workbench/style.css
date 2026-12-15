@@ -1,19 +1,16 @@
-.cme-feat-p1-coverage-cards,
-.cme-feat-p1-roster-shortlist,
-.cme-feat-p1-evidence-exporter {
+.proto-p1_audit_workbench {
   min-width: 0;
   font-family: var(--sans);
   color: var(--ink);
 }
 
-.cme-feat-p1-coverage-cards,
-.cme-feat-p1-roster-shortlist {
+.proto-p1_audit_workbench {
   container-type: inline-size;
 }
 
-.cme-feat-p1-coverage-cards .p1-summary-header,
-.cme-feat-p1-roster-shortlist :is(.p1-pagination, .p1-inspector-head),
-.cme-feat-p1-evidence-exporter :is(.p1-export-head, .p1-shortlist-top, .p1-section-head) {
+.proto-p1_audit_workbench .p1-summary-header,
+.proto-p1_audit_workbench :is(.p1-pagination, .p1-inspector-head),
+.proto-p1_audit_workbench :is(.p1-export-head, .p1-shortlist-top, .p1-section-head) {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -21,38 +18,38 @@
   gap: 8px 16px;
 }
 
-.cme-feat-p1-coverage-cards h2,
-.cme-feat-p1-roster-shortlist :is(h2, h3, h4),
-.cme-feat-p1-evidence-exporter h3 {
+.proto-p1_audit_workbench h2,
+.proto-p1_audit_workbench :is(h2, h3, h4),
+.proto-p1_audit_workbench h3 {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.015em;
 }
 
-.cme-feat-p1-coverage-cards .p1-cards-grid {
+.proto-p1_audit_workbench .p1-cards-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: 12px;
   border-block: 1px solid var(--line);
 }
 
-.cme-feat-p1-coverage-cards .p1-metric {
+.proto-p1_audit_workbench .p1-metric {
   min-width: 0;
   padding: 14px clamp(10px, 2vw, 20px);
 }
 
-.cme-feat-p1-coverage-cards .p1-metric + .p1-metric {
+.proto-p1_audit_workbench .p1-metric + .p1-metric {
   border-inline-start: 1px solid var(--line-subtle);
 }
 
-.cme-feat-p1-coverage-cards .p1-metric h3 {
+.proto-p1_audit_workbench .p1-metric h3 {
   margin: 3px 0 2px;
   font-size: 13px;
   font-weight: 600;
 }
 
-.cme-feat-p1-coverage-cards .p1-card-metric {
+.proto-p1_audit_workbench .p1-card-metric {
   margin: 0;
   font-size: clamp(22px, 2.6vw, 30px);
   font-weight: 600;
@@ -61,99 +58,98 @@
   font-variant-numeric: tabular-nums;
 }
 
-.cme-feat-p1-coverage-cards :is(.p1-card-copy, .p1-coverage-notes p) {
+.proto-p1_audit_workbench :is(.p1-card-copy, .p1-coverage-notes p) {
   margin: 0;
   font-size: 12px;
   color: var(--muted);
 }
 
-.cme-feat-p1-coverage-cards .p1-metric a {
+.proto-p1_audit_workbench .p1-metric a {
   display: inline-block;
   margin-top: 5px;
   font-size: 12px;
 }
 
-.cme-feat-p1-coverage-cards .p1-coverage-notes {
+.proto-p1_audit_workbench .p1-coverage-notes {
   display: grid;
   justify-items: start;
   gap: 4px;
   padding-top: 12px;
 }
 
-.cme-feat-p1-coverage-cards .p1-coverage-notes button {
+.proto-p1_audit_workbench .p1-coverage-notes button {
   margin-top: 4px;
 }
 
-.cme-feat-p1-roster-shortlist .p1-filter-bar {
+.proto-p1_audit_workbench .p1-filter-bar {
   display: grid;
   grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin: 12px 0 16px;
 }
 
-.cme-feat-p1-roster-shortlist :is(.p1-filter-field, .p1-review-field) {
+.proto-p1_audit_workbench :is(.p1-filter-field, .p1-review-field) {
   display: grid;
   align-content: start;
   gap: 4px;
   min-width: 0;
 }
 
-.cme-feat-p1-roster-shortlist label,
-.cme-feat-p1-evidence-exporter label {
+.proto-p1_audit_workbench label {
   font-size: 12px;
   font-weight: 500;
   color: #4B5563;
 }
 
-.cme-feat-p1-roster-shortlist :is(input[type="search"], select, textarea) {
+.proto-p1_audit_workbench :is(input[type="search"], select, textarea) {
   width: 100%;
   min-width: 0;
 }
 
-.cme-feat-p1-roster-shortlist .p1-roster-layout {
+.proto-p1_audit_workbench .p1-roster-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 
-.cme-feat-p1-roster-shortlist .p1-pagination {
+.proto-p1_audit_workbench .p1-pagination {
   margin-bottom: 8px;
   color: var(--muted);
   font-size: 12px;
 }
 
-.cme-feat-p1-roster-shortlist :is(.p1-pagination-controls, .p1-empty-actions, .p1-review-actions),
-.cme-feat-p1-evidence-exporter :is(.p1-export-bar, .p1-shortlist-actions, .p1-shortlist-badges, .p1-chip-list, .p1-gap-item-head) {
+.proto-p1_audit_workbench :is(.p1-pagination-controls, .p1-empty-actions, .p1-review-actions),
+.proto-p1_audit_workbench :is(.p1-export-bar, .p1-shortlist-actions, .p1-shortlist-badges, .p1-chip-list, .p1-gap-item-head) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
 }
 
-.cme-feat-p1-roster-shortlist :is(.p1-pagination-controls button, .p1-review-actions button),
-.cme-feat-p1-evidence-exporter :is(.p1-shortlist-actions button, .p1-model-chip) {
+.proto-p1_audit_workbench :is(.p1-pagination-controls button, .p1-review-actions button),
+.proto-p1_audit_workbench :is(.p1-shortlist-actions button, .p1-model-chip) {
   padding: 4px 8px;
   font-size: 12px;
 }
 
-.cme-feat-p1-roster-shortlist .p1-table-wrap {
+.proto-p1_audit_workbench .p1-table-wrap {
   overflow-x: auto;
   border-block: 1px solid var(--line);
 }
 
-.cme-feat-p1-roster-shortlist .p1-roster-table {
+.proto-p1_audit_workbench .p1-roster-table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
   font-size: 13px;
 }
 
-.cme-feat-p1-roster-shortlist .p1-roster-table :is(th, td) {
+.proto-p1_audit_workbench .p1-roster-table :is(th, td) {
   padding: 9px 10px;
   vertical-align: middle;
 }
 
-.cme-feat-p1-roster-shortlist .p1-roster-table th {
+.proto-p1_audit_workbench .p1-roster-table th {
   background: var(--surface-subtle);
   color: #4B5563;
   font-size: 12px;
@@ -161,7 +157,7 @@
   white-space: nowrap;
 }
 
-.cme-feat-p1-roster-shortlist .p1-roster-table td {
+.proto-p1_audit_workbench .p1-roster-table td {
   border-top: 1px solid var(--line-subtle);
   color: #4B5563;
 }
@@ -170,13 +166,13 @@
   background: var(--surface-subtle);
 }
 
-.cme-feat-p1-roster-shortlist .p1-roster-table input[type="checkbox"] {
+.proto-p1_audit_workbench .p1-roster-table input[type="checkbox"] {
   display: block;
   margin: 0 auto;
   accent-color: var(--accent);
 }
 
-.cme-feat-p1-roster-shortlist .p1-model-select-btn {
+.proto-p1_audit_workbench .p1-model-select-btn {
   display: grid;
   justify-items: start;
   gap: 1px;
@@ -189,44 +185,44 @@
   font-weight: 600;
 }
 
-.cme-feat-p1-roster-shortlist .p1-model-select-btn:hover .p1-model-name {
+.proto-p1_audit_workbench .p1-model-select-btn:hover .p1-model-name {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-.cme-feat-p1-roster-shortlist code,
-.cme-feat-p1-evidence-exporter .p1-shortlist-top code {
+.proto-p1_audit_workbench code,
+.proto-p1_audit_workbench .p1-shortlist-top code {
   font: 12px var(--mono);
   color: var(--muted);
   white-space: nowrap;
 }
 
-.cme-feat-p1-roster-shortlist :is(.p1-lineage-sub, .p1-signal-z, .p1-screening-note, .p1-inspector-sub, .p1-review-feedback) {
+.proto-p1_audit_workbench :is(.p1-lineage-sub, .p1-signal-z, .p1-screening-note, .p1-inspector-sub, .p1-review-feedback) {
   font-size: 12px;
   color: var(--muted);
 }
 
-.cme-feat-p1-roster-shortlist .p1-signal-z {
+.proto-p1_audit_workbench .p1-signal-z {
   display: block;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.cme-feat-p1-roster-shortlist .p1-screening-note {
+.proto-p1_audit_workbench .p1-screening-note {
   margin: 7px 0 0;
 }
 
-.cme-feat-p1-roster-shortlist .p1-inspector {
+.proto-p1_audit_workbench .p1-inspector {
   min-width: 0;
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
 
-.cme-feat-p1-roster-shortlist .p1-inspector-sub {
+.proto-p1_audit_workbench .p1-inspector-sub {
   margin: 3px 0 0;
 }
 
-.cme-feat-p1-roster-shortlist .p1-evidence-dl {
+.proto-p1_audit_workbench .p1-evidence-dl {
   display: grid;
   grid-template-columns: minmax(115px, max-content) minmax(0, 1fr);
   gap: 7px 16px;
@@ -234,16 +230,16 @@
   font-size: 13px;
 }
 
-.cme-feat-p1-roster-shortlist .p1-evidence-dl dt {
+.proto-p1_audit_workbench .p1-evidence-dl dt {
   font-weight: 500;
 }
 
-.cme-feat-p1-roster-shortlist .p1-evidence-dl dd {
+.proto-p1_audit_workbench .p1-evidence-dl dd {
   margin: 0;
   color: #4B5563;
 }
 
-.cme-feat-p1-roster-shortlist .p1-review-box {
+.proto-p1_audit_workbench .p1-review-box {
   display: grid;
   gap: 8px 14px;
   grid-template-columns: minmax(140px, 1fr) minmax(0, 3fr);
@@ -251,63 +247,60 @@
   padding-top: 12px;
 }
 
-.cme-feat-p1-roster-shortlist .p1-review-box :is(h4, .p1-review-actions) {
+.proto-p1_audit_workbench .p1-review-box :is(h4, .p1-review-actions) {
   grid-column: 1 / -1;
 }
 
-.cme-feat-p1-roster-shortlist .p1-review-box textarea {
+.proto-p1_audit_workbench .p1-review-box textarea {
   resize: vertical;
 }
 
-.cme-feat-p1-roster-shortlist .cme-badge,
-.cme-feat-p1-evidence-exporter .cme-badge {
+.proto-p1_audit_workbench .cme-badge {
   padding-inline: 0;
   background: transparent;
   color: var(--muted);
 }
 
-.cme-feat-p1-roster-shortlist .cme-badge::before,
-.cme-feat-p1-evidence-exporter .cme-badge::before {
+.proto-p1_audit_workbench .cme-badge::before {
   background: #9CA3AF;
 }
 
-.cme-feat-p1-roster-shortlist .cme-badge:is([data-tone="info"], [data-tone="verified"])::before,
-.cme-feat-p1-evidence-exporter .cme-badge:is([data-tone="info"], [data-tone="verified"])::before {
+.proto-p1_audit_workbench .cme-badge:is([data-tone="info"], [data-tone="verified"])::before {
   background: var(--accent);
 }
 
-.cme-feat-p1-evidence-exporter .p1-exporter-stack {
+.proto-p1_audit_workbench .p1-exporter-stack {
   display: grid;
   gap: 18px;
 }
 
-.cme-feat-p1-evidence-exporter .p1-exporter-stack > section + section {
+.proto-p1_audit_workbench .p1-exporter-stack > section + section {
   border-top: 1px solid var(--line);
   padding-top: 14px;
 }
 
-.cme-feat-p1-evidence-exporter :is(.p1-exporter-stack p, .p1-gap-more) {
+.proto-p1_audit_workbench :is(.p1-exporter-stack p, .p1-gap-more) {
   margin: 4px 0;
   color: #4B5563;
   font-size: 13px;
 }
 
-.cme-feat-p1-evidence-exporter .p1-export-bar {
+.proto-p1_audit_workbench .p1-export-bar {
   margin-top: 8px;
 }
 
-.cme-feat-p1-evidence-exporter :is(.p1-shortlist-list, .p1-gap-checklist) {
+.proto-p1_audit_workbench :is(.p1-shortlist-list, .p1-gap-checklist) {
   list-style: none;
   margin: 8px 0 0;
   padding: 0;
 }
 
-.cme-feat-p1-evidence-exporter :is(.p1-shortlist-item, .p1-gap-item) {
+.proto-p1_audit_workbench :is(.p1-shortlist-item, .p1-gap-item) {
   padding: 8px 0;
   border-top: 1px solid var(--line-subtle);
 }
 
-.cme-feat-p1-evidence-exporter .p1-model-chip[aria-pressed="true"] {
+.proto-p1_audit_workbench .p1-model-chip[aria-pressed="true"] {
   color: var(--accent);
   background: var(--surface-subtle);
 }

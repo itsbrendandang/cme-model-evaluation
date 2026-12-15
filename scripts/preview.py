@@ -7,8 +7,13 @@ import sys
 from explore import ASSETS, ROOT
 
 html = (ROOT / ASSETS["/"][0]).read_text()
+def compact(url, text):
+    # Pretty-printed JSON is re-serialized without whitespace; the app parses it either way.
+    return json.dumps(json.loads(text), separators=(",", ":"), ensure_ascii=False) if url.endswith(".json") else text
+
+
 assets = {
-    url: (ROOT / path).read_text()
+    url: compact(url, (ROOT / path).read_text())
     for url, (path, _) in ASSETS.items()
     if url.endswith((".json", ".csv"))
 }
