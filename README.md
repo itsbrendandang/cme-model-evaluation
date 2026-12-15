@@ -4,6 +4,8 @@ Open tools and data for understanding how patient-derived cancer models are made
 what they're grown in, and which drugs they respond to, so patients and families
 researching a rare cancer can get the same insight that drug companies get first.
 
+**Live demo:** <https://itsbrendandang.github.io/cme-model-evaluation/> (the explorer, rebuilt from `main` on every push).
+
 See [THESIS.md](THESIS.md) for why, and [ROADMAP.md](ROADMAP.md) for what's next.
 
 ## What's here
