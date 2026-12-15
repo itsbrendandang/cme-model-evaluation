@@ -20,6 +20,7 @@
   ];
   const OTHER_LINEAGE_COLOR = "#8a9992";
   const PAGE_SIZE = 25;
+  const ZOOM_STEPS = [1, 1.6, 2.5, 4];
 
   function buildLineagePalette(top10Lineages) {
     const map = new Map();
@@ -59,21 +60,24 @@
       let peddepOnly = ctx.variant === "peddep-spotlight";
       let searchQuery = "";
       let activeLineage = "__all__";
-      let highlightDisease = true;
-      let filterDiseaseOnly = false;
-      let page = 0;
-
       const initialState = ctx.state?.get?.() || {};
       let lastGlobalModelId = initialState.selectedModelId || "";
+      let lastSelectedDisease = initialState.selectedDisease || "";
       let pinnedModelId = lastGlobalModelId || "ACH-000424";
+      let highlightDisease = Boolean(lastSelectedDisease);
+      let filterDiseaseOnly = false;
+      let page = 0;
+      let zoomLevel = 1;
+      let zoomCenter = null;
       let renderedVariant = ctx.variant;
 
       let rootEl = null;
       let cohortHost = null;
+      let coverageHost = null;
       let archivalHost = null;
-      let diseaseHost = null;
       let chipsHost = null;
       let statusHost = null;
+      let peekHost = null;
       let viewHost = null;
       let inspectorHost = null;
       let searchInputEl = null;
@@ -140,7 +144,25 @@
           statusHost
         );
 
-        diseaseHost = el("div", { className: "p4-disease-bar" });
+        coverageHost = el("div", {
+          className: "p4-dep-coverage",
+          role: "region",
+          "aria-label": "Cancer coverage context",
+          style: {
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "8px 16px",
+            padding: "10px 14px",
+            background: "#F9FAFB",
+            border: "1px solid #E5E7EB",
+            borderRadius: "10px",
+            fontSize: "12.5px",
+            lineHeight: "1.45",
+            color: "#374151",
+          },
+        });
         chipsHost = el("div", { className: "p4-lineage-chips", role: "group", "aria-label": "Lineage palette filter" });
         archivalHost = el("div", { className: "p4-archival-slot" });
         viewHost = el("div", { className: "p4-umap-view p4-umap-canvas-wrap" });
@@ -148,7 +170,6 @@
 
         return el("div", { className: "p4-umap-shell" },
           toolbar,
-          diseaseHost,
           chipsHost,
           archivalHost,
           el("div", { className: "p4-umap-workspace p4-umap-split" }, viewHost, inspectorHost)
@@ -234,56 +255,97 @@
         archivalHost.replaceChildren(notice);
       }
 
-      function renderDiseaseBar(selectedDisease, hitCount) {
-        if (!diseaseHost) return;
-        if (!selectedDisease) {
-          diseaseHost.hidden = true;
-          diseaseHost.replaceChildren();
-          return;
-        }
-        diseaseHost.hidden = false;
-        const { el, badge } = ctx.ui;
-        const hlId = ctx.uid("umap-hl-disease");
-        const fltId = ctx.uid("umap-flt-disease");
+      function renderCoverageStrip(selectedDisease, focusDisease, emb, embHits, archivalHits) {
+        if (!coverageHost) return;
+        const { el } = ctx.ui;
+        const peddepHits = embHits.filter((m) => m.inPeddep).length;
+        const catalogHits = embHits.filter((m) => m.inCatalog).length;
+        const archivalNames = archivalHits.map((m) => m.name).join(", ");
 
-        diseaseHost.replaceChildren(
-          badge(`Active disease: ${selectedDisease} (${hitCount} in cohort)`, "info"),
-          el("label", { className: "p4-toggle-label", htmlFor: hlId },
-            el("input", {
-              id: hlId,
-              type: "checkbox",
-              checked: highlightDisease,
-              "aria-label": "Highlight active disease models",
-              onChange: (ev) => {
-                highlightDisease = Boolean(ev.target.checked);
-                renderContent();
+        let readoutTail;
+        if (embHits.length > 0) {
+          const archivalSuffix = archivalHits.length
+            ? ` · + ${archivalHits.length} archival 20Q1 line${archivalHits.length === 1 ? "" : "s"}: ${archivalNames}`
+            : "";
+          readoutTail = ` · ${embHits.length} mapped DepMap 26Q1 cell line${embHits.length === 1 ? "" : "s"} · ${peddepHits} in PedDep 2021 · ${catalogHits} in verified catalog${archivalSuffix}`;
+        } else {
+          const archivalPart = archivalHits.length
+            ? `${archivalHits.length} archival 20Q1 line${archivalHits.length === 1 ? "" : "s"}: ${archivalNames}; `
+            : "";
+          const mapScope = peddepOnly
+            ? `${emb.models.filter((m) => m.inPeddep).length.toLocaleString()}-line PedDep 2021 map`
+            : `full ${emb.models.length.toLocaleString()}-line map`;
+          readoutTail = ` · Not documented under this exact disease label in DepMap 26Q1 (${archivalPart}missing coverage is not zero — showing ${mapScope}).`;
+        }
+
+        const summaryNode = el("p", {
+          className: "p4-dep-coverage-text",
+          style: { margin: "0", color: "#374151" },
+        },
+        "Focus cancer: ",
+        el("strong", { style: { color: "#111827", fontWeight: "600" } }, focusDisease),
+        readoutTail);
+
+        const actionNodes = [];
+        if (embHits.length > 0) {
+          const hlId = ctx.uid("umap-hl-disease");
+          const fltId = ctx.uid("umap-flt-disease");
+          actionNodes.push(
+            el("label", { className: "p4-toggle-label", htmlFor: hlId },
+              el("input", {
+                id: hlId,
+                type: "checkbox",
+                checked: highlightDisease,
+                "aria-label": `Highlight ${focusDisease} models`,
+                onChange: (ev) => {
+                  highlightDisease = Boolean(ev.target.checked);
+                  renderContent();
+                },
+              }),
+              `Highlight ${focusDisease}`
+            ),
+            el("label", { className: "p4-toggle-label", htmlFor: fltId },
+              el("input", {
+                id: fltId,
+                type: "checkbox",
+                checked: filterDiseaseOnly,
+                "aria-label": `Only show ${focusDisease} models`,
+                onChange: (ev) => {
+                  filterDiseaseOnly = Boolean(ev.target.checked);
+                  page = 0;
+                  renderContent();
+                },
+              }),
+              `Only show ${focusDisease}`
+            )
+          );
+        }
+
+        if (selectedDisease) {
+          actionNodes.push(
+            el("button", {
+              type: "button",
+              className: "cme-btn cme-btn-secondary p4-clear-focus-btn",
+              onClick: () => {
+                filterDiseaseOnly = false;
+                highlightDisease = false;
+                ctx.state.set({ selectedDisease: "" });
               },
-            }),
-            "Highlight active disease"
-          ),
-          el("label", { className: "p4-toggle-label", htmlFor: fltId },
-            el("input", {
-              id: fltId,
-              type: "checkbox",
-              checked: filterDiseaseOnly,
-              "aria-label": "Filter projection to active disease models only",
-              onChange: (ev) => {
-                filterDiseaseOnly = Boolean(ev.target.checked);
-                page = 0;
-                renderContent();
-              },
-            }),
-            "Filter to active disease"
-          ),
-          el("button", {
-            type: "button",
-            className: "cme-btn cme-btn-secondary",
-            onClick: () => {
-              filterDiseaseOnly = false;
-              ctx.state.set({ selectedDisease: "" });
-            },
-          }, "Clear disease focus")
-        );
+            }, "Clear focus")
+          );
+        }
+
+        if (actionNodes.length) {
+          coverageHost.replaceChildren(
+            summaryNode,
+            el("div", {
+              className: "p4-dep-coverage-actions",
+              style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px 12px" },
+            }, ...actionNodes)
+          );
+        } else {
+          coverageHost.replaceChildren(summaryNode);
+        }
       }
 
       function renderLineageChips(cohortModels, emb, paletteMap) {
@@ -379,28 +441,39 @@
         }
 
         const name = embModel?.cellLine || auditModel?.name || activeId;
-        const lineage = embModel?.lineage || auditModel?.lineage || "Unknown";
-        const disease = embModel?.disease || auditModel?.disease || "Unknown";
+        const lineage = embModel?.lineage || auditModel?.lineage || "Not documented";
+        const disease = embModel?.disease || auditModel?.disease || "Not documented";
         const color = colorForLineage(paletteMap, lineage);
         const isPeddep = Boolean(embModel?.inPeddep || auditModel);
+        const isMapped26Q1 = Boolean(embModel);
         const isCatalog = Boolean(embModel?.inCatalog);
+        const isUnmappedArchival = Boolean(auditModel && !auditModel.mapped);
         const isDiseaseMatch = Boolean(selectedDisease && ctx.data.matchDisease(disease, selectedDisease));
 
         const badgeRow = [
-          isPeddep ? badge("PedDep 2021", "info") : badge("DepMap 26Q1", "unknown"),
+          isMapped26Q1 ? badge("Measured in cell lines · DepMap 26Q1", "verified") : null,
+          isPeddep ? badge("PedDep 2021", "info") : null,
           isCatalog ? badge("Verified catalog", "verified") : null,
-          auditModel && !auditModel.mapped ? badge(`Archival ${auditModel.annotationRelease || "20Q1"} (unmapped in 26Q1)`, "warning") : null,
+          isUnmappedArchival ? badge(`Archival ${auditModel.annotationRelease || "20Q1"} (unmapped in 26Q1)`, "warning") : null,
           auditModel?.availability === "listed" ? badge(`Repository: ${auditModel.repository || "Listed"}`, "verified") : null,
           isDiseaseMatch ? badge("Matches disease focus", "info") : null,
         ].filter(Boolean);
 
+        const provenanceText = isUnmappedArchival
+          ? `PedDep 2021 (archival ${auditModel.annotationRelease || "20Q1"})`
+          : (isPeddep
+              ? "Measured in cell lines · DepMap 26Q1 & PedDep 2021"
+              : "Measured in cell lines · DepMap 26Q1");
+
         const repoNode = auditModel?.repositoryUrl
           ? link(`${auditModel.repository || "View listing"} ↗`, auditModel.repositoryUrl)
-          : (auditModel ? (auditModel.availability === "unknown" ? "Repository listing unchecked" : (auditModel.repository || "—")) : "DepMap Public 26Q1");
+          : (auditModel?.repository
+              ? auditModel.repository
+              : (isCatalog ? "Verified catalog" : "Not documented"));
 
         const coordText = embModel
           ? `PC1 ${formatNum(embModel.x, 3)} · PC2 ${formatNum(embModel.y, 3)}`
-          : "No 26Q1 Chronos coordinates (archival 20Q1)";
+          : `Not documented in 26Q1 (archival ${auditModel?.annotationRelease || "20Q1"})`;
 
         inspectorHost.replaceChildren(
           el("div", { className: "p4-inspector-head" },
@@ -433,6 +506,10 @@
             ),
             el("div", { className: "p4-kv-item" },
               el("span", null, "Provenance"),
+              el("strong", null, provenanceText)
+            ),
+            el("div", { className: "p4-kv-item" },
+              el("span", null, "Repository"),
               el("strong", null, repoNode)
             )
           ),
@@ -442,12 +519,13 @@
               className: `cme-btn ${inShortlist ? "cme-btn-primary" : "cme-btn-secondary"}`,
               "aria-pressed": String(inShortlist),
               onClick: () => ctx.state.toggleShortlist(activeId),
-            }, inShortlist ? "In Shortlist ✓" : "Add to Shortlist"),
-            disease && disease !== "Unknown" ? el("button", {
+            }, inShortlist ? "In shortlist ✓" : "Add to shortlist"),
+            disease && disease !== "Not documented" ? el("button", {
               type: "button",
-              className: "cme-btn cme-btn-secondary",
+              className: `cme-btn ${isDiseaseMatch ? "cme-btn-primary" : "cme-btn-secondary"}`,
+              "aria-pressed": String(isDiseaseMatch),
               onClick: () => ctx.state.set({ selectedDisease: disease }),
-            }, "Focus disease") : null
+            }, `Focus ${disease}`) : null
           )
         );
       }
@@ -460,8 +538,12 @@
         const focusedCircleId = (typeof document !== "undefined" && viewHost.contains(document.activeElement))
           ? document.activeElement?.getAttribute?.("data-model-id") || null
           : null;
+        const focusedZoomAction = (typeof document !== "undefined" && viewHost.contains(document.activeElement))
+          ? document.activeElement?.dataset?.zoomAction || null
+          : null;
 
         if (!displayModels.length) {
+          peekHost = null;
           viewHost.replaceChildren(
             el("div", { className: "p4-empty-notice" },
               el("p", null, "No mapped models match the current cohort, search, lineage, and disease filters."),
@@ -472,6 +554,8 @@
                   searchQuery = "";
                   activeLineage = "__all__";
                   filterDiseaseOnly = false;
+                  zoomLevel = 1;
+                  zoomCenter = null;
                   if (searchInputEl) searchInputEl.value = "";
                   renderContent();
                 },
@@ -481,50 +565,188 @@
           return;
         }
 
-        const width = 920;
+        const width = 760;
         const height = 520;
-        const padL = 56;
-        const padR = 24;
-        const padT = 24;
-        const padB = 46;
+        const padL = 52;
+        const padR = 20;
+        const padT = 20;
+        const padB = 44;
+        const plotW = width - padL - padR;
+        const plotH = height - padT - padB;
 
         const allModels = emb.models || [];
-        let minX = Infinity;
-        let maxX = -Infinity;
-        let minY = Infinity;
-        let maxY = -Infinity;
+        let rawMinX = Infinity;
+        let rawMaxX = -Infinity;
+        let rawMinY = Infinity;
+        let rawMaxY = -Infinity;
         for (const m of allModels) {
-          if (m.x < minX) minX = m.x;
-          if (m.x > maxX) maxX = m.x;
-          if (m.y < minY) minY = m.y;
-          if (m.y > maxY) maxY = m.y;
+          if (m.x < rawMinX) rawMinX = m.x;
+          if (m.x > rawMaxX) rawMaxX = m.x;
+          if (m.y < rawMinY) rawMinY = m.y;
+          if (m.y > rawMaxY) rawMaxY = m.y;
         }
-        if (!Number.isFinite(minX)) {
-          minX = -10;
-          maxX = 10;
-          minY = -10;
-          maxY = 10;
+        if (!Number.isFinite(rawMinX)) {
+          rawMinX = -10;
+          rawMaxX = 10;
+          rawMinY = -10;
+          rawMaxY = 10;
         }
-        const spanX = (maxX - minX) || 1;
-        const spanY = (maxY - minY) || 1;
-        minX -= spanX * 0.04;
-        maxX += spanX * 0.04;
-        minY -= spanY * 0.04;
-        maxY += spanY * 0.04;
+        const rawSpanX = (rawMaxX - rawMinX) || 1;
+        const rawSpanY = (rawMaxY - rawMinY) || 1;
+        const fullMinX = rawMinX - rawSpanX * 0.04;
+        const fullMaxX = rawMaxX + rawSpanX * 0.04;
+        const fullMinY = rawMinY - rawSpanY * 0.04;
+        const fullMaxY = rawMaxY + rawSpanY * 0.04;
+        const fullSpanX = fullMaxX - fullMinX;
+        const fullSpanY = fullMaxY - fullMinY;
 
-        const sx = (v) => padL + ((v - minX) / (maxX - minX)) * (width - padL - padR);
-        const sy = (v) => (height - padB) - ((v - minY) / (maxY - minY)) * (height - padT - padB);
+        const activeEmbModel = emb.byId?.get(activeId) || null;
+        const defaultCenter = activeEmbModel
+          ? { x: activeEmbModel.x, y: activeEmbModel.y }
+          : { x: (fullMinX + fullMaxX) / 2, y: (fullMinY + fullMaxY) / 2 };
 
-        const svgChildren = [];
+        const visSpanX = fullSpanX / zoomLevel;
+        const visSpanY = fullSpanY / zoomLevel;
+        const clampCenter = (cxVal, cyVal, spanX, spanY) => ({
+          x: Math.max(fullMinX + spanX / 2, Math.min(fullMaxX - spanX / 2, cxVal)),
+          y: Math.max(fullMinY + spanY / 2, Math.min(fullMaxY - spanY / 2, cyVal)),
+        });
+
+        let minX = fullMinX;
+        let maxX = fullMaxX;
+        let minY = fullMinY;
+        let maxY = fullMaxY;
+        let activeCenter = clampCenter(defaultCenter.x, defaultCenter.y, visSpanX, visSpanY);
+        if (zoomLevel > 1) {
+          const baseC = zoomCenter || defaultCenter;
+          activeCenter = clampCenter(baseC.x, baseC.y, visSpanX, visSpanY);
+          minX = activeCenter.x - visSpanX / 2;
+          maxX = activeCenter.x + visSpanX / 2;
+          minY = activeCenter.y - visSpanY / 2;
+          maxY = activeCenter.y + visSpanY / 2;
+        }
+
+        const sx = (v) => padL + ((v - minX) / (maxX - minX)) * plotW;
+        const sy = (v) => (height - padB) - ((v - minY) / (maxY - minY)) * plotH;
+
+        const defaultPeekText = activeEmbModel
+          ? `Pinned: ${activeEmbModel.cellLine} (${activeEmbModel.id}) · ${activeEmbModel.disease} · Hover any dot to preview`
+          : "Hover or tab any point to preview · Click to pin";
+        peekHost = el("span", { className: "p4-umap-peek", "aria-live": "polite" }, defaultPeekText);
+
+        const zoomIdx = Math.max(0, ZOOM_STEPS.indexOf(zoomLevel));
+        const setZoomAt = (nextZoom, centerCandidate) => {
+          zoomLevel = nextZoom;
+          if (zoomLevel <= 1) {
+            zoomLevel = 1;
+            zoomCenter = null;
+          } else {
+            const nextSpanX = fullSpanX / zoomLevel;
+            const nextSpanY = fullSpanY / zoomLevel;
+            const base = centerCandidate || zoomCenter || defaultCenter;
+            zoomCenter = clampCenter(base.x, base.y, nextSpanX, nextSpanY);
+          }
+          renderContent();
+        };
+        const panBy = (dxFrac, dyFrac) => {
+          if (zoomLevel <= 1) return;
+          const base = zoomCenter || activeCenter;
+          zoomCenter = clampCenter(base.x + dxFrac * visSpanX, base.y + dyFrac * visSpanY, visSpanX, visSpanY);
+          renderContent();
+        };
+
+        const zoomControls = el("div", { className: "p4-umap-zoom-controls", role: "group", "aria-label": "Scatter plot zoom and pan" },
+          el("button", {
+            type: "button",
+            className: "p4-zoom-btn",
+            dataset: { zoomAction: "out" },
+            "aria-label": "Zoom out scatter plot",
+            disabled: zoomLevel <= 1,
+            onClick: () => setZoomAt(ZOOM_STEPS[Math.max(0, zoomIdx - 1)]),
+          }, "−"),
+          el("span", { className: "p4-zoom-readout" }, `${Math.round(zoomLevel * 100)}%`),
+          el("button", {
+            type: "button",
+            className: "p4-zoom-btn",
+            dataset: { zoomAction: "in" },
+            "aria-label": "Zoom in scatter plot",
+            disabled: zoomIdx >= ZOOM_STEPS.length - 1,
+            onClick: () => setZoomAt(ZOOM_STEPS[Math.min(ZOOM_STEPS.length - 1, zoomIdx + 1)]),
+          }, "+"),
+          el("button", {
+            type: "button",
+            className: "p4-zoom-btn",
+            dataset: { zoomAction: "pinned" },
+            "aria-label": "Zoom into pinned model",
+            disabled: !activeEmbModel,
+            onClick: () => {
+              if (activeEmbModel) setZoomAt(2.5, { x: activeEmbModel.x, y: activeEmbModel.y });
+            },
+          }, "Zoom to pinned"),
+          zoomLevel > 1 ? el("span", { className: "p4-umap-pan-group" },
+            el("button", {
+              type: "button",
+              className: "p4-zoom-btn p4-pan-btn",
+              dataset: { zoomAction: "left" },
+              "aria-label": "Pan scatter plot left",
+              onClick: () => panBy(-0.25, 0),
+            }, "←"),
+            el("button", {
+              type: "button",
+              className: "p4-zoom-btn p4-pan-btn",
+              dataset: { zoomAction: "up" },
+              "aria-label": "Pan scatter plot up",
+              onClick: () => panBy(0, 0.25),
+            }, "↑"),
+            el("button", {
+              type: "button",
+              className: "p4-zoom-btn p4-pan-btn",
+              dataset: { zoomAction: "down" },
+              "aria-label": "Pan scatter plot down",
+              onClick: () => panBy(0, -0.25),
+            }, "↓"),
+            el("button", {
+              type: "button",
+              className: "p4-zoom-btn p4-pan-btn",
+              dataset: { zoomAction: "right" },
+              "aria-label": "Pan scatter plot right",
+              onClick: () => panBy(0.25, 0),
+            }, "→"),
+            el("button", {
+              type: "button",
+              className: "p4-zoom-btn",
+              dataset: { zoomAction: "reset" },
+              "aria-label": "Reset scatter plot zoom",
+              onClick: () => setZoomAt(1, null),
+            }, "Reset")
+          ) : null
+        );
+
+        const plotBar = el("div", { className: "p4-umap-plotbar" }, peekHost, zoomControls);
+
+        const clipId = ctx.uid("umap-clip");
+        const svgChildren = [
+          svgEl("defs", null,
+            svgEl("clipPath", { id: clipId },
+              svgEl("rect", {
+                x: String(padL),
+                y: String(padT),
+                width: String(plotW),
+                height: String(plotH),
+                rx: "6",
+              })
+            )
+          ),
+        ];
 
         // Background frame
         svgChildren.push(svgEl("rect", {
           x: String(padL),
           y: String(padT),
-          width: String(width - padL - padR),
-          height: String(height - padT - padB),
-          fill: "#fcfdfb",
-          stroke: "#d9e2dc",
+          width: String(plotW),
+          height: String(plotH),
+          fill: "#FFFFFF",
+          stroke: "#E5E7EB",
           "stroke-width": "1",
           rx: "6",
         }));
@@ -534,14 +756,14 @@
           const zx = sx(0).toFixed(1);
           svgChildren.push(svgEl("line", {
             x1: zx, y1: String(padT), x2: zx, y2: String(height - padB),
-            stroke: "#dce5df", "stroke-width": "1", "stroke-dasharray": "4 4",
+            stroke: "#E5E7EB", "stroke-width": "1", "stroke-dasharray": "4 4",
           }));
         }
         if (minY <= 0 && maxY >= 0) {
           const zy = sy(0).toFixed(1);
           svgChildren.push(svgEl("line", {
             x1: String(padL), y1: zy, x2: String(width - padR), y2: zy,
-            stroke: "#dce5df", "stroke-width": "1", "stroke-dasharray": "4 4",
+            stroke: "#E5E7EB", "stroke-width": "1", "stroke-dasharray": "4 4",
           }));
         }
 
@@ -554,17 +776,17 @@
           svgChildren.push(
             svgEl("text", {
               x: px,
-              y: String(height - padB + 16),
+              y: String(height - padB + 17),
               "text-anchor": "middle",
-              fill: "#536864",
-              "font-size": "11",
+              fill: "#6B7280",
+              "font-size": "12",
             }, formatNum(vx, 1)),
             svgEl("text", {
               x: String(padL - 8),
               y: String(Number(py) + 4),
               "text-anchor": "end",
-              fill: "#536864",
-              "font-size": "11",
+              fill: "#6B7280",
+              "font-size": "12",
             }, formatNum(vy, 1))
           );
         }
@@ -574,22 +796,22 @@
             x: String((padL + width - padR) / 2),
             y: String(height - 8),
             "text-anchor": "middle",
-            fill: "#192e2b",
-            "font-size": "12",
+            fill: "#111827",
+            "font-size": "13",
             "font-weight": "600",
           }, "PC1 (Chronos · unitless)"),
           svgEl("text", {
             x: "16",
             y: String((padT + height - padB) / 2),
             "text-anchor": "middle",
-            fill: "#192e2b",
-            "font-size": "12",
+            fill: "#111827",
+            "font-size": "13",
             "font-weight": "600",
             transform: `rotate(-90 16 ${(padT + height - padB) / 2})`,
           }, "PC2 (Chronos · unitless)")
         );
 
-        // Paint order: dimmed non-catalog -> matched non-catalog -> selected non-catalog -> dimmed catalog -> matched catalog -> emerald halo
+        // Paint order: dimmed non-catalog -> matched non-catalog -> selected non-catalog -> dimmed catalog -> matched catalog -> blue focus halo
         const dimmedRegular = [];
         const matchedRegular = [];
         const selectedRegular = [];
@@ -622,6 +844,16 @@
           ...matchedCatalog,
         ];
 
+        const zoomScale = Math.min(1.35, 1 + (zoomLevel - 1) * 0.14);
+        const isCompactSubset = displayModels.length <= 160;
+        const pointNodes = [];
+
+        const showPeekForModel = (m) => {
+          if (peekHost) {
+            peekHost.textContent = `${m.cellLine} (${m.id}) · ${m.disease} · ${m.lineage} · PC1 ${formatNum(m.x, 2)}, PC2 ${formatNum(m.y, 2)}`;
+          }
+        };
+
         for (const m of orderedPoints) {
           const isMatched = isHighlightedFn(m);
           const isDiseaseHit = isDiseaseHitFn(m);
@@ -629,8 +861,15 @@
           const color = colorForLineage(paletteMap, m.lineage);
           const cx = sx(m.x).toFixed(1);
           const cy = sy(m.y).toFixed(1);
-          const r = isSelected ? "7.2" : (m.inCatalog ? "6.5" : "3.6");
-          const opacity = isSelected ? "1" : (isMatched ? "0.92" : (m.inCatalog ? "0.65" : "0.20"));
+
+          let baseR;
+          if (isSelected) baseR = 9.2;
+          else if (m.inCatalog) baseR = 8.4;
+          else if (isMatched) baseR = (isCompactSubset || isDiseaseHit) ? 6.4 : 5.2;
+          else baseR = 4.4;
+          const r = (baseR * zoomScale).toFixed(1);
+
+          const opacity = isSelected ? "1" : (isMatched ? "0.90" : (m.inCatalog ? "0.70" : "0.16"));
           const classes = [
             "p4-umap-dot",
             m.inCatalog ? "is-catalog" : "",
@@ -649,14 +888,14 @@
             `PC2 ${formatNum(m.y, 2)}`,
           ].filter(Boolean).join(", ");
 
-          svgChildren.push(svgEl("circle", {
+          pointNodes.push(svgEl("circle", {
             cx,
             cy,
             r,
             fill: color,
             "fill-opacity": opacity,
-            stroke: m.inCatalog ? "#192e2b" : (isDiseaseHit ? "#11634f" : "#ffffff"),
-            "stroke-width": m.inCatalog ? "2.4" : (isDiseaseHit ? "1.6" : "0.6"),
+            stroke: m.inCatalog ? "#192e2b" : ((isSelected || isDiseaseHit) ? "#0066CC" : "#ffffff"),
+            "stroke-width": m.inCatalog ? "2.6" : ((isSelected || isDiseaseHit) ? "1.9" : "1.0"),
             "stroke-opacity": isMatched || m.inCatalog || isSelected ? "1" : "0.25",
             className: classes,
             tabindex: "0",
@@ -667,6 +906,8 @@
             "data-in-catalog": String(Boolean(m.inCatalog)),
             "data-lineage": m.lineage,
             "data-color": color,
+            onMouseEnter: () => showPeekForModel(m),
+            onFocus: () => showPeekForModel(m),
             onClick: () => selectModel(m.id),
             onKeyDown: (ev) => {
               if (ev.key === "Enter" || ev.key === " ") {
@@ -678,43 +919,83 @@
         }
 
         if (haloTarget) {
-          svgChildren.push(svgEl("circle", {
+          pointNodes.push(svgEl("circle", {
             className: "p4-focus-halo",
             cx: sx(haloTarget.x).toFixed(1),
             cy: sy(haloTarget.y).toFixed(1),
-            r: "11",
+            r: (14.5 * zoomScale).toFixed(1),
             fill: "none",
-            stroke: "#11634f",
-            "stroke-width": "2.4",
+            stroke: "#0066CC",
+            "stroke-width": "2.5",
             "pointer-events": "none",
           }));
         }
 
+        svgChildren.push(svgEl("g", { "clip-path": `url(#${clipId})` }, ...pointNodes));
+
+        let dragState = null;
         const svg = svgEl("svg", {
-          className: "p4-umap-svg",
+          className: `p4-umap-svg${zoomLevel > 1 ? " is-zoomed" : ""}`,
           viewBox: `0 0 ${width} ${height}`,
           role: "region",
           "aria-label": "DepMap 26Q1 CRISPR Chronos dependency scatter plot. Tab through points and press Enter or Space to pin model details.",
+          onPointerDown: (ev) => {
+            if (zoomLevel <= 1 || ev.button !== 0) return;
+            dragState = {
+              x: ev.clientX,
+              y: ev.clientY,
+              cx: activeCenter.x,
+              cy: activeCenter.y,
+              moved: false,
+            };
+          },
+          onPointerMove: (ev) => {
+            if (!dragState) return;
+            const dx = ev.clientX - dragState.x;
+            const dy = ev.clientY - dragState.y;
+            if (!dragState.moved && (dx * dx + dy * dy) > 16) {
+              dragState.moved = true;
+            }
+          },
+          onPointerUp: (ev) => {
+            if (!dragState) return;
+            const state = dragState;
+            dragState = null;
+            if (!state.moved) return;
+            const rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : null;
+            const pxW = rect && rect.width ? (rect.width * (plotW / width)) : plotW;
+            const pxH = rect && rect.height ? (rect.height * (plotH / height)) : plotH;
+            const dx = ev.clientX - state.x;
+            const dy = ev.clientY - state.y;
+            zoomCenter = clampCenter(
+              state.cx - (dx / pxW) * visSpanX,
+              state.cy + (dy / pxH) * visSpanY,
+              visSpanX,
+              visSpanY
+            );
+            renderContent();
+          },
         }, ...svgChildren);
 
         const legendNote = el("div", { className: "p4-svg-legend" },
           el("span", { className: "p4-svg-key" },
             el("span", { className: "p4-key-catalog", "aria-hidden": "true" }),
-            "Verified catalog model (dark #192e2b ring, painted above background)"
+            "Verified catalog model (dark #192e2b ring)"
           ),
           el("span", { className: "p4-svg-key" },
-            el("span", { className: "p4-key-selected", "aria-hidden": "true" }),
-            "Selected / pinned model (emerald #11634f halo)"
+            el("span", { className: "p4-key-selected", style: { borderColor: "#0066CC" }, "aria-hidden": "true" }),
+            "Pinned model (blue #0066CC focus ring)"
           )
         );
 
-        viewHost.replaceChildren(svg, legendNote);
+        viewHost.replaceChildren(plotBar, svg, legendNote);
 
         if (focusedCircleId) {
           const target = viewHost.querySelector(`circle[data-model-id="${escapeAttr(focusedCircleId)}"]`);
-          if (target && typeof target.focus === "function") {
-            target.focus({ preventScroll: true });
-          }
+          target?.focus?.({ preventScroll: true });
+        } else if (focusedZoomAction) {
+          const btn = viewHost.querySelector(`button.p4-zoom-btn[data-zoom-action="${escapeAttr(focusedZoomAction)}"]`);
+          if (btn && !btn.disabled) btn.focus?.({ preventScroll: true });
         }
       }
 
@@ -841,7 +1122,7 @@
 
         if (focusedBtnId) {
           const btn = viewHost.querySelector(`button.p4-row-btn[data-model-id="${escapeAttr(focusedBtnId)}"]`);
-          if (btn && typeof btn.focus === "function") btn.focus({ preventScroll: true });
+          btn?.focus?.({ preventScroll: true });
         }
       }
 
@@ -850,8 +1131,18 @@
         const { emb, auditById, unmappedArchival, paletteMap } = lookups;
         const st = ctx.state?.get?.() || {};
         const selectedDisease = st.selectedDisease || "";
+        const focusDisease = typeof ctx.data?.resolveFocusDisease === "function"
+          ? ctx.data.resolveFocusDisease(selectedDisease)
+          : (selectedDisease || "Ewing Sarcoma");
+
+        const embHits = emb.models.filter((m) => ctx.data.matchDisease(m.disease, focusDisease));
+        const archivalHits = unmappedArchival.filter((m) => ctx.data.matchDisease(m.disease, focusDisease));
+        const diseaseAvailable = embHits.length > 0;
+        const diseaseHighlightActive = diseaseAvailable && highlightDisease;
+        const diseaseFilterActive = diseaseAvailable && filterDiseaseOnly;
 
         renderCohortToggle(emb);
+        renderCoverageStrip(selectedDisease, focusDisease, emb, embHits, archivalHits);
         renderArchivalNotice(unmappedArchival, emb);
 
         const cohortModels = peddepOnly
@@ -860,19 +1151,15 @@
 
         const top10Set = new Set(emb.top10Lineages || []);
         const q = searchQuery.trim().toLowerCase();
-        const diseaseHitsInCohort = selectedDisease
-          ? cohortModels.filter((m) => ctx.data.matchDisease(m.disease, selectedDisease))
-          : [];
 
-        renderDiseaseBar(selectedDisease, diseaseHitsInCohort.length);
         renderLineageChips(cohortModels, emb, paletteMap);
 
-        const isDiseaseHitFn = (m) => Boolean(selectedDisease && highlightDisease && ctx.data.matchDisease(m.disease, selectedDisease));
+        const isDiseaseHitFn = (m) => Boolean(diseaseHighlightActive && ctx.data.matchDisease(m.disease, focusDisease));
 
         const matchesLocalFilters = (m) => {
           if (activeLineage === "__other__" && top10Set.has(m.lineage)) return false;
           if (activeLineage !== "__all__" && activeLineage !== "__other__" && m.lineage !== activeLineage) return false;
-          if (filterDiseaseOnly && selectedDisease && !ctx.data.matchDisease(m.disease, selectedDisease)) return false;
+          if (diseaseFilterActive && !ctx.data.matchDisease(m.disease, focusDisease)) return false;
           if (q) {
             const hay = `${m.cellLine} ${m.id} ${m.lineage} ${m.disease}`.toLowerCase();
             if (!hay.includes(q)) return false;
@@ -880,16 +1167,16 @@
           return true;
         };
 
-        const displayModels = (filterDiseaseOnly && selectedDisease)
-          ? cohortModels.filter((m) => ctx.data.matchDisease(m.disease, selectedDisease))
+        const displayModels = diseaseFilterActive
+          ? cohortModels.filter((m) => ctx.data.matchDisease(m.disease, focusDisease))
           : cohortModels;
 
         const matchingModels = cohortModels.filter(matchesLocalFilters);
-        const hasActiveFilter = Boolean(q || activeLineage !== "__all__" || (selectedDisease && (highlightDisease || filterDiseaseOnly)));
+        const hasActiveHighlight = Boolean(q || activeLineage !== "__all__" || diseaseHighlightActive || diseaseFilterActive);
         const isHighlightedFn = (m) => {
           if (!matchesLocalFilters(m)) return false;
-          if (selectedDisease && highlightDisease && !filterDiseaseOnly && !q && activeLineage === "__all__") {
-            return ctx.data.matchDisease(m.disease, selectedDisease);
+          if (diseaseHighlightActive && !diseaseFilterActive && !q && activeLineage === "__all__") {
+            return ctx.data.matchDisease(m.disease, focusDisease);
           }
           return true;
         };
@@ -901,10 +1188,19 @@
               : (matchingModels[0]?.id || cohortModels[0]?.id || ""));
 
         if (statusHost) {
-          const catalogCount = matchingModels.filter((m) => m.inCatalog).length;
-          statusHost.textContent = hasActiveFilter
-            ? `${matchingModels.length.toLocaleString()} highlighted of ${cohortModels.length.toLocaleString()} mapped · ${catalogCount} in verified catalog`
-            : `${cohortModels.length.toLocaleString()} mapped models · ${catalogCount} in verified catalog`;
+          if (renderedVariant === "accessible-table") {
+            const catalogCount = matchingModels.filter((m) => m.inCatalog).length;
+            const hasTableFilter = Boolean(q || activeLineage !== "__all__" || diseaseFilterActive);
+            statusHost.textContent = hasTableFilter
+              ? `${matchingModels.length.toLocaleString()} matching of ${cohortModels.length.toLocaleString()} mapped · ${catalogCount} in verified catalog`
+              : `${cohortModels.length.toLocaleString()} mapped models · ${catalogCount} in verified catalog`;
+          } else {
+            const highlightedModels = cohortModels.filter(isHighlightedFn);
+            const catalogCount = highlightedModels.filter((m) => m.inCatalog).length;
+            statusHost.textContent = hasActiveHighlight
+              ? `${highlightedModels.length.toLocaleString()} highlighted of ${cohortModels.length.toLocaleString()} mapped · ${catalogCount} in verified catalog`
+              : `${cohortModels.length.toLocaleString()} mapped models · ${catalogCount} in verified catalog`;
+          }
         }
 
         if (renderedVariant === "accessible-table") {
@@ -916,9 +1212,11 @@
         renderInspector(activeId, lookups, selectedDisease);
       }
 
+      const controlsShell = buildControls();
       rootEl = ctx.ui.el("div", { className: "p4-module p4-umap-module" },
         buildHeader(),
-        buildControls()
+        coverageHost,
+        controlsShell
       );
       container.replaceChildren(rootEl);
       renderContent();
@@ -937,15 +1235,25 @@
             lastGlobalModelId = st.selectedModelId;
             pinnedModelId = st.selectedModelId;
           }
+          const nextDisease = st.selectedDisease || "";
+          if (nextDisease !== lastSelectedDisease) {
+            lastSelectedDisease = nextDisease;
+            highlightDisease = Boolean(nextDisease);
+            if (!nextDisease) filterDiseaseOnly = false;
+            page = 0;
+          }
           renderContent();
         },
         unmount() {
+          zoomLevel = 1;
+          zoomCenter = null;
           rootEl = null;
           cohortHost = null;
+          coverageHost = null;
           archivalHost = null;
-          diseaseHost = null;
           chipsHost = null;
           statusHost = null;
+          peekHost = null;
           viewHost = null;
           inspectorHost = null;
           searchInputEl = null;
@@ -993,6 +1301,9 @@
         const otherChip = mod.querySelector('.p4-lineage-chip[data-lineage="__other__"]');
         if (!otherChip || otherChip.getAttribute("data-color") !== OTHER_LINEAGE_COLOR) {
           return { ok: false, reason: `Missing Other lineages fallback chip with color ${OTHER_LINEAGE_COLOR}.` };
+        }
+        if (!mod.querySelector(".p4-dep-coverage")) {
+          return { ok: false, reason: "Missing .p4-dep-coverage context strip." };
         }
         if (!mod.querySelector(".p4-inspector-card")) {
           return { ok: false, reason: "Missing .p4-inspector-card DOM." };

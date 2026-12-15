@@ -275,21 +275,6 @@ button:disabled {
   margin-top: 2px;
 }
 
-.cme-classic-link {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none;
-  padding: 6px 9px;
-  border-radius: 7px;
-}
-
-.cme-classic-link:hover {
-  background: #EFEFEF;
-  color: var(--ink);
-}
-
 .cme-qc-pill {
   display: inline-flex;
   align-items: center;

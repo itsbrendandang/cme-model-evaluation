@@ -6,13 +6,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
     "/": ("app/index.html", "text/html"),
-    "/classic": ("app/classic.html", "text/html"),
-    "/explorer.css": ("app/explorer.css", "text/css"),
-    "/explorer.js": ("app/explorer.js", "text/javascript"),
-    "/audit.js": ("app/audit.js", "text/javascript"),
-    "/audit.css": ("app/audit.css", "text/css"),
-    "/trajectory.js": ("app/trajectory.js", "text/javascript"),
-    "/trajectory.css": ("app/trajectory.css", "text/css"),
     "/core/workbench.css": ("app/core/workbench.css", "text/css"),
     "/core/registry.js": ("app/core/registry.js", "text/javascript"),
     "/core/data_store.js": ("app/core/data_store.js", "text/javascript"),
@@ -118,11 +111,19 @@ ASSETS = {
     "/peddep_2021_ids.json": ("open_data/peddep_2021_ids.json", "application/json"),
     "/peddep_2021_references.csv": ("open_data/peddep_2021_references.csv", "text/csv"),
     "/example.json": ("open_data/example.json", "application/json"),
+    "/hra_organs_3d.json": ("open_data/hra_organs_3d.json", "application/json"),
 }
 
 
 class Explorer(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path.partition("?")[0] in ("/classic", "/classic/"):
+            self.send_response(301)
+            self.send_header("Location", "/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+
         try:
             if self.path in ASSETS:
                 file, content_type = ASSETS[self.path]

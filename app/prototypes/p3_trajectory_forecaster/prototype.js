@@ -11,14 +11,14 @@
     shortLabel: "Culture & Timelines",
     name: "Culture Outcomes & Timelines",
     tagline:
-      "Verified direct-patient culture completion rates, 24-medium SOP comparisons, and multi-track milestone timelines.",
+      "Review lab observations, workflow records, and public releases for a research model.",
     audience:
       "Lab operations & model-development leads tracking attempt timelines, culture expansion success rates, and media recipes.",
     layout: "stacked",
     slots: [
-      { id: "summary", label: "Culture Expansion Baseline" },
-      { id: "primary", label: "Multi-Track Milestone Timeline" },
-      { id: "secondary", label: "Media & Reagent Recommender" },
+      { id: "primary", label: "Model Timeline & Evidence" },
+      { id: "summary", label: "Catalog Totals & Expansion Baseline" },
+      { id: "secondary", label: "Culture Media & Research Methods" },
     ],
     defaultFeatures: [
       { slot: "summary", featureId: "p3-culture-outcomes", variant: "bars-dashboard" },

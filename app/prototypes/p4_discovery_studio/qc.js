@@ -641,4 +641,208 @@
       }
     },
   });
+
+  CME.registerQCCheck({
+    id: "qc-p4-source-overview-separation",
+    scope: SCOPE,
+    category: "Source Separation",
+    title: "Selected cancer 3-source overview separates mouse, CRISPR, and GDSC2 predictions",
+    run({ data }) {
+      if (typeof document === "undefined") {
+        return CME.qc.warn("Document unavailable; 3-source overview separation DOM check skipped.");
+      }
+
+      if (!CME.getFeature("p4-metastasis-tropism")) {
+        return CME.qc.fail("Feature 'p4-metastasis-tropism' is not registered.");
+      }
+
+      const stateBefore = JSON.stringify(CME.state.get());
+      const scratch = createScratchHost(1040);
+      let handle = null;
+
+      try {
+        handle = CME.mountFeature("p4-metastasis-tropism", scratch, {
+          prototypeId: SCOPE,
+          variant: "organ-matrix",
+          data,
+          sandbox: true,
+        });
+        if (handle.status !== "ok") {
+          return CME.qc.fail(
+            `p4-metastasis-tropism[organ-matrix] failed to mount: ${handle.error?.message || "unknown error"}`
+          );
+        }
+        if (JSON.stringify(CME.state.get()) !== stateBefore) {
+          return CME.qc.fail("p4-metastasis-tropism[organ-matrix] mutated CME.state synchronously during mount().");
+        }
+
+        const brief = scratch.querySelector('.p4-source-brief[data-p4-source-brief="true"]');
+        if (!brief) {
+          return CME.qc.fail('Missing .p4-source-brief[data-p4-source-brief="true"] 3-source cancer overview.');
+        }
+
+        const cards = Array.from(brief.querySelectorAll(".p4-source-card"));
+        if (cards.length !== 3) {
+          return CME.qc.fail(`Expected 3 separate .p4-source-card panels inside .p4-source-brief, found ${cards.length}.`);
+        }
+
+        const metmapCard = brief.querySelector('.p4-source-card[data-source="metmap"]');
+        const crisprCard = brief.querySelector('.p4-source-card[data-source="crispr"]');
+        const gdsc2Card = brief.querySelector('.p4-source-card[data-source="gdsc2"]');
+        if (!metmapCard || !crisprCard || !gdsc2Card) {
+          return CME.qc.fail("Missing one or more required source cards (metmap, crispr, gdsc2).");
+        }
+
+        const briefText = brief.textContent || "";
+        const briefLower = briefText.toLowerCase();
+        if (!briefLower.includes("not measured per patient")) {
+          return CME.qc.fail("3-source overview missing explicit 'not measured per patient' disclosure.");
+        }
+        if (!briefLower.includes("never combined into one score")) {
+          return CME.qc.fail("3-source overview missing explicit 'never combined into one score' statement.");
+        }
+
+        const metText = metmapCard.textContent || "";
+        const crisprText = crisprCard.textContent || "";
+        const gdsc2Text = gdsc2Card.textContent || "";
+        if (!metText.includes("MetMap 500") || metText.includes("DepMap 26Q1") || metText.includes("GDSC2 v8.5")) {
+          return CME.qc.fail("MetMap source card failed strict separation of MetMap 500 from DepMap 26Q1 / GDSC2 v8.5.");
+        }
+        if (!crisprText.includes("DepMap 26Q1") || crisprText.includes("MetMap 500") || crisprText.includes("GDSC2 v8.5")) {
+          return CME.qc.fail("CRISPR source card failed strict separation of DepMap 26Q1 from MetMap 500 / GDSC2 v8.5.");
+        }
+        if (
+          !gdsc2Text.includes("GDSC2 v8.5") ||
+          !gdsc2Text.toLowerCase().includes("not measured per patient") ||
+          gdsc2Text.includes("MetMap 500") ||
+          gdsc2Text.includes("DepMap 26Q1")
+        ) {
+          return CME.qc.fail("GDSC2 source card failed strict separation or missing 'not measured per patient' disclosure.");
+        }
+
+        const workspace = scratch.querySelector(".p4-met-workspace");
+        const inspector = scratch.querySelector(".p4-met-workspace .p4-met-inspector");
+        const metTable = scratch.querySelector(".p4-met-workspace .p4-met-table");
+        const metRows = scratch.querySelectorAll(".p4-met-workspace .p4-met-table tbody tr");
+        if (!workspace || !inspector || !inspector.textContent.trim()) {
+          return CME.qc.fail("Missing .p4-met-workspace .p4-met-inspector panel beside MetMap table.");
+        }
+        if (!metTable || metRows.length !== 26) {
+          return CME.qc.fail(`Expected 26 rows in .p4-met-workspace .p4-met-table, found ${metRows.length}.`);
+        }
+
+        handle.unmount();
+        handle = null;
+        if (scratch.childNodes.length !== 0) {
+          return CME.qc.fail(`p4-metastasis-tropism leaked ${scratch.childNodes.length} child nodes after unmount().`);
+        }
+
+        return CME.qc.pass(
+          "Verified 3-source cancer overview separates MetMap 500 (mice), DepMap 26Q1 (CRISPR), and GDSC2 v8.5 (predicted, not measured per patient), never combined into one score, with .p4-met-inspector beside the 26-row MetMap table and 0 leaked nodes.",
+          {
+            sourceCards: cards.length,
+            metmapRows: metRows.length,
+          }
+        );
+      } finally {
+        if (handle) {
+          try {
+            handle.unmount();
+          } catch {
+            // Ensure full cleanup.
+          }
+        }
+        scratch.remove();
+      }
+    },
+  });
+
+  CME.registerQCCheck({
+    id: "qc-p4-metmap-3d-organs",
+    scope: SCOPE,
+    category: "3D Anatomy",
+    title: "HuBMAP HRA (CC BY 4.0) 3D reference organs bundle & interactive viewer verified",
+    run({ data }) {
+      const organs3d = data?.organs3d;
+      if (!organs3d || organs3d.license !== "CC BY 4.0") {
+        return CME.qc.fail("3D organ bundle missing or lacks CC BY 4.0 license metadata.");
+      }
+      if (!organs3d.body?.v?.length || !organs3d.body?.f?.length) {
+        return CME.qc.fail("3D organ bundle missing reference upper-body silhouette mesh.");
+      }
+      const requiredOrgans = ["brain", "lung", "liver", "bone", "kidney"];
+      for (const key of requiredOrgans) {
+        const mesh = organs3d.organs?.[key];
+        if (!mesh || !Array.isArray(mesh.v) || !mesh.v.length || !Array.isArray(mesh.f) || !mesh.f.length) {
+          return CME.qc.fail(`3D organ bundle missing mesh vertices/faces for '${key}'.`);
+        }
+        if (!Array.isArray(mesh.centroid) || mesh.centroid.length !== 3) {
+          return CME.qc.fail(`3D organ bundle missing 3D centroid for '${key}'.`);
+        }
+      }
+
+      if (typeof document === "undefined") {
+        return CME.qc.warn("3D organ bundle metadata and meshes verified; document unavailable so DOM check skipped.", {
+          organs: requiredOrgans.length,
+        });
+      }
+
+      const stateBefore = JSON.stringify(CME.state.get());
+      const scratch = createScratchHost(1040);
+      let handle = null;
+
+      try {
+        handle = CME.mountFeature("p4-metastasis-tropism", scratch, {
+          prototypeId: SCOPE,
+          variant: "organ-matrix",
+          data,
+          sandbox: true,
+        });
+        if (handle.status !== "ok") {
+          return CME.qc.fail(`p4-metastasis-tropism[organ-matrix] mount failed: ${handle.error?.message || "unknown error"}`);
+        }
+        if (JSON.stringify(CME.state.get()) !== stateBefore) {
+          return CME.qc.fail("p4-metastasis-tropism[organ-matrix] mutated CME.state synchronously during 3D organ mount().");
+        }
+
+        const card = scratch.querySelector('.p4-organ3d-card[data-p4-organ3d="true"]');
+        const canvas = card?.querySelector("canvas.p4-organ3d-canvas");
+        const pills = card ? card.querySelectorAll(".p4-organ3d-pill") : [];
+        const cardText = card?.textContent || "";
+
+        if (!card || !canvas) {
+          return CME.qc.fail('Missing .p4-organ3d-card[data-p4-organ3d="true"] or canvas.p4-organ3d-canvas.');
+        }
+        if (pills.length !== 5) {
+          return CME.qc.fail(`Expected 5 .p4-organ3d-pill spotlight buttons, found ${pills.length}.`);
+        }
+        if (!cardText.includes("HuBMAP") || !cardText.includes("CC BY 4.0") || !cardText.toLowerCase().includes("not an individual patient scan")) {
+          return CME.qc.fail("3D organ card missing HuBMAP CC BY 4.0 attribution or non-clinical disclosure.");
+        }
+
+        handle.unmount();
+        handle = null;
+        if (scratch.childNodes.length !== 0) {
+          return CME.qc.fail(`3D organ viewer leaked ${scratch.childNodes.length} DOM nodes after unmount().`);
+        }
+
+        return CME.qc.pass(
+          "Verified CC BY 4.0 HuBMAP 3D reference organ meshes (5 organs + upper-body silhouette), 5 spotlight pills, attribution & non-clinical disclosure, and 0 leaked DOM nodes.",
+          {
+            organs: requiredOrgans.length,
+            bodyFaces: Math.floor(organs3d.body.f.length / 3),
+          }
+        );
+      } finally {
+        if (handle) {
+          try {
+            handle.unmount();
+          } catch {
+            // Ensure full cleanup.
+          }
+        }
+        scratch.remove();
+      }
+    },
+  });
 })();

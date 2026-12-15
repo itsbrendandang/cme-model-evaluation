@@ -1,7 +1,7 @@
 # Pipeline ↔ explorer contract
 
-The explorer (`app/explorer.js`) reads the CSVs that `scripts/explore.py`
-serves **by column position**. The scripts that write `open_data/` and the
+The workbench loads the public CSVs through `app/core/data_store.js` and
+`scripts/explore.py`. The scripts that write `open_data/` and the
 explorer must change together. `tests/test_open_data_contract.py` freezes
 this contract; if it fails, you changed one side without the other.
 

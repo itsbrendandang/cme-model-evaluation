@@ -46,15 +46,14 @@ def test_css_scoping_handles_comments_functional_selectors_and_keyframes():
 
 def test_page_asset_parity():
     assert qc_check.check_asset_parity() == []
-    for url in ("/", "/classic"):
-        path, mime_type = ASSETS[url]
-        assert mime_type == "text/html"
-        references = qc_check.read_page(ROOT / path).references
-        assert {kind for kind, _ in references} == {"stylesheet", "module"}
-        for kind, reference in references:
-            path, mime_type = ASSETS[reference]
-            assert (ROOT / path).is_file()
-            assert mime_type == qc_check.ASSET_TYPES[kind][1]
+    path, mime_type = ASSETS["/"]
+    assert mime_type == "text/html"
+    references = qc_check.read_page(ROOT / path).references
+    assert {kind for kind, _ in references} == {"stylesheet", "module"}
+    for kind, reference in references:
+        path, mime_type = ASSETS[reference]
+        assert (ROOT / path).is_file()
+        assert mime_type == qc_check.ASSET_TYPES[kind][1]
 
 
 def test_page_asset_parity_reports_unmapped_and_unreferenced_files(tmp_path):

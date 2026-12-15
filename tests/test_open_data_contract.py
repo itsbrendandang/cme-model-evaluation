@@ -1,6 +1,6 @@
 """Freeze the pipeline-to-UI contract.
 
-app/explorer.js reads these CSVs by column position. Renaming, reordering,
+The modular workbench consumes these CSVs. Renaming, reordering,
 or removing a column here breaks the explorer silently. Update
 docs/CONTRACTS.md and the explorer together with any change.
 """

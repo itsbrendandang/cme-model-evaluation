@@ -685,8 +685,7 @@
         swapBtn,
         compareBtn,
         compareSelect,
-        qcBtn,
-        el("a", {className: "cme-classic-link", href: "/classic"}, "Classic explorer ↗")
+        qcBtn
       )
     );
 

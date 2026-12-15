@@ -316,6 +316,7 @@
         peddepIdsText,
         referencesText,
         exampleText,
+        organs3dText,
       ] = await Promise.all([
         loadText("/audit.json"),
         loadText("/formats.csv"),
@@ -327,11 +328,13 @@
         loadText("/peddep_2021_ids.json"),
         loadText("/peddep_2021_references.csv"),
         loadText("/example.json"),
+        loadText("/hra_organs_3d.json"),
       ]);
 
       const audit = JSON.parse(auditText);
       const peddepIds = JSON.parse(peddepIdsText);
       const exampleReview = JSON.parse(exampleText);
+      const organs3d = JSON.parse(organs3dText);
       const formats = buildFormats(formatsText);
       const screening = buildScreening(screeningText);
       const metastasis = buildMetastasis(metastasisText);
@@ -368,6 +371,7 @@
         embedding,
         references,
         exampleReview,
+        organs3d,
         allDiseases,
         cloneExampleReview: () => JSON.parse(JSON.stringify(exampleReview)),
         normalizeDisease,

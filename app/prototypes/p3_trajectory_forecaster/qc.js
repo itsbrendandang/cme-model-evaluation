@@ -261,7 +261,7 @@
         return fail(`Expected layout 'stacked', got '${proto.layout}'.`);
       }
 
-      const expectedSlots = ["summary", "primary", "secondary"];
+      const expectedSlots = ["primary", "summary", "secondary"];
       const actualSlots = (proto.slots || []).map((s) => s.id);
       if (
         actualSlots.length !== expectedSlots.length ||

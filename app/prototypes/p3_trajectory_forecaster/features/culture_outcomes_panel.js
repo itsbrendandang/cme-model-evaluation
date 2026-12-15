@@ -227,8 +227,12 @@
         },
         el("div", { className: "p3-kpi-card" },
           el("span", { className: "p3-kpi-label" }, "Known Completion"),
-          el("strong", { className: "p3-kpi-value p3-num", style: { fontVariantNumeric: "tabular-nums" } }, overall.completion || "83.5%"),
-          el("span", { className: "p3-kpi-sub p3-num", style: { fontVariantNumeric: "tabular-nums" } }, `${overall.completeKnown} completed / known`)
+          el("strong", { className: "p3-kpi-value p3-num", style: { fontVariantNumeric: "tabular-nums" } },
+            `${overall.complete} of ${overall.known} (${overall.completion || "83.5%"})`
+          ),
+          el("span", { className: "p3-kpi-sub p3-num", style: { fontVariantNumeric: "tabular-nums" } },
+            `${overall.snapshot} snapshot · ${overall.unresolved} unresolved excluded`
+          )
         ),
         el("div", { className: "p3-kpi-card" },
           el("span", { className: "p3-kpi-label" }, "Unresolved Outcomes"),
@@ -421,7 +425,7 @@
         }
 
         const caveat = el("p", { className: "p3-caveat-note" },
-          `Scope caveat (${overall.snapshot}): The verified catalog reports ${overall.completeKnown} (${overall.completion}) completed vs. terminated among known outcomes and omits samples that failed initial verification, so it cannot estimate success from fresh tissue. Records lack stage/passage dates, model IDs may recur across records and formats, “Adherent” does not confirm 2D vs. 3D dimensionality, and outcome flags mark disagreements with the separate expansion field.`
+          `Scope caveat (${overall.snapshot}): ${overall.complete} of ${overall.known} known outcomes completed (${overall.completion}). The ${overall.unresolved} unresolved records are excluded. The verified catalog cannot estimate success starting from fresh tissue. Records lack stage/passage dates, model IDs may recur across records and formats, “Adherent” does not confirm 2D vs. 3D dimensionality, and outcome flags mark disagreements with the separate expansion field.`
         );
 
         root.replaceChildren(header, kpiStrip, controlsBar, bodyNode, caveat);

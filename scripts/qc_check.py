@@ -22,7 +22,7 @@ PROTOTYPES = (
     "p4_discovery_studio",
     "p5_local_copilot_hub",
 )
-PAGES = {"/": "app/index.html", "/classic": "app/classic.html"}
+PAGES = {"/": "app/index.html"}
 ASSET_TYPES = {"stylesheet": (".css", "text/css"), "module": (".js", "text/javascript")}
 SCRIPT_END = re.compile(r"</script", re.IGNORECASE)
 CSS_TOKENS = re.compile(r"""/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[{}();,]""", re.DOTALL)
