@@ -19,7 +19,6 @@
     "#999933",
   ];
   const OTHER_LINEAGE_COLOR = "#8a9992";
-  const PAGE_SIZE = 25;
   const ZOOM_STEPS = [1, 1.6, 2.5, 4];
 
   function buildLineagePalette(top10Lineages) {

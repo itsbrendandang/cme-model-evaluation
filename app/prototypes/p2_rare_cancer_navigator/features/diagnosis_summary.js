@@ -6,24 +6,6 @@
     throw new Error("window.CME must be initialized before registering p2-diagnosis-summary.");
   }
 
-  function findBestDiseaseRow(rows, focusDisease, data) {
-    if (!Array.isArray(rows) || !rows.length || !data) return null;
-    const normTarget = typeof data.normalizeDisease === "function"
-      ? data.normalizeDisease(focusDisease)
-      : String(focusDisease || "").toLowerCase();
-    const exact = rows.find((r) => {
-      const normRow = typeof data.normalizeDisease === "function"
-        ? data.normalizeDisease(r.cancerType)
-        : String(r.cancerType || "").toLowerCase();
-      return normRow === normTarget;
-    });
-    if (exact) return exact;
-    if (typeof data.matchDisease === "function") {
-      return rows.find((r) => data.matchDisease(r.cancerType, focusDisease)) || null;
-    }
-    return null;
-  }
-
   function buildSummaryModel(data, rawSelected) {
     const focusDisease = data.resolveFocusDisease(rawSelected);
     const models = data.audit?.models || [];
@@ -34,8 +16,8 @@
     const listedModels = matchedModels.filter((m) => m.availability === "listed");
     const unknownAvailCount = matchedModels.filter((m) => m.availability === "unknown").length;
 
-    const metRow = findBestDiseaseRow(data.metastasis?.rows || [], focusDisease, data);
-    const scrRow = findBestDiseaseRow(data.screening?.rows || [], focusDisease, data);
+    const metRow = data.findDiseaseRow(data.metastasis?.rows || [], focusDisease);
+    const scrRow = data.findDiseaseRow(data.screening?.rows || [], focusDisease);
     const drugs = data.screening?.drugs || [];
     const scoredDrugs = scrRow
       ? drugs

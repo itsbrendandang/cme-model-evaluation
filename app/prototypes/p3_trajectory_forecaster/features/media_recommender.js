@@ -20,14 +20,6 @@
     "Wnt3A CM",
   ];
 
-  const QUICK_INDEX_CHIPS = [
-    "Y-27632",
-    "R-spondin 1",
-    "Noggin",
-    "FBS",
-    "B-27",
-  ];
-
   function displayCell(value) {
     const str = String(value ?? "").trim();
     return str || "—";

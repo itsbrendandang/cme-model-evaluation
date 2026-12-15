@@ -77,6 +77,9 @@ Code: MIT. GDSC and Cell Model Passports (Wellcome Sanger Institute) and DepMap 
 used under their published terms; cite them when you use the outputs. Only aggregate
 results and public-source tables are committed.
 
+`open_data/hra_organs_3d.json` is simplified from the HuBMAP Human Reference Atlas 3D reference organs
+(CC BY 4.0); the explorer shows that attribution beside the 3D organ map.
+
 ## Model audit and trajectories
 
 Run `python3 scripts/explore.py` and open <http://127.0.0.1:8765>. The dashboard starts with the 82-model pediatric study cohort. Search by model name, DepMap ID or disease, inspect the evidence, record a review and export the filtered roster. The growth summary below the roster describes a separate verified culture catalog. A repository listing records a documented source and date; current stock needs a fresh check.

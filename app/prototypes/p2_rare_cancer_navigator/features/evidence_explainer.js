@@ -26,35 +26,8 @@
     "small", "large", "of", "and", "the", "b",
   ]);
 
-  function normalizeText(value) {
-    return String(value || "")
-      .toLowerCase()
-      .replaceAll("’", "'")
-      .replaceAll("'s", "s")
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim();
-  }
-
-  function findBestDiseaseRow(rows, focusDisease, data) {
-    if (!Array.isArray(rows) || !rows.length || !data) return null;
-    const normTarget = typeof data.normalizeDisease === "function"
-      ? data.normalizeDisease(focusDisease)
-      : normalizeText(focusDisease);
-    const exact = rows.find((r) => {
-      const normRow = typeof data.normalizeDisease === "function"
-        ? data.normalizeDisease(r.cancerType)
-        : normalizeText(r.cancerType);
-      return normRow === normTarget;
-    });
-    if (exact) return exact;
-    if (typeof data.matchDisease === "function") {
-      return rows.find((r) => data.matchDisease(r.cancerType, focusDisease)) || null;
-    }
-    return null;
-  }
-
   function extractFocusReferenceKeys(focusDisease) {
-    const norm = normalizeText(focusDisease);
+    const norm = CME.data.normalizeDisease(focusDisease);
     const tokens = norm.split(/\s+/).filter(Boolean);
     const keys = [];
     for (const tok of tokens) {
@@ -80,7 +53,7 @@
     const matchingNumbers = new Set();
     if (!keys.length) return matchingNumbers;
     for (const ref of refs) {
-      const normCit = normalizeText(ref.citation);
+      const normCit = CME.data.normalizeDisease(ref.citation);
       if (keys.some((k) => normCit.includes(k))) {
         matchingNumbers.add(ref.number);
       }
@@ -91,8 +64,8 @@
   function computeEvidenceState(data, focusDisease) {
     const allModels = data.audit?.models || [];
     const matchedModels = allModels.filter((m) => data.matchDisease(m.disease, focusDisease));
-    const metRow = findBestDiseaseRow(data.metastasis?.rows || [], focusDisease, data);
-    const scrRow = findBestDiseaseRow(data.screening?.rows || [], focusDisease, data);
+    const metRow = data.findDiseaseRow(data.metastasis?.rows || [], focusDisease);
+    const scrRow = data.findDiseaseRow(data.screening?.rows || [], focusDisease);
     const drugs = data.screening?.drugs || [];
 
     const topDrugs = scrRow

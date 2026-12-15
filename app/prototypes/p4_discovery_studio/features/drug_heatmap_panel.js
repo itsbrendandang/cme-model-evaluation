@@ -44,17 +44,6 @@
     };
   }
 
-  function findFocusRow(rows, data, focusDisease) {
-    if (!focusDisease || !Array.isArray(rows) || !rows.length) return null;
-    const normFocus = data.normalizeDisease(focusDisease).replace(/\bewings\b/g, "ewing");
-    const exact = rows.find((r) => {
-      const normRow = data.normalizeDisease(r.cancerType).replace(/\bewings\b/g, "ewing");
-      return normRow === normFocus;
-    });
-    if (exact) return exact;
-    return rows.find((r) => data.matchDisease(r.cancerType, focusDisease)) || null;
-  }
-
   function escapeAttr(val) {
     if (typeof CSS !== "undefined" && typeof CSS.escape === "function") {
       return CSS.escape(String(val));
@@ -181,8 +170,8 @@
         }
 
         const focusDisease = ctx.data.resolveFocusDisease(selectedDisease);
-        const targetRow = (selectedDisease && findFocusRow(visibleRows, ctx.data, selectedDisease))
-          || findFocusRow(visibleRows, ctx.data, focusDisease)
+        const targetRow = (selectedDisease && ctx.data.findDiseaseRow(visibleRows, selectedDisease))
+          || ctx.data.findDiseaseRow(visibleRows, focusDisease)
           || visibleRows[0];
 
         const ranked = rankDrugsForRow(targetRow, drugs);
@@ -197,7 +186,7 @@
         if (!focusStripHost) return;
         const { el, formatNum } = ctx.ui;
         const focusDisease = ctx.data.resolveFocusDisease(selectedDisease);
-        const focusRow = findFocusRow(rows, ctx.data, focusDisease);
+        const focusRow = ctx.data.findDiseaseRow(rows, focusDisease);
 
         const activeQuickDrug = (typeof document !== "undefined" && focusStripHost.contains(document.activeElement))
           ? document.activeElement?.dataset?.quickDrug || null
@@ -390,7 +379,7 @@
         const q = searchQuery.trim().toLowerCase();
         const visibleRows = q ? rows.filter((r) => r.cancerType.toLowerCase().includes(q)) : rows;
         const focusDisease = ctx.data.resolveFocusDisease(selectedDisease);
-        const pinRow = findFocusRow(visibleRows, ctx.data, focusDisease);
+        const pinRow = ctx.data.findDiseaseRow(visibleRows, focusDisease);
         const orderedRows = pinRow
           ? [pinRow, ...visibleRows.filter((r) => r !== pinRow)]
           : visibleRows;

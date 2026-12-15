@@ -463,7 +463,7 @@
   border-color: #D1D5DB;
 }
 
-.proto-p3_trajectory_forecaster .p3-format-row[data-flagged="true"] {
+.proto-p3_trajectory_forecaster .p3-format-row[data-flagged="true"]:not(.is-overall) {
   border-color: #E5E7EB;
   background: #FFFFFF;
 }

@@ -87,6 +87,15 @@
     return singularA === singularB || singularA.includes(singularB) || singularB.includes(singularA);
   }
 
+  // Prefer an exact normalized name match, then fall back to the looser matchDisease rule.
+  function findDiseaseRow(rows, focusDisease) {
+    if (!focusDisease || !Array.isArray(rows) || !rows.length) return null;
+    const target = normalizeDisease(focusDisease).replace(/\bewings\b/g, "ewing");
+    return rows.find((r) => normalizeDisease(r.cancerType).replace(/\bewings\b/g, "ewing") === target)
+      || rows.find((r) => matchDisease(r.cancerType, focusDisease))
+      || null;
+  }
+
   function resolveFocusDisease(selectedDisease) {
     return selectedDisease && String(selectedDisease).trim() ? String(selectedDisease).trim() : "Ewing Sarcoma";
   }
@@ -354,6 +363,7 @@
         allDiseases,
         normalizeDisease,
         matchDisease,
+        findDiseaseRow,
         resolveFocusDisease,
         recordQuery,
         getTelemetry,
@@ -376,6 +386,7 @@
     loadAll,
     normalizeDisease,
     matchDisease,
+    findDiseaseRow,
     resolveFocusDisease,
     recordQuery,
     getTelemetry,
