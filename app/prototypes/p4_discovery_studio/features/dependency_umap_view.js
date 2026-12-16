@@ -59,7 +59,7 @@
   CME.registerFeature({
     id: "p4-dependency-map",
     prototype: "p4_discovery_studio",
-    title: "CRISPR Dependency Projection",
+    title: "Genes cancer cells need to survive (CRISPR screen)",
     slot: "primary",
 
     mount(container, initialCtx) {
@@ -112,13 +112,13 @@
         return el("header", { className: "p4-module-head" },
           el("div", { className: "p4-module-head-top" },
             el("div", { className: "p4-module-title-row" },
-              badge("Measured in cell lines · DepMap 26Q1", "verified"),
-              el("h2", { className: "p4-module-title" }, "CRISPR Dependency Map (DepMap 26Q1)")
+              badge("Lab-grown cancer cells · DepMap 26Q1", "verified"),
+              el("h2", { className: "p4-module-title" }, "Which genes cancer cells need to survive (CRISPR screen)")
             ),
             cohortHost
           ),
           el("p", { className: "p4-module-sub" },
-            "Each dot is one cancer cell line. Its position summarises which genes that cell line needs to survive, from DepMap 26Q1 CRISPR gene-effect scores (Chronos) reduced to their first two principal components. Dots that sit close together have broadly similar gene dependencies. This flat view leaves out much of the detail, and the axes have no units."
+            "A CRISPR screen switches off genes one at a time to find which ones cancer cells need to survive. Each dot is one cancer model (cell line): cancer cells taken from a patient and kept growing in a lab for research. DepMap is a public database of these experiments on about 1,200 cell lines; 26Q1 is its early-2026 release. How to read this map: dots close together have more similar gene needs; each colour marks a tissue type. The map compresses many measurements into two directions (principal components), so the axes have no units. These are lab results, not patient results."
           )
         );
       }
@@ -131,8 +131,8 @@
           type: "search",
           className: "p4-search-input",
           value: searchQuery,
-          placeholder: "Name, DepMap ID, lineage or disease…",
-          "aria-label": "Find cell lines by name, DepMap ID, lineage, or disease. Matches are highlighted on the map.",
+          placeholder: "Cell line name, DepMap ID, tissue type, or cancer…",
+          "aria-label": "Find cell lines by name, DepMap ID, tissue type, or cancer. Matches are highlighted on the map.",
           onInput: (ev) => {
             searchQuery = ev.target.value;
             renderContent();
@@ -142,7 +142,7 @@
 
         const toolbar = el("div", { className: "p4-toolbar" },
           el("div", { className: "p4-control" },
-            el("label", { htmlFor: searchId }, "Find a cell line"),
+            el("label", { htmlFor: searchId }, "Find a cancer cell line"),
             searchInputEl
           ),
           statusHost
@@ -153,7 +153,7 @@
           role: "region",
           "aria-label": "Focus cancer coverage on this map",
         });
-        chipsHost = el("div", { className: "p4-lineage-chips", role: "group", "aria-label": "Highlight cell lines by tissue lineage" });
+        chipsHost = el("div", { className: "p4-lineage-chips", role: "group", "aria-label": "Highlight cell lines by tissue type" });
         archivalHost = el("div", { className: "p4-archival-slot" });
         viewHost = el("div", { className: "p4-umap-view p4-umap-canvas-wrap" });
         inspectorHost = el("aside", { className: "p4-inspector-card", "aria-label": "Pinned cell line details", "aria-live": "polite" });
@@ -191,7 +191,7 @@
               peddepOnly = true;
               renderContent();
             },
-          }, `PedDep 2021 only (${peddepMappedCount} of ${peddepTotal})`)
+          }, `Childhood-cancer study only (PedDep 2021: ${peddepMappedCount} of ${peddepTotal})`)
         );
       }
 
@@ -346,7 +346,7 @@
         }
 
         const chips = [
-          el("span", { className: "p4-chips-label" }, "Dot colour = tissue lineage. Click to highlight:"),
+          el("span", { className: "p4-chips-label" }, "Each dot is one cancer cell line. Colour shows tissue type. Choose a colour to highlight:"),
           el("button", {
             type: "button",
             className: "p4-lineage-chip",
@@ -356,7 +356,7 @@
               activeLineage = "__all__";
               renderContent();
             },
-          }, `All lineages (${cohortModels.length.toLocaleString()})`),
+          }, `All tissue types (${cohortModels.length.toLocaleString()})`),
           ...top10.map((lineage, idx) => {
             const color = CURATED_10_PALETTE[idx] || OTHER_LINEAGE_COLOR;
             const count = counts.get(lineage) || 0;
@@ -392,7 +392,7 @@
             style: { backgroundColor: OTHER_LINEAGE_COLOR },
             "aria-hidden": "true",
           }),
-          `Other lineages (${otherCount})`),
+          `Other tissue types (${otherCount})`),
         ];
 
         chipsHost.replaceChildren(...chips);
@@ -412,15 +412,15 @@
         if (!embModel && !auditModel) {
           inspectorHost.replaceChildren(
             el("div", { className: "p4-inspector-empty" },
-              el("h3", { className: "p4-inspector-title" }, "Cell line details"),
-              el("p", null, "Click a dot (or tab to it and press Enter) to pin a cell line and see its lineage, disease, data source and repository listing.")
+              el("h3", { className: "p4-inspector-title" }, "Cancer cell line details"),
+              el("p", null, "Select a dot (or use Tab and press Enter) to keep a cancer cell line selected and see its tissue type, cancer name, data source, and catalog listing.")
             )
           );
           return;
         }
 
         const name = embModel?.cellLine || auditModel?.name || activeId;
-        const lineage = embModel?.lineage || auditModel?.lineage || "Not documented";
+        const lineage = embModel?.lineage || auditModel?.lineage || "Not recorded";
         const disease = embModel?.disease || auditModel?.disease || "Not documented";
         const color = colorForLineage(paletteMap, lineage);
         const isPeddep = Boolean(embModel?.inPeddep || auditModel);
@@ -430,9 +430,9 @@
         const isDiseaseMatch = Boolean(selectedDisease && ctx.data.matchDisease(disease, selectedDisease));
 
         const badgeRow = [
-          isMapped26Q1 ? badge("Measured in cell lines · DepMap 26Q1", "verified") : null,
+          isMapped26Q1 ? badge("Measured in lab-grown cells · DepMap 26Q1", "verified") : null,
           isPeddep ? badge("PedDep 2021", "info") : null,
-          isCatalog ? badge("In verified catalog", "verified") : null,
+          isCatalog ? badge("Listed in checked catalog", "verified") : null,
           isUnmappedArchival ? badge(`Older ${auditModel.annotationRelease || "20Q1"} record · not on the map`, "warning") : null,
           auditModel?.availability === "listed" ? badge(`Repository: ${auditModel.repository || "Listed"}`, "verified") : null,
           isDiseaseMatch ? badge("Matches cancer focus", "info") : null,
@@ -446,10 +446,10 @@
           ? link(`${auditModel.repository || "View listing"} ↗`, auditModel.repositoryUrl)
           : (auditModel?.repository
               ? auditModel.repository
-              : (isCatalog ? "Verified catalog" : "Not documented"));
+              : (isCatalog ? "Checked catalog" : "Not recorded"));
 
         const coordText = embModel
-          ? `PC1 ${formatNum(embModel.x, 2)} · PC2 ${formatNum(embModel.y, 2)}`
+          ? `Direction 1 ${formatNum(embModel.x, 2)} · Direction 2 ${formatNum(embModel.y, 2)}`
           : "Not on the map (no 26Q1 data)";
 
         inspectorHost.replaceChildren(
@@ -463,7 +463,7 @@
           ),
           el("div", { className: "p4-kv-grid p4-kv-list" },
             el("div", { className: "p4-kv-item" },
-              el("span", null, "Lineage"),
+              el("span", null, "Tissue type"),
               el("strong", null,
                 el("span", {
                   className: "p4-chip-swatch",
@@ -478,7 +478,7 @@
               el("strong", null, disease)
             ),
             el("div", { className: "p4-kv-item" },
-              el("span", null, "Map position"),
+              el("span", null, "Map position (two compressed directions)"),
               el("strong", null, coordText)
             ),
             el("div", { className: "p4-kv-item" },
@@ -608,8 +608,8 @@
 
         peekHost = el("span", { className: "p4-umap-peek" },
           zoomLevel > 1
-            ? "Drag to move · hover for details · click to pin"
-            : "Hover a dot for details · click to pin · double-click to zoom"
+            ? "Drag to move the map · point to a dot for details · select to keep it selected"
+            : "Point to a dot for details · select to keep it selected · double-click to zoom"
         );
 
         const zoomIdx = Math.max(0, ZOOM_STEPS.indexOf(zoomLevel));
@@ -677,7 +677,7 @@
             onClick: () => {
               if (activeEmbModel) setZoomAt(2.5, { x: activeEmbModel.x, y: activeEmbModel.y });
             },
-          }, "Zoom to pinned"),
+          }, "Zoom to selected dot"),
           el("button", {
             type: "button",
             className: "p4-zoom-btn",
@@ -795,7 +795,7 @@
             fill: "#111827",
             "font-size": "13",
             "font-weight": "600",
-          }, "Principal component 1 (no units)"),
+          }, "Direction 1 (principal component; no units)"),
           svgEl("text", {
             x: "15",
             y: String((padT + height - padB) / 2),
@@ -804,7 +804,7 @@
             "font-size": "13",
             "font-weight": "600",
             transform: `rotate(-90 15 ${(padT + height - padB) / 2})`,
-          }, "Principal component 2 (no units)")
+          }, "Direction 2 (principal component; no units)")
         );
 
         // Paint order: dimmed non-catalog -> matched non-catalog -> selected non-catalog -> dimmed catalog -> matched catalog -> blue focus halo
@@ -858,7 +858,7 @@
           tipHost.replaceChildren(...[
             el("strong", null, m.cellLine),
             el("span", null, m.disease),
-            el("span", { className: "p4-umap-tip-meta" }, `${m.lineage} · ${m.id}`),
+            el("span", { className: "p4-umap-tip-meta" }, `Tissue type: ${m.lineage} · Cell line ID: ${m.id}`),
             flags ? el("span", { className: "p4-umap-tip-meta" }, flags) : null,
           ].filter(Boolean));
           const fx = cxNum / width;
@@ -986,7 +986,7 @@
           className: `p4-umap-svg${zoomLevel > 1 ? " is-zoomed" : ""}`,
           viewBox: `0 0 ${width} ${height}`,
           role: "group",
-          "aria-label": "CRISPR dependency map of DepMap 26Q1 cell lines. Tab through the dots and press Enter or Space to pin a cell line.",
+          "aria-label": "Map of DepMap 26Q1 gene-switch-off results for cancer cell lines. Use Tab to move through the dots and press Enter or Space to select one.",
           onDblClick: (ev) => {
             if (zoomIdx >= ZOOM_STEPS.length - 1) return;
             ev.preventDefault?.();
@@ -1050,19 +1050,19 @@
         const legendNote = el("div", { className: "p4-svg-legend" },
           el("span", { className: "p4-svg-key" },
             el("span", { className: "p4-key-lineage", "aria-hidden": "true" }),
-            "Fill colour: tissue lineage (see chips above)"
+            "Dot colour: tissue type (see choices above)"
           ),
           el("span", { className: "p4-svg-key" },
             el("span", { className: "p4-key-catalog", "aria-hidden": "true" }),
-            "Dark ring: in the verified catalog"
+            "Dark ring: listed in the checked catalog"
           ),
           el("span", { className: "p4-svg-key" },
             el("span", { className: "p4-key-selected", "aria-hidden": "true" }),
-            "Blue halo: pinned cell line"
+            "Blue halo: selected cancer cell line"
           ),
           highlightedDiseaseName ? el("span", { className: "p4-svg-key" },
             el("span", { className: "p4-key-disease", "aria-hidden": "true" }),
-            `Blue outline: ${highlightedDiseaseName}`
+            `Blue outline: cancer type ${highlightedDiseaseName}`
           ) : null
         );
 
@@ -1142,8 +1142,8 @@
           const highlightedModels = cohortModels.filter(isHighlightedFn);
           const catalogCount = highlightedModels.filter((m) => m.inCatalog).length;
           statusHost.textContent = hasActiveHighlight
-            ? `${highlightedModels.length.toLocaleString()} of ${cohortModels.length.toLocaleString()} cell lines highlighted · ${catalogCount} in verified catalog`
-            : `${cohortModels.length.toLocaleString()} cell lines shown · ${catalogCount} in verified catalog`;
+            ? `${highlightedModels.length.toLocaleString()} of ${cohortModels.length.toLocaleString()} cell lines highlighted · ${catalogCount} in checked catalog`
+            : `${cohortModels.length.toLocaleString()} cell lines shown · ${catalogCount} in checked catalog`;
         }
 
         renderScatterPlot(displayModels, isHighlightedFn, isDiseaseHitFn, activeId, lookups,

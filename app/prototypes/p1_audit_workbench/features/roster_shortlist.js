@@ -30,9 +30,9 @@
   const SORT_LABELS = {
     name: "model name",
     disease: "cancer type",
-    mapped: "DepMap 26Q1 match",
-    signal: "predicted drug score",
-    repository: "repository listing",
+    mapped: "match in DepMap early-2026 release",
+    signal: "computer-estimated drug effect (z-score)",
+    repository: "cell bank catalog listing",
   };
 
   function compareDefault(a, b) {
@@ -144,7 +144,7 @@
   CME.registerFeature({
     id: "p1-roster-shortlist",
     prototype: "p1_audit_workbench",
-    title: "PedDep 82-Model Roster & Evidence Inspector",
+    title: "2021 PedDep cell line list and evidence",
     slot: "primary",
 
     mount(container, initialCtx) {
@@ -168,7 +168,7 @@
         id: searchId,
         type: "search",
         className: "p1-search-input",
-        placeholder: "Name, DepMap ID, cancer type or tissue",
+        placeholder: "Cell line name, DepMap catalogue number, cancer type or tissue",
         autocomplete: "off",
         onInput: (ev) => {
           searchQuery = ev.target.value || "";
@@ -197,9 +197,9 @@
         },
       });
 
-      const filterBar = el("div", { className: "p1-filter-bar", role: "search", "aria-label": "Filter the model roster" },
+      const filterBar = el("div", { className: "p1-filter-bar", role: "search", "aria-label": "Search and filter the cell line list" },
         el("div", { className: "p1-filter-field p1-filter-search" },
-          el("label", { htmlFor: searchId }, "Search models"),
+        el("label", { htmlFor: searchId }, "Search cell lines"),
           searchInput
         ),
         el("div", { className: "p1-filter-field" },
@@ -207,7 +207,7 @@
           diseaseSelect
         ),
         el("div", { className: "p1-filter-field" },
-          el("label", { htmlFor: evidenceId }, "Show"),
+          el("label", { htmlFor: evidenceId }, "Filter by"),
           evidenceSelect
         )
       );
@@ -215,14 +215,14 @@
       const rosterPane = el("div", { className: "p1-roster-pane" });
       const inspectorPane = el("aside", {
         className: "p1-inspector",
-        "aria-label": "Selected model details",
+        "aria-label": "Selected cell line details",
       });
       const layoutHost = el("div", { className: "p1-roster-layout" }, rosterPane, inspectorPane);
 
       container.replaceChildren(
-        el("h2", null, "Model roster"),
+        el("h2", null, "List of cell lines"),
         el("p", { className: "p1-section-intro" },
-          "Tick a model to add it to your shortlist. Select a row to see its evidence below the table."),
+          "Search the 82 childhood cancer cell lines from the 2021 PedDep study. Add a line to your shortlist, or select it to see what researchers have checked before a lab uses it."),
         filterBar,
         layoutHost
       );
@@ -284,7 +284,7 @@
         const modelDiseases = Array.from(diseaseCounts.keys()).sort((a, b) => a.localeCompare(b));
 
         const diseaseOptions = [
-          makeEl("option", { value: "" }, `All cancer types (${rawModels.length})`),
+          makeEl("option", { value: "" }, `All cancer types (${rawModels.length} cell lines)`),
           ...modelDiseases.map((d) => makeEl("option", { value: d }, `${d} (${diseaseCounts.get(d)})`)),
         ];
         if (selectedDisease && !diseaseCounts.has(selectedDisease)) {
@@ -301,12 +301,12 @@
         const shortlistedCount = diseaseModels.filter((m) => shortlistSet.has(m.id)).length;
 
         evidenceSelect.replaceChildren(
-          makeEl("option", { value: "all" }, `All models (${diseaseModels.length})`),
+          makeEl("option", { value: "all" }, `All cell lines (${diseaseModels.length})`),
           makeEl("option", { value: "shortlist" }, `On my shortlist (${shortlistedCount})`),
-          makeEl("option", { value: "listed" }, `Repository listing checked (${listedCount})`),
-          makeEl("option", { value: "unchecked" }, `Repository not checked yet (${diseaseModels.length - listedCount})`),
-          makeEl("option", { value: "mapped" }, `Matched in DepMap 26Q1 (${mappedCount})`),
-          makeEl("option", { value: "unmapped" }, `Only in archival 20Q1 (${unmappedCount})`)
+          makeEl("option", { value: "listed" }, `Cell bank listing checked (${listedCount})`),
+          makeEl("option", { value: "unchecked" }, `Cell bank not checked (${diseaseModels.length - listedCount})`),
+          makeEl("option", { value: "mapped" }, `In DepMap early-2026 release (${mappedCount})`),
+          makeEl("option", { value: "unmapped" }, `Only in older DepMap release (${unmappedCount})`)
         );
         evidenceSelect.value = evidenceFilter;
       }
@@ -344,8 +344,8 @@
         const activeId = selectedModel ? selectedModel.id : "";
 
         const rangeLabel = filtered.length === 0
-          ? "No models to show"
-          : `Showing ${startIdx + 1}–${startIdx + pageRows.length} of ${plural(filtered.length, "model", "models")}`
+          ? "No cell lines to show"
+          : `Showing cell lines ${startIdx + 1}–${startIdx + pageRows.length} of ${filtered.length}`
             + (sortKey === "default" ? "" : ` · sorted by ${SORT_LABELS[sortKey]}`);
 
         const pagination = makeEl("div", { className: "p1-pagination" },
@@ -383,8 +383,8 @@
           const hasLocalFilters = Boolean(searchQuery.trim()) || evidenceFilter !== "all";
           const noneForDisease = diseaseModels.length === 0;
           const message = noneForDisease
-            ? `None of the ${rawModels.length} PedDep 2021 models are labelled “${selectedDisease}”.`
-            : "No models match this search and filter.";
+            ? `None of the ${rawModels.length} cell lines in the 2021 PedDep study are listed under “${selectedDisease}.”`
+            : "No cell lines match this search and filter.";
           const emptyBox = makeEl("div", { className: "p1-empty-state" },
             makeEl("p", null, message),
             makeEl("div", { className: "p1-empty-actions" },
@@ -399,7 +399,7 @@
                   renderDynamic();
                   if (typeof searchInput.focus === "function") searchInput.focus();
                 },
-              }, "Clear search and filter") : null,
+              }, "Clear search and filters") : null,
               selectedDisease ? makeEl("button", {
                 type: "button",
                 className: `cme-btn ${noneForDisease ? "cme-btn-primary" : "cme-btn-secondary"}`,
@@ -417,11 +417,11 @@
 
         const columns = [
           { label: "Shortlist", className: "p1-col-shortlist" },
-          { label: "Model", sort: "name" },
+          { label: "Cell line", sort: "name" },
           { label: "Cancer type", sort: "disease" },
-          { label: "DepMap 26Q1", sort: "mapped" },
-          { label: "Top predicted drug", sort: "signal", describedBy: tableNoteId },
-          { label: "Repository", sort: "repository" },
+          { label: "DepMap match", sort: "mapped" },
+          { label: "Predicted drug effect", sort: "signal", describedBy: tableNoteId },
+          { label: "Cell bank", sort: "repository" },
         ];
 
         const thead = makeEl("thead", null,
@@ -451,10 +451,10 @@
           const isShortlisted = shortlistSet.has(m.id);
           const repoBadge = m.availability === "listed"
             ? badge(m.repository || "Listed", "verified")
-            : badge("Not checked yet", "unknown");
+            : badge("Not checked", "unknown");
           const mapBadge = m.mapped
             ? badge("Matched", "info")
-            : badge("Archival 20Q1 only", "warning");
+            : badge("Older release only", "warning");
           const signal = signalFor(m);
 
           const shortlistCell = makeEl("td", { className: "p1-col-shortlist" },
@@ -483,18 +483,18 @@
             makeEl("td", null, modelBtn),
             makeEl("td", null,
               makeEl("div", { className: "p1-disease-cell" }, m.disease || "Not recorded"),
-              makeEl("div", { className: "p1-lineage-sub" }, m.lineage)
+            makeEl("div", { className: "p1-lineage-sub", title: "Lineage means the broad tissue or cell group the cancer came from." }, m.lineage ? `Tissue group: ${m.lineage}` : "Tissue group not recorded")
             ),
             makeEl("td", null, mapBadge),
             makeEl("td", null, signal
-              ? makeEl("span", { title: `Predicted for the ${signal.cohort} cancer type (GDSC2 v8.5), not measured on ${m.name}` },
+              ? makeEl("span", { title: `Computer estimate for the ${signal.cohort} cancer type using GDSC2 v8.5. It is not a lab test on ${m.name} or a result for a patient. Lower, more negative scores mean a stronger predicted effect; below −1 counts as a predicted hit.` },
                 signal.drug,
                 makeEl("span", { className: "p1-signal-z" }, `z = ${ctx.ui.formatNum(signal.z, 2)}`)
               )
               : makeEl("span", {
                 className: "p1-lineage-sub",
-                title: "No matching cancer type in the bundled drug-screening table",
-              }, "No prediction")),
+                title: "The bundled drug experiment table has no data for this cancer type.",
+              }, "No estimate")),
             makeEl("td", null, repoBadge),
           ];
 
@@ -515,17 +515,17 @@
           className: "p1-table-wrap",
           role: "region",
           tabindex: "0",
-          "aria-label": "PedDep 2021 model roster, scrollable",
+          "aria-label": "2021 PedDep cell line list, scrollable",
         },
         makeEl("table", { className: "p1-roster-table" },
-          makeEl("caption", { className: "p1-visually-hidden" }, "PedDep 2021 model roster"),
+          makeEl("caption", { className: "p1-visually-hidden" }, "Cell lines in the 2021 PedDep study"),
           thead, tbody)
         );
 
         rosterPane.replaceChildren(pagination, tableWrap,
-          makeEl("p", { className: "p1-scroll-hint" }, "Scroll the table sideways to see all columns."),
+          makeEl("p", { className: "p1-scroll-hint" }, "Scroll sideways to see all columns."),
           makeEl("p", { className: "p1-screening-note", id: tableNoteId },
-          `Top predicted drug: the lowest predicted z-score among the ${drugCount} drugs in the bundled GDSC2 v8.5 table, for the model’s cancer type. A lower z means greater predicted sensitivity. It is a prediction for the cancer type, not a measurement on the model; “No prediction” means that table has no matching cancer type.`
+          `Predicted drug effect: the lowest computer-estimated drug score (z-score) among ${drugCount} drugs in the GDSC2 v8.5 table for this cancer type. Lower, more negative scores mean a stronger predicted effect; below −1 counts as a predicted hit. This is not a lab test on the cell line or a result for a patient. “No estimate” means the table has no data for this cancer type.`
         ));
       }
 
@@ -541,7 +541,7 @@
 
         if (!activeModel) {
           lastInspectorSignature = "";
-          inspectorPane.replaceChildren(makeEl("p", null, "No PedDep model available to inspect."));
+            inspectorPane.replaceChildren(makeEl("p", null, "No cell line is available to inspect."));
           return;
         }
 
@@ -560,13 +560,13 @@
         const feedbackEl = makeEl("p", {
           className: "p1-review-feedback",
           role: "status",
-        }, review.updatedAt ? `Last saved ${savedStamp(review.updatedAt)}.` : "Nothing saved yet.");
+        }, review.updatedAt ? `Last saved ${savedStamp(review.updatedAt)}.` : "No review saved yet.");
 
         const statusSelect = makeEl("select", {
           id: statusSelectId,
           dataset: { focusKey: "review-status" },
         }, ...REVIEW_STATUSES.map((s) =>
-          makeEl("option", { value: s, selected: s === review.status }, s)
+          makeEl("option", { value: s, selected: s === review.status }, s === "Unreviewed" ? "Not reviewed" : s)
         ));
         statusSelect.value = review.status;
 
@@ -574,7 +574,7 @@
           id: noteInputId,
           maxLength: 2000,
           rows: 3,
-          placeholder: "For example: stock check, growth confirmation, or a screening note",
+          placeholder: "For example: whether the cell bank has stock, whether the cells grew, or notes about experiments",
           dataset: { focusKey: "review-note" },
         });
         noteTextarea.value = review.note;
@@ -600,14 +600,14 @@
         },
         makeEl("div", { className: "p1-review-head" },
           makeEl("h4", null, `Your review of ${activeModel.name}`),
-          makeEl("p", { className: "p1-inspector-sub" }, "Kept in this browser only. Included in exports from this page.")
+          makeEl("p", { className: "p1-inspector-sub" }, "This review is saved only in this browser. It is included in files exported from this page.")
         ),
         makeEl("div", { className: "p1-review-field" },
           makeEl("label", { htmlFor: statusSelectId }, "Review status"),
           statusSelect
         ),
         makeEl("div", { className: "p1-review-field" },
-          makeEl("label", { htmlFor: noteInputId }, "Notes (up to 2,000 characters)"),
+          makeEl("label", { htmlFor: noteInputId }, "Your notes (up to 2,000 characters)"),
           noteTextarea
         ),
         makeEl("div", { className: "p1-review-actions" },
@@ -620,7 +620,7 @@
         ));
 
         const cellosaurusNode = activeModel.id === "ACH-000424"
-          ? link("Cellosaurus CVCL_2213", sources.identity?.url || "https://www.cellosaurus.org/CVCL_2213")
+          ? link("Cellosaurus cell line record (CVCL_2213)", sources.identity?.url || "https://www.cellosaurus.org/CVCL_2213")
           : link(
             `Search Cellosaurus for ${activeModel.id}`,
             `https://www.cellosaurus.org/search?input=${encodeURIComponent(activeModel.id)}`
@@ -634,33 +634,33 @@
               ? link(activeModel.repository || "Repository listing", activeModel.repositoryUrl)
               : (activeModel.repository || ""),
             activeModel.repositoryChecked ? ` · checked ${activeModel.repositoryChecked}.` : ".",
-            " Stock and delivery time are not confirmed."
+            " The listing does not confirm that cells are in stock or how long delivery will take."
           )
           : makeEl("span", { className: "p1-dl-inline" },
-            badge("Not checked yet", "unknown"),
-            " No repository catalog has been checked for this model."
+            badge("Not checked", "unknown"),
+            " No cell bank catalog page has been checked for this cell line."
           );
 
         const embeddingLink = sources.embedding?.url ? link("26Q1 model table", sources.embedding.url) : null;
         const mappingNode = activeModel.mapped
           ? makeEl("span", { className: "p1-dl-inline" },
-            badge("Matched", "info"),
-            ` Annotations from release ${activeModel.annotationRelease || "26Q1"}. `,
+            badge("Found in this release", "info"),
+            ` Cell line record in the early-2026 DepMap release (${activeModel.annotationRelease || "26Q1"}). `,
             embeddingLink
           )
           : makeEl("span", { className: "p1-dl-inline" },
-            badge("Not in 26Q1", "warning"),
-            ` Found only in the archival ${activeModel.annotationRelease || "20Q1"} annotations. `,
+            badge("Not in early-2026 release", "warning"),
+            ` Found only in the older DepMap ${activeModel.annotationRelease || "20Q1"} records. `,
             embeddingLink
           );
 
         const inspectorHead = makeEl("div", { className: "p1-inspector-head" },
           makeEl("div", null,
-            makeEl("p", { className: "p1-eyebrow" }, "Selected model"),
+            makeEl("p", { className: "p1-eyebrow" }, "Selected cell line"),
             makeEl("h3", null, activeModel.name),
             makeEl("p", { className: "p1-inspector-sub" },
               makeEl("code", null, activeModel.id),
-              ` · ${activeModel.disease || "Cancer type not recorded"} · ${activeModel.lineage || "Tissue not recorded"}`
+              ` · Cancer type: ${activeModel.disease || "not recorded"} · Tissue group: ${activeModel.lineage || "not recorded"}`
             )
           ),
           makeEl("button", {
@@ -673,32 +673,37 @@
 
         const signal = signalFor(activeModel);
         const evidenceDl = makeEl("dl", { className: "p1-evidence-dl" },
-          makeEl("dt", null, "CRISPR screen"),
+          makeEl("dt", null, "Gene-switching experiment (CRISPR screen)"),
           makeEl("dd", null,
             activeModel.screening === "measured"
-              ? badge("Measured", "verified")
-              : badge(String(activeModel.screening || "Unknown"), "unknown"),
-            " ",
-            link("Dharia et al. 2021 (PMC8049517)", activeModel.studyUrl || sources.study?.url || "https://pmc.ncbi.nlm.nih.gov/articles/PMC8049517/")
+              ? badge("Results recorded", "verified")
+              : badge(String(activeModel.screening || "Not known"), "unknown"),
+            " This experiment switched off genes one at a time to find which ones cancer cells need to live. ",
+            link("Read the 2021 study by Dharia et al.", activeModel.studyUrl || sources.study?.url || "https://pmc.ncbi.nlm.nih.gov/articles/PMC8049517/")
           ),
-          makeEl("dt", null, "DepMap 26Q1"),
+          makeEl("dt", null, "DepMap match (early-2026 release)"),
           makeEl("dd", null, mappingNode),
-          makeEl("dt", null, "Repository listing"),
+          makeEl("dt", null, "Cell bank catalog listing"),
           makeEl("dd", null, repoNode),
-          makeEl("dt", null, "Cell line identity"),
+          makeEl("dt", null, "Cell line catalogue record"),
           makeEl("dd", null, cellosaurusNode),
-          makeEl("dt", null, "Top predicted drug"),
+          makeEl("dt", null, "Strongest computer-estimated drug effect"),
           makeEl("dd", null, signal
-            ? `${signal.drug} (z = ${ctx.ui.formatNum(signal.z, 2)}). Predicted for the ${signal.cohort} cancer type (GDSC2 v8.5), not measured on this model.`
-            : "No prediction: the bundled drug-screening table has no matching cancer type."),
-          makeEl("dt", null, "Growth outcome"),
+            ? `${signal.drug} (predicted z-score = ${ctx.ui.formatNum(signal.z, 2)}). Computer estimate for the ${signal.cohort} cancer type (GDSC2 v8.5), not tested on this cell line or in patients. Lower, more negative means a stronger predicted effect; below −1 counts as a predicted hit.`
+            : "No estimate: the drug experiment table has no data for this cancer type."),
+          makeEl("dt", null, "Did the cells grow enough to store and share?"),
           makeEl("dd", null,
             badge("Not recorded", "unknown"),
-            " The separate catalog’s culture outcomes are totals and are not linked to individual PedDep models."
+            " Growth results in a separate catalog are totals. They are not linked to individual cell lines in the 2021 PedDep study."
           )
         );
 
-        keepFocus(inspectorPane, () => inspectorPane.replaceChildren(inspectorHead, evidenceDl, reviewForm));
+        keepFocus(inspectorPane, () => inspectorPane.replaceChildren(
+          inspectorHead,
+          makeEl("p", { className: "p1-inspector-sub" }, "Check these records and open questions before a lab relies on this cell line."),
+          evidenceDl,
+          reviewForm
+        ));
       }
 
       function renderDynamic(forceInspector = false, revealSelected = false) {

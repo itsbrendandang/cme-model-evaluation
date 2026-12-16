@@ -8,16 +8,16 @@
 
   CME.registerPrototype({
     id: "p1_audit_workbench",
-    shortLabel: "Cohort Audit",
-    name: "Pediatric Cohort Audit",
-    tagline: "The 82 pediatric cancer cell lines screened by Dharia et al. (2021), known as PedDep 2021: what has been measured, what matches current DepMap data, and which repository listings have been checked.",
+    shortLabel: "Cell line review",
+    name: "Childhood Cancer Cell Line Review",
+    tagline: "Check what is known about 82 lab-grown childhood cancer cell lines before a lab relies on them. PedDep 2021 is Dharia et al.'s 2021 study of these cell lines. See what researchers measured, which lines match DepMap, and which cell bank listings were checked.",
     layout: "stacked",
     evidenceDisclaimer:
-      "These records describe published laboratory cell lines, not patients, and are not treatment advice. A repository listing has been checked for one model only (TC-71, DSMZ ACC 516, on 2026-12-13); its stock and delivery time are unconfirmed, and the other 81 models have not been checked. Growth outcomes are not recorded for individual PedDep models; the culture-expansion figure comes from a separate patient-derived model catalog (July 28, 2026 snapshot). Predicted drug scores are estimates for a cancer type, not measurements on a model.",
+      "A cancer model (cell line) is cancer cells taken from a patient and kept growing in a lab so researchers can study them. These records describe lab cell lines, not patients, and this page is not medical advice. DepMap is a public database of gene-switching experiments on about 1,200 cancer cell lines; 26Q1 is its early-2026 release. A DepMap ID (ACH-…) is that database's catalogue number for a cell line. A cell bank catalog listing was checked for one model only (TC-71 at DSMZ, cell bank catalog code ACC 516, on 2026-12-13); this does not confirm that cells are in stock or how long delivery will take. The other 81 models have not been checked. Growth results are not recorded for individual PedDep models. The separate culture-growth figure comes from another catalog (July 28, 2026 snapshot). Drug scores are computer estimates for a cancer type, not tests on these models or patients.",
     slots: [
-      { id: "summary", label: "Coverage Summary" },
-      { id: "primary", label: "Roster & Evidence Inspector" },
-      { id: "secondary", label: "Shortlist & Audit Export" },
+      { id: "summary", label: "Evidence summary" },
+      { id: "primary", label: "Cell line list and details" },
+      { id: "secondary", label: "Shortlist, checks and export" },
     ],
     defaultFeatures: [
       { slot: "summary", featureId: "p1-coverage-cards" },

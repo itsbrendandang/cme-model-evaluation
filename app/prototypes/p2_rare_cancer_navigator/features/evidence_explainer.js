@@ -29,6 +29,18 @@
   const plural = (n, one, many) => (n === 1 ? one : many);
   const nameKey = (name) => CME.data.normalizeDisease(name).replace(/\bewings\b/g, "ewing");
 
+  function formatLineage(lineage) {
+    if (lineage === "CNS/Brain") return "Brain and spinal cord (CNS/Brain)";
+    if (lineage === "Peripheral Nervous System") return "Nerves outside the brain and spine (Peripheral Nervous System)";
+    return lineage;
+  }
+
+  function formatRelease(code) {
+    if (code === "20Q1") return "early-2020 release (20Q1)";
+    if (code === "26Q1") return "early-2026 release (26Q1)";
+    return `data release (${code})`;
+  }
+
   // A dataset may file this cancer under a differently spelled or broader group; say so rather than relabel it.
   const sameGroup = (row, focusDisease) => nameKey(row.cancerType) === nameKey(focusDisease);
   const groupName = (row, focusDisease) => (sameGroup(row, focusDisease) ? focusDisease : `“${row.cancerType}”`);
@@ -125,12 +137,16 @@
     const {el, link} = ui;
     if (m.availability === "listed") {
       return el("p", {className: "cme-p2-model-supply", dataset: {supply: "listed"}},
-        "Listed by a cell bank: ",
+        "Research cell bank catalog: ",
         m.repositoryUrl ? link(m.repository || "catalog entry", m.repositoryUrl) : (m.repository || "catalog entry"),
         m.repositoryChecked ? ` (checked ${m.repositoryChecked}; current stock not confirmed)` : " (current stock not confirmed)"
       );
     }
-    return el("p", {className: "cme-p2-model-supply", dataset: {supply: "unknown"}}, "Cell bank supply: not checked yet");
+    return el("p", {
+      className: "cme-p2-model-supply",
+      dataset: {supply: "unknown"},
+      title: "Nobody has checked yet whether a public cell bank supplies these cells to researchers.",
+    }, "Research cell bank supply: not checked yet");
   }
 
   function renderMeasuredLayered(ev, ui) {
@@ -141,40 +157,41 @@
     // Part A: cell lines in the pediatric dependency study
     const modelsBlock = el("div", {className: "cme-p2-subblock"},
       el("h4", {className: "cme-p2-subhead"},
-        n > 0 ? `Cell lines in the gene study (${n} of ${ev.allModels.length})` : "Cell lines in the gene study"
+        n > 0 ? `Lab-grown cell lines in the gene study (${n} of ${ev.allModels.length})` : "Lab-grown cell lines in the gene study"
       )
     );
 
     if (n > 0) {
       const screened = ev.matchedModels.filter((m) => m.screening === "measured").length;
       modelsBlock.appendChild(el("p", {className: "cme-p2-tier-note"},
-        `Dharia et al. (2021) studied ${ev.allModels.length} childhood-cancer cell lines. ${n === 1 ? "One is" : `${n} are`} ${ev.focusDisease}. `,
+        `A 2021 study of ${ev.allModels.length} childhood-cancer cell lines (PedDep 2021, Dharia et al.) included ${n === 1 ? "one" : n} from ${ev.focusDisease}. `,
         screened === n
-          ? `${n === 1 ? "It was" : `All ${n} were`} tested with a CRISPR screen: each gene is switched off in turn to see which ones the cells cannot live without. `
-          : `${screened} of ${n} were tested with a CRISPR screen: each gene is switched off in turn to see which ones the cells cannot live without. `,
-        "The code starting “ACH-” is the cell line’s DepMap ID, which a researcher can use to look it up. ",
-        link("Read the study", ev.studyUrl)
+          ? `${n === 1 ? "It was" : `All ${n} were`} tested with a CRISPR screen—an experiment that switches off genes one at a time to find which ones the cancer cells cannot live without. `
+          : `${screened} of ${n} were tested with a CRISPR screen—an experiment that switches off genes one at a time to find which ones the cancer cells cannot live without. `,
+        "Each code starting with “ACH-” is a lookup ID in DepMap, a public research database of these experiments on about 1,200 cancer cell lines, so a doctor or scientist can find the exact cells. ",
+        link("Read the published study", ev.studyUrl)
       ));
       const list = el("ul", {className: "cme-p2-model-grid"});
       for (const m of ev.matchedModels) {
+        const tissueLabel = formatLineage(m.lineage);
         list.appendChild(el("li", {className: "cme-p2-model-card"},
           el("div", {className: "cme-p2-model-head"},
             el("strong", {className: "cme-p2-model-name"}, m.name),
-            el("code", {className: "cme-p2-code"}, m.id)
+            el("code", {className: "cme-p2-code", title: "DepMap lookup ID for researchers"}, m.id)
           ),
           el("p", {className: "cme-p2-model-origin"},
-            nameKey(m.disease) === nameKey(ev.focusDisease) ? `Tissue: ${m.lineage}` : `Tissue: ${m.lineage} · listed as ${m.disease}`),
+            nameKey(m.disease) === nameKey(ev.focusDisease) ? `Body tissue: ${tissueLabel}` : `Body tissue: ${tissueLabel} · listed as ${m.disease}`),
           renderSupplyLine(m, ui),
           m.mapped
             ? null
-            : el("p", {className: "cme-p2-model-supply"}, `Found only in the study’s older data release (${m.annotationRelease}), not in the current DepMap release.`)
+            : el("p", {className: "cme-p2-model-supply"}, `Found only in the study’s older ${formatRelease(m.annotationRelease)}, not in DepMap’s early-2026 release (26Q1).`)
         ));
       }
       modelsBlock.appendChild(list);
     } else {
       modelsBlock.appendChild(el("p", {className: "cme-p2-empty-note"},
-        `None of the ${ev.allModels.length} childhood-cancer cell lines in Dharia et al. (2021) is ${ev.focusDisease}, so this guide has no gene-study results for it. Other studies may exist; your care team or a patient organization can point you to them. `,
-        link("Read the study", ev.studyUrl)
+        `The 2021 study of ${ev.allModels.length} childhood-cancer cell lines (PedDep 2021, Dharia et al.) did not include ${ev.focusDisease}, so this guide has no gene-screen results for it. Other research may still exist—your care team or a patient support group can help you find it. `,
+        link("Read the published study", ev.studyUrl)
       ));
     }
 
@@ -182,15 +199,15 @@
     const metBlock = el("div", {className: "cme-p2-subblock"},
       el("h4", {className: "cme-p2-subhead"},
         ev.metRow
-          ? `Where the cells spread in mice (${ev.metRow.nLines} cell ${plural(ev.metRow.nLines, "line", "lines")})`
-          : "Where the cells spread in mice"
+          ? `Which organs the cells spread to in mice (${ev.metRow.nLines} cell ${plural(ev.metRow.nLines, "line", "lines")})`
+          : "Which organs the cells spread to in mice"
       )
     );
 
     if (ev.metRow) {
       const nLines = ev.metRow.nLines;
       metBlock.appendChild(el("p", {className: "cme-p2-tier-note"},
-        `In the MetMap 500 study, ${nLines} ${groupName(ev.metRow, ev.focusDisease)} cell ${plural(nLines, "line was", "lines were")} injected into mice and later looked for in five organs.${groupNote(ev.metRow, ev.focusDisease)} Each bar shows the share of those ${nLines} cell lines counted as spreading to that organ.`
+        `In the MetMap 500 mouse study, researchers put ${nLines} ${groupName(ev.metRow, ev.focusDisease)} cell ${plural(nLines, "line", "lines")} into mice and measured which of five organs the cells spread to.${groupNote(ev.metRow, ev.focusDisease)} Each bar shows what percent of those ${nLines} cell ${plural(nLines, "line", "lines")} passed the study’s cut-off for spreading to that organ.`
       ));
       const organGrid = el("ul", {className: "cme-p2-organ-grid"});
       for (const {key, label} of ORGAN_LABELS) {
@@ -205,17 +222,20 @@
           el("div", {className: "cme-p2-bar-track", "aria-hidden": "true"},
             el("div", {className: "cme-p2-bar-fill cme-p2-bar-measured", style: {width: `${clampedPct}%`}})
           ),
-          el("span", {className: "cme-p2-organ-pot"}, `of ${nLines} cell lines · average score ${formatNum(pot, 2)}`)
+          el("span", {
+            className: "cme-p2-organ-pot",
+            title: "Average spread score (log₁₀ metastatic potential): higher means more cells reached that organ. Above −2 counts as spreading; near −4 means not detected.",
+          }, `of ${nLines} cell ${plural(nLines, "line", "lines")} · spread score ${formatNum(pot, 2)}`)
         ));
       }
       metBlock.appendChild(organGrid);
       metBlock.appendChild(el("p", {className: "cme-p2-scale-note"},
         el("strong", null, "How to read this. "),
-        "The study gives each cell line a spread score for each organ (its “metastatic potential”, on a log₁₀ scale). A cell line is counted as spreading when its score is above −2; scores near −4 mean the cells were not detected. These are lab-grown cells in mice: the results do not predict where a person’s cancer will spread."
+        "Each cell line gets a spread score for each organ (called “metastatic potential,” on a log₁₀ scale where higher numbers mean more cells reached that organ). A score above −2 counts as spreading; a score near −4 means no spread was found. Remember, these are lab-grown cells in mice—they do not predict where a person’s cancer will spread."
       ));
     } else {
       metBlock.appendChild(el("p", {className: "cme-p2-empty-note"},
-        `The MetMap 500 mouse study groups its cell lines into ${ev.metCount} cancer types, and ${ev.focusDisease} is not one of them, so there are no mouse results to show. This says nothing about how the cancer behaves in people.`
+        `The MetMap 500 mouse study put cancer cells into mice to measure organ spread across ${ev.metCount} cancer groups. ${ev.focusDisease} is not one of them, so there are no mouse results to show. This says nothing about how the cancer behaves in people.`
       ));
     }
 
@@ -229,17 +249,17 @@
 
     if (!ev.scrRow || !ev.topDrugs.length) {
       body.appendChild(el("p", {className: "cme-p2-empty-note"},
-        `The computer predictions in this guide cover ${ev.scrCount} cancer types and ${ev.drugCount} drugs. ${ev.focusDisease} is not one of those cancer types, so there are no predictions to show. That is a limit of this dataset, not a finding about treatment.`
+        `The computer drug estimates in this guide cover ${ev.scrCount} cancer groups and ${ev.drugCount} drugs. ${ev.focusDisease} is not included, so there are no drug estimates to show. That is simply a limit of this dataset, not a finding about treatment.`
       ));
       return body;
     }
 
     body.appendChild(el("p", {className: "cme-p2-tier-note"},
-      `The model scored ${ev.scoredDrugs.length} drugs for ${groupName(ev.scrRow, ev.focusDisease)} cell lines.${groupNote(ev.scrRow, ev.focusDisease)} `,
+      `The computer program scored ${ev.scoredDrugs.length} drugs for ${groupName(ev.scrRow, ev.focusDisease)} cells in a lab dish.${groupNote(ev.scrRow, ev.focusDisease)} Lower (more negative) scores mean a stronger estimated effect, and below −1 counts as a predicted hit: `,
       ev.hitCount > 0
         ? `${ev.hitCount} of ${ev.scoredDrugs.length} scored below −1. `
-        : `None scored below −1. `,
-      `The ${ev.topDrugs.length} lowest scores are shown, lowest first.`
+        : `none scored below −1. `,
+      `Here are the ${ev.topDrugs.length} strongest estimated effects (lowest predicted z-scores first).`
     ));
 
     const maxNeg = Math.max(1, ...ev.topDrugs.map((d) => (d.score < 0 ? Math.abs(d.score) : 0)));
@@ -249,15 +269,18 @@
         ? Math.min(100, Math.max(8, Math.round((Math.abs(item.score) / maxNeg) * 100)))
         : 0;
       const signalLabel = item.score < HIT_THRESHOLD
-        ? "Below −1: counted as a predicted effect in the dish"
+        ? "Below −1: predicted hit in a lab dish (untested)"
         : item.score < 0
-          ? "Between −1 and 0: slightly more sensitive than typical"
-          : "0 or above: no more sensitive than typical";
+          ? "Between −1 and 0: slightly stronger effect than typical (untested)"
+          : "0 or above: no stronger than typical cancer cells";
       list.appendChild(el("li", {className: "cme-p2-drug-card"},
         el("div", {className: "cme-p2-drug-head"},
           el("span", {className: "cme-p2-drug-rank"}, `${idx + 1}.`),
           el("strong", {className: "cme-p2-drug-name"}, item.drug),
-          el("span", {className: "cme-p2-score"}, `score ${formatNum(item.score, 2)}`)
+          el("span", {
+            className: "cme-p2-score",
+            title: "Predicted drug score (z-score): lower (more negative) means a stronger estimated effect in a lab dish; below −1 counts as a predicted hit.",
+          }, `score ${formatNum(item.score, 2)}`)
         ),
         el("div", {className: "cme-p2-bar-track", "aria-hidden": "true"},
           el("div", {className: "cme-p2-bar-fill cme-p2-bar-predicted", style: {width: `${strengthPct}%`}})
@@ -269,7 +292,7 @@
 
     body.appendChild(el("p", {className: "cme-p2-scale-note"},
       el("strong", null, "How to read this. "),
-      "The score is a z-score: it compares the predicted drug sensitivity of these cells with a typical cancer cell line. Negative means more sensitive than typical, and the model counts below −1 as a predicted effect. The model was trained on public lab drug-testing data (GDSC2, release 8.5). Drug names are shown as they appear in that dataset, and some are research compounds known only by a code. A prediction for cells in a dish is not evidence that a drug works or is safe for people, and nothing here is a treatment recommendation."
+      "Each number is a predicted drug score (z-score): a computer estimate of how strongly a drug would affect these cancer cells in a lab dish compared with a typical cancer cell line. Lower (more negative) means a stronger estimated effect, and below −1 counts as a predicted hit. The computer program learned from a public lab drug-testing database (GDSC2, Genomics of Drug Sensitivity in Cancer, release 8.5). Drug names appear as listed there—some are early research chemicals known only by a code. None of these estimates were tested in the lab or in patients, and nothing here is medical advice or a treatment recommendation."
     ));
 
     return body;
@@ -287,21 +310,21 @@
       {
         topic: "How any of this works in people",
         status: "Not measured here",
-        detail: "Gene tests in a dish, spread in mice and computer predictions do not measure safe doses, side effects, how the body processes a drug, how the immune system responds, or whether patients benefit. Those answers come from clinical trials and from your care team.",
+        detail: "Gene tests in a lab dish, spread in mice, and computer estimates do not measure safe doses, side effects, how the body handles a drug, how the immune system reacts, or whether patients actually benefit. Those answers come from studies in patients (clinical trials) and from your care team.",
       },
       {
-        topic: n > 0 ? "Whether researchers can obtain these cell lines" : "Whether researchers can obtain the study’s cell lines",
+        topic: n > 0 ? "Whether researchers can get these cell lines" : "Whether researchers can get the study’s cell lines",
         status: n > 0
           ? `${ev.unknownAvailMatched} of ${n} not checked`
           : `${ev.unknownAvailCohort} of ${total} not checked`,
         detail: n > 0
-          ? `For ${ev.unknownAvailMatched === n ? (n === 1 ? `the one ${ev.focusDisease} cell line` : `all ${n} ${ev.focusDisease} cell lines`) : `${ev.unknownAvailMatched} of the ${n} ${ev.focusDisease} cell lines`}, nobody has yet checked whether a cell bank supplies ${plural(n, "it", "them")}.${ev.listedMatched.length ? ` ${listedText(ev.listedMatched)} ${plural(ev.listedMatched.length, "appears", "appear")} in a cell bank catalog, but current stock and shipping still need to be confirmed.` : ""} This matters to researchers planning new experiments, not to your treatment.`
-          : `No ${ev.focusDisease} cell lines are in the study. Across all ${total} cell lines in it, ${ev.unknownAvailCohort} have not been checked against a cell bank${ev.listedCohort.length ? `; only ${listedText(ev.listedCohort)} has a catalog listing` : ""}.`,
+          ? `For ${ev.unknownAvailMatched === n ? (n === 1 ? `the one ${ev.focusDisease} cell line` : `all ${n} ${ev.focusDisease} cell lines`) : `${ev.unknownAvailMatched} of the ${n} ${ev.focusDisease} cell lines`}, nobody has checked whether a public research cell bank supplies ${plural(ev.unknownAvailMatched, "it", "them")}.${ev.listedMatched.length ? ` ${listedText(ev.listedMatched)} ${plural(ev.listedMatched.length, "appears", "appear")} in a cell bank catalog, but current stock and shipping still need to be confirmed.` : ""} This matters for researchers planning new lab work, not for your treatment.`
+          : `No ${ev.focusDisease} cell lines were in the 2021 study (PedDep 2021). Across all ${total} cell lines in that study, ${ev.unknownAvailCohort} have not been checked against a research cell bank${ev.listedCohort.length ? `; only ${listedText(ev.listedCohort)} ${plural(ev.listedCohort.length, "has", "have")} a catalog listing` : ""}.`,
       },
       {
-        topic: "How reliably new lab models grow",
+        topic: "How reliably new cancer cell lines grow",
         status: `Unknown for all ${total} cell lines`,
-        detail: `There is no record of how long each of the ${total} study cell lines took to grow.${ev.culture ? ` A separate catalog of ${ev.culture.records} verified lab cultures grown directly from patient tissue (snapshot ${ev.culture.snapshot}) gives a rough picture: of the ${ev.culture.known} that reached a final status, ${ev.culture.complete} (${ev.culturePct}%) finished growing and the rest were stopped; ${ev.culture.unresolved} had no final status. That catalog only lists cultures that were verified, covers all cancer types together, and cannot be linked to the cell lines above, so it is not the chance that a new sample will grow.` : ""}`,
+        detail: `There is no record of how long any of the ${total} study cell lines took to grow.${ev.culture ? ` A separate catalog of ${ev.culture.records} verified lab cultures grown directly from patient tumor tissue (snapshot ${ev.culture.snapshot}) gives a rough picture. Of ${ev.culture.known} cultures that reached a final result, ${ev.culture.complete} (${ev.culturePct}%) reached “expansion complete”—meaning the culture grew enough to be stored and shared—and the rest were stopped; ${ev.culture.unresolved} had no final result yet. Because that catalog includes only verified records across all cancer types together and cannot be linked to the cell lines above, it does not show the odds that any one patient’s sample will grow in a lab.` : ""}`,
       },
     ];
 
@@ -321,14 +344,14 @@
   function refLabel(ref) {
     const pmc = String(ref.pmc || "").trim();
     return pmc && pmc !== String(ref.number)
-      ? `Reference ${ref.number} (numbered ${pmc} in the free PMC copy)`
+      ? `Reference ${ref.number} (listed as #${pmc} in the free PubMed Central / PMC copy)`
       : `Reference ${ref.number}`;
   }
 
   function refLink(ref, ui) {
     if (!ref.url) return null;
     const a = ui.link("Open paper", ref.url);
-    a.setAttribute("aria-label", `Open paper for reference ${ref.number} (opens in a new tab)`);
+    a.setAttribute("aria-label", `Open research paper for reference ${ref.number} (opens in a new tab)`);
     return a;
   }
 
@@ -338,7 +361,7 @@
 
     const matchingList = matchingRefs.length
       ? el("div", {className: "cme-p2-ref-matches"},
-          el("h4", {className: "cme-p2-subhead"}, `Papers whose citation mentions ${ev.focusDisease} (${matchingRefs.length})`),
+          el("h4", {className: "cme-p2-subhead"}, `Papers that mention ${ev.focusDisease} in their title or listing (${matchingRefs.length})`),
           el("ul", {className: "cme-p2-ref-list"},
             ...matchingRefs.map((ref) =>
               el("li", {className: "cme-p2-ref-item is-match"},
@@ -350,7 +373,7 @@
           )
         )
       : el("p", {className: "cme-p2-empty-note"},
-          `None of the ${ev.allRefs.length} papers cited by the study mentions ${ev.focusDisease} in its citation. The full list is below.`
+          `None of the ${ev.allRefs.length} papers cited by the 2021 study mentions ${ev.focusDisease} in its title or listing. You can still browse the full list below.`
         );
 
     const allList = el("ol", {className: "cme-p2-ref-list cme-p2-ref-all"},
@@ -368,11 +391,11 @@
 
     return el("details", {className: "cme-p2-refs-details", open: isOpen, onToggle},
       el("summary", {className: "cme-p2-refs-summary"},
-        `Research papers cited by the study (${matchingRefs.length} mention ${ev.focusDisease} · ${ev.allRefs.length} in total)`
+        `Research papers cited by the 2021 study (${matchingRefs.length} mention ${ev.focusDisease} · ${ev.allRefs.length} in total)`
       ),
       el("div", {className: "cme-p2-refs-body"},
         el("p", {className: "cme-p2-tier-note"},
-          "These are the papers Dharia et al. (2021) cite. They are written for researchers; your oncologist can help judge which, if any, are relevant to you. Links open the publisher’s page in a new tab."
+          "These are the published studies cited by the 2021 childhood-cancer gene study (PedDep 2021, Dharia et al.). They are technical papers written for scientists—your cancer doctor (oncologist) can help judge whether any apply to you. Each link opens the publisher’s page in a new tab."
         ),
         matchingList,
         el("h4", {className: "cme-p2-subhead"}, `All ${ev.allRefs.length} cited papers`),
@@ -384,7 +407,7 @@
   CME.registerFeature({
     id: "p2-evidence-explainer",
     prototype: "p2_rare_cancer_navigator",
-    title: "Measured vs. Predicted Evidence Explorer",
+    title: "What Lab Studies & Computer Estimates Show",
     slot: "primary",
 
     mount(container, ctx) {
@@ -404,8 +427,8 @@
         const intro = el("header", {className: "cme-p2-section-head"},
           el("h2", {className: "cme-p2-section-title"}, `What the evidence means for ${focusDisease}`),
           el("p", {className: "cme-p2-section-lead"},
-            "The research falls into three kinds, from most to least certain: what was measured in the lab, what a computer model predicted, and what is still unknown.",
-            rawSelected ? null : ` No cancer type is chosen, so ${focusDisease} is shown as an example.`
+            "This section separates hard lab results from computer guesses so you can see what was measured in the lab, what a computer program estimated, and what is still unknown.",
+            rawSelected ? null : ` Because no cancer type is chosen yet, ${focusDisease} is shown as an example.`
           )
         );
 
@@ -416,10 +439,10 @@
         el("header", {className: "cme-p2-tier-head"},
           el("div", {className: "cme-p2-tier-title-wrap"},
             el("h3", {className: "cme-p2-tier-title"}, "1. What researchers measured in the lab"),
-            badge("Measured", "verified")
+            badge("Measured in lab", "verified")
           ),
           el("p", {className: "cme-p2-tier-subtitle"},
-            "Results from real experiments on cancer cells grown in dishes and in mice. They are the firmest evidence here, but they describe lab-grown cells, not patients."
+            "These results come from real experiments on cancer cells in lab dishes and in mice. They are the firmest facts on this page, but they still describe lab-grown cells, not patients."
           )
         ),
         renderMeasuredLayered(ev, nextCtx.ui));
@@ -430,11 +453,11 @@
         },
         el("header", {className: "cme-p2-tier-head"},
           el("div", {className: "cme-p2-tier-title-wrap"},
-            el("h3", {className: "cme-p2-tier-title"}, "2. What a computer model predicted"),
-            badge("Predicted", "predicted")
+            el("h3", {className: "cme-p2-tier-title"}, "2. What a computer program estimated"),
+            badge("Computer estimate", "predicted")
           ),
           el("p", {className: "cme-p2-tier-subtitle"},
-            "Estimates of how sensitive cell lines of this cancer type would be to certain drugs in a lab dish. Nobody ran these as experiments; a statistical model produced them."
+            "Computer estimates of how strongly each drug would affect this cancer’s cells in a lab dish compared with a typical cancer cell line. Nobody ran these tests in a lab or in patients—a computer program (statistical model) calculated them."
           )
         ),
         renderPredictedSection(ev, nextCtx.ui));
@@ -446,10 +469,10 @@
         el("header", {className: "cme-p2-tier-head"},
           el("div", {className: "cme-p2-tier-title-wrap"},
             el("h3", {className: "cme-p2-tier-title"}, "3. What is still unknown"),
-            badge("Unknown", "unknown")
+            badge("Still unknown", "unknown")
           ),
           el("p", {className: "cme-p2-tier-subtitle"},
-            "Questions this data cannot answer. The first one matters most."
+            "Important questions this lab data cannot answer, so you can see where lab research stops and medical care begins. The first one matters most."
           )
         ),
         renderUnknownSection(ev, nextCtx.ui));

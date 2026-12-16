@@ -29,7 +29,7 @@
 
   function getSignedStep(value, breaks, formatNum) {
     if (value === null || value === undefined || !Number.isFinite(value)) {
-      return { index: -1, bg: NO_DATA_STEP[0], fg: NO_DATA_STEP[1], tier: "Not documented", rangeLabel: "no prediction" };
+      return { index: -1, bg: NO_DATA_STEP[0], fg: NO_DATA_STEP[1], tier: "No estimate recorded", rangeLabel: "no prediction" };
     }
     const idx = breaks.filter((b) => value >= b).length;
     const [bg, fg] = SIGNED_RAMP[idx];
@@ -76,7 +76,7 @@
   CME.registerFeature({
     id: "p4-drug-heatmap",
     prototype: "p4_discovery_studio",
-    title: "Virtual Drug Screening Heatmap",
+    title: "Estimated drug effects on cancer cells grown in a lab",
     slot: "secondary",
 
     mount(container, initialCtx) {
@@ -101,13 +101,13 @@
         return el("header", { className: "p4-module-head" },
           el("div", { className: "p4-module-head-top" },
             el("div", { className: "p4-module-title-row" },
-              badge("Computer prediction · GDSC2 v8.5", "predicted"),
-              el("h2", { className: "p4-module-title" }, "Predicted Drug Sensitivity (GDSC2 v8.5)")
+              badge("Computer estimate · GDSC2 v8.5", "predicted"),
+              el("h2", { className: "p4-module-title" }, "Estimated drug effects on cancer cells (GDSC2 v8.5)")
             ),
             focusControlsHost
           ),
           el("p", { className: "p4-module-sub" },
-            "A computer model trained on GDSC2 lab screens predicts how strongly each drug affects cell lines of each cancer type. Darker blue means a stronger predicted effect (a lower score). These are predictions about lab cell lines, not patients, and are not treatment advice."
+            "This chart estimates how strongly each drug could affect cancer cells grown in a lab dish. How to read it: each square is one drug and cancer type; darker blue and lower (more negative) scores mean a stronger predicted effect. A score below −1 counts as a predicted hit. These are computer estimates, not lab test results or results from patients, and are not medical advice."
           )
         );
       }
@@ -165,7 +165,7 @@
             el("span", { className: "p4-scale-end" }, "Weaker predicted effect →")
           ),
           el("p", { className: "p4-legend-disclosure" },
-            "Each number is a predicted z-score of drug response (ln IC50), averaged over the cancer type: 0 is a typical cell line for that drug and lower means more sensitive. Only drugs whose predictions held up on cell lines the model had not seen (Spearman ≥ 0.3) are included; the 25 shown had the lowest predicted scores across cancer types."
+            "Each number is a predicted drug score (z-score), averaged across cancer cell lines of that type. It estimates how much the drug affects those cells compared with a typical cancer cell line. Lower (more negative) means a stronger predicted effect; below −1 counts as a predicted hit. The technical measure is log IC50 (ln IC50). Only drugs with a correlation of at least 0.3 when checked on cell lines the model had not seen (Spearman correlation ≥ 0.3) are included. The 25 shown had the lowest predicted scores across cancer types. These scores have not been tested in the lab or in patients."
           )
         );
       }
@@ -213,7 +213,7 @@
           focusStripHost.replaceChildren(
             el("div", { className: "p4-drug-focus-missing" },
               el("strong", null, `${focusDisease} is not in this prediction set.`),
-              ` None of the ${rows.length} cancer types here matches it, so no row is pinned. That is a gap in coverage, not a score of zero. All ${rows.length} types are listed below.`
+              ` None of the ${rows.length} cancer types here matches it, so no row is selected. The study has no result for this cancer label; that is not a score of zero. All ${rows.length} types are listed below.`
             )
           );
           return;
@@ -229,7 +229,7 @@
               `Top 3 predicted drugs for ${focusRow.cancerType}`
             ),
             el("span", { className: "p4-drug-focus-caveat" },
-              "Lowest predicted scores. Click one to see its details."
+              "Lowest scores mean the strongest predicted effects. Select one to see details."
             )
           ),
           el("div", {
@@ -283,8 +283,8 @@
         if (!activeCell) {
           inspectorHost.replaceChildren(
             el("div", { className: "p4-inspector-empty" },
-              el("h3", { className: "p4-inspector-title" }, "Prediction details"),
-              el("p", null, "Click any cell in the heatmap to see its score, how it compares with a typical cell line, and its rank among the drugs for that cancer type.")
+              el("h3", { className: "p4-inspector-title" }, "Drug estimate details"),
+              el("p", null, "Select a square in the chart to see its estimated drug score, how it compares with a typical cancer cell line, and its rank among drugs for this cancer type.")
             )
           );
           return;
@@ -318,20 +318,20 @@
           el("p", { className: "p4-inspector-summary" }, takeaway),
           el("div", { className: "p4-kv-grid p4-kv-list" },
             el("div", { className: "p4-kv-item" },
-              el("span", null, "Predicted score (z)"),
+              el("span", null, "Estimated drug score (z-score)"),
               el("strong", null, formatNum(z, 2))
             ),
             el("div", { className: "p4-kv-item" },
-              el("span", null, "Colour band"),
+              el("span", null, "Score range shown by this colour"),
               el("strong", null, step.rangeLabel)
             ),
             el("div", { className: "p4-kv-item" },
-              el("span", null, "Rank for this cancer type"),
+              el("span", null, "Rank among drugs for this cancer type"),
               el("strong", null, `#${rankNum} of ${ranked.length}`)
             )
           ),
           el("p", { className: "p4-inspector-note p4-legend-note" },
-            "A model prediction for lab cell lines (GDSC2 v8.5). Not measured in any patient and not validated for treatment decisions."
+            "A computer estimate for cancer cells grown in a lab dish (GDSC2 v8.5). It has not been tested in the lab or in patients. It is not medical advice."
           ),
           el("div", { className: "p4-inspector-actions" },
             el("button", {
@@ -418,7 +418,7 @@
         if (!orderedRows.length) {
           mainViewHost.replaceChildren(
             el("div", { className: "p4-empty-notice" },
-              el("p", null, `No cancer type in this prediction set matches "${searchQuery.trim()}".`),
+              el("p", null, `No cancer type in this estimate matches "${searchQuery.trim()}".`),
               el("button", {
                 type: "button",
                 className: "cme-btn cme-btn-secondary",
@@ -437,7 +437,7 @@
         const scrollHint = el("div", {
           className: "p4-scroll-hint",
           dataset: { p4ScrollHint: "true" },
-        }, `Scroll sideways to see all ${drugs.length} drugs →`);
+          }, `Scroll sideways to see all ${drugs.length} drugs →`);
 
         let selectedBtn = null;
         const cornerHead = el("th", { scope: "col", className: "p4-sticky-col" }, "Cancer type");
@@ -484,8 +484,8 @@
                       drug,
                       z: String(z),
                     },
-                    "aria-label": `${row.cancerType}, ${drug}: predicted score ${formatNum(z, 2)}, ${step.tier}`,
-                    title: `${drug} in ${row.cancerType}: ${formatNum(z, 2)} · ${step.tier}`,
+                    "aria-label": `${row.cancerType}, ${drug}: estimated drug score ${formatNum(z, 2)}, ${step.tier}`,
+                    title: `${drug} in ${row.cancerType}: estimated score ${formatNum(z, 2)} · ${step.tier}`,
                     "aria-pressed": String(isCellSelected),
                     onClick: () => {
                       selectedCell = { cancerType: row.cancerType, drug };

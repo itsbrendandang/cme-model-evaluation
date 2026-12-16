@@ -175,7 +175,7 @@
             el("span", { className: "p3-slot-tag", dataset: { slot } }, `Medium ${slot}`),
             el("strong", { className: "p3-media-code" }, meta.medium)
           ),
-          el("p", { className: "p3-media-fullname" }, meta.fullName || "No full name recorded in the SOP sheet"),
+          el("p", { className: "p3-media-fullname" }, meta.fullName || "No full name recorded in the lab recipe sheet (SOP)"),
           el("p", { className: "p3-media-meta-stats p3-num" },
             [
               plural(meta.presentCount, "ingredient", "ingredients"),
@@ -215,7 +215,7 @@
             el("table", { className: "p3-table", "aria-label": label },
               el("thead", null,
                 el("tr", null,
-                  el("th", { scope: "col" }, "Reagent"),
+                  el("th", { scope: "col", title: "Reagent: an ingredient" }, "Reagent (ingredient)"),
                   el("th", { scope: "col" }, "Type"),
                   el("th", { scope: "col" }, "Final concentration"),
                   el("th", { scope: "col" }, "Manufacturer"),
@@ -233,7 +233,7 @@
                       el("td", { className: "p3-code-cell" }, displayCell(r.catalogNo))
                     )
                   )
-                  : [el("tr", null, el("td", { colSpan: 5 }, "No recipe lines are recorded for this medium."))])
+                  : [el("tr", null, el("td", { colSpan: 5 }, "No recipe lines are recorded for this growth medium."))])
               )
             )
           )
@@ -285,7 +285,7 @@
             }
           },
         },
-        el("option", { value: "" }, `Choose from all ${allIngredients.length} ingredient names…`),
+        el("option", { value: "" }, `Pick from all ${allIngredients.length} ingredient names…`),
         ...allIngredients.slice().sort((a, b) => a.localeCompare(b)).map((ing) =>
           el("option", {
             value: ing,
@@ -304,8 +304,8 @@
 
         const requiredList = Array.from(requiredIngredients);
         const matchSummary = requiredList.length
-          ? `${matchingMedia.length} of ${plural(allMedia.length, "medium", "media")} ${matchingMedia.length === 1 ? "contains" : "contain"} ${requiredList.join(" + ")}`
-          : `All ${allMedia.length} media (no ingredient selected)`;
+          ? `${matchingMedia.length} of ${plural(allMedia.length, "growth medium", "growth media")} ${matchingMedia.length === 1 ? "contains" : "contain"} ${requiredList.join(" + ")}`
+          : `All ${allMedia.length} growth media (no ingredient picked)`;
 
         const matchCards = matchingMedia.map((m) => {
           const idx = allMedia.indexOf(m);
@@ -355,9 +355,9 @@
         },
         el("div", { className: "p3-filter-head" },
           el("div", null,
-            el("h3", { className: "p3-subhead" }, "Find media by ingredient"),
+            el("h3", { className: "p3-subhead" }, "Find growth media by ingredient"),
             el("p", { className: "p3-muted-copy" },
-              "Select one or more ingredients. Only media whose recipe lists all of them stay in the list."
+              "Growth media are the nutrient liquids cells are grown in. Pick one or more ingredients, and the list keeps only the media whose recipe has all of them."
             )
           ),
           requiredIngredients.size > 0
@@ -371,10 +371,10 @@
                 rerender();
                 root.querySelector('[data-fk="ing-select"]')?.focus?.();
               },
-            }, "Clear selection")
+            }, "Clear my picks")
             : null
         ),
-        el("div", { className: "p3-chip-row", role: "group", "aria-label": "Ingredients to require" },
+        el("div", { className: "p3-chip-row", role: "group", "aria-label": "Ingredients that must be in the recipe" },
           ...quickChips.map(chipFor),
           ...extraChips.map(chipFor)
         ),
@@ -387,9 +387,9 @@
           matchCards.length
             ? el("ul", { className: "p3-match-strip" }, ...matchCards)
             : el("p", { className: "p3-empty-note" },
-              "No medium lists all of the selected ingredients. Remove one to widen the search."),
+              "No growth medium has all the ingredients you picked. Remove one to see more."),
           el("p", { className: "p3-muted-copy" },
-            "Ingredients are matched by the exact name written in each SOP, so one reagent recorded under two names (for example “Glutamax” and “GlutaMAX™ Supplement”) counts as two different ingredients."
+            "Ingredients are matched by the exact name written in each lab recipe (SOP), so one ingredient written under two names (for example “Glutamax” and “GlutaMAX™ Supplement”) counts as two different ingredients."
           )
         ));
 
@@ -466,10 +466,10 @@
             el("h3", { className: "p3-subhead" }, `Ingredients: ${mediumA} vs. ${mediumB}`),
             el("p", {
               className: "p3-diff-summary p3-num",
-              title: "Shared ingredients divided by all distinct ingredients across the two recipes (Jaccard overlap).",
+              title: "Shared ingredients divided by all different ingredients across the two recipes (technical name: Jaccard overlap). Higher means more alike.",
             },
             el("strong", null, `${diff.shared.length} of ${diff.unionCount}`),
-            ` ingredients are in both recipes (${formatNum(diff.sharedPct, 0)}%)`)
+            ` ingredients appear in both recipes (${formatNum(diff.sharedPct, 0)}% of all ingredients named in either one)`)
           ),
           el("div", { className: "p3-diff-grid" },
             renderDiffColumn("In both", diff.shared, "shared", el),
@@ -479,7 +479,7 @@
         } else {
           diffSection = el("section", { className: "p3-diff-section" },
             el("p", { className: "p3-empty-note" },
-              "Choose a medium B above (or press “Set as B” on a medium) to see which ingredients the two recipes share.")
+              "Pick a medium B above (or press “Set as B” on a medium) to see which ingredients the two recipes share and which differ.")
           );
         }
 
@@ -491,7 +491,7 @@
           el("div", { className: "p3-table-toolbar" },
             el("div", null,
               el("h3", { className: "p3-subhead" }, metaB ? "Full recipes" : "Full recipe"),
-              el("p", { className: "p3-muted-copy" }, "Each line is one reagent as listed in the medium’s SOP sheet.")
+              el("p", { className: "p3-muted-copy" }, "Each line is one ingredient (reagent) as listed in the growth medium’s written lab recipe (SOP sheet).")
             ),
             el("div", { className: "p3-head-actions" },
               el("button", {
@@ -520,7 +520,7 @@
           el("div", null,
             el("h3", { className: "p3-subhead" }, "Compare two recipes"),
             el("p", { className: "p3-muted-copy" },
-              "Pick medium A and medium B here, or with the “Set as A / B” buttons above.")
+              "See how two growth media differ. Pick medium A and medium B here, or use the “Set as A / B” buttons above.")
           ),
           selectorBar,
           metaGrid,
@@ -543,7 +543,7 @@
 
         if (!mediaMatrix || !mediaComposition) {
           root.replaceChildren(
-            el("p", { className: "p3-empty-note" }, "Media recipe data could not be loaded.")
+            el("p", { className: "p3-empty-note" }, "The growth media recipe data could not be loaded.")
           );
           return;
         }
@@ -559,11 +559,11 @@
           el("div", { className: "p3-panel-title-wrap" },
             el("h2", { className: "p3-panel-title" }, "Growth media recipes"),
             el("p", { className: "p3-panel-subtitle" },
-              "Find the media that contain the ingredients you need, then compare two recipes side by side."
+              "Growth media are the nutrient liquids that cells are grown in. Each has a written lab recipe (an SOP). Find the media that contain the ingredients you care about, then compare two recipes side by side. This helps researchers see how labs feed their cells."
             ),
             el("div", { className: "p3-panel-kicker-row" },
               el("span", { className: "p3-snapshot-tag p3-num" },
-                `${plural(mediaCount, "medium", "media")} · ${ingredientCount} ingredient names · ${lineCount} recipe lines from SOP sheets`)
+                `${plural(mediaCount, "growth medium", "growth media")} · ${ingredientCount} ingredient names · ${lineCount} recipe lines from lab recipe sheets (SOPs)`)
             )
           )
         );

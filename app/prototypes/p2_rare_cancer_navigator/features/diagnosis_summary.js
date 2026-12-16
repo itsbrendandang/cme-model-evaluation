@@ -99,49 +99,49 @@
 
     const card1 = renderMetricCard(el, badge, {
       key: "peddep-models",
-      title: "Cell lines studied",
+      title: "Lab-grown cell lines studied",
       tone: n > 0 ? "verified" : "unknown",
       badgeText: n > 0 ? "Measured in the lab" : "Not in this study",
       value: n > 0 ? `${n} cell ${plural(n, "line", "lines")}` : "None",
       note: n > 0
-        ? `A 2021 study of childhood cancers (Dharia et al.) tested ${n} ${focusDisease} cell ${plural(n, "line", "lines")}, out of ${totalModels} in the whole study. It switched off genes one at a time to find which ones the cancer cells need to survive.`
-        : `The 2021 study of childhood cancers used in this guide (Dharia et al., ${totalModels} cell lines) did not include ${focusDisease}. That is a gap in this one study, not a statement about your care.`,
+        ? `A 2021 study of ${totalModels} childhood-cancer cell lines (PedDep 2021, Dharia et al.) tested ${n} from ${focusDisease}—cancer cells taken from a patient and kept growing in a lab. It used a CRISPR screen (switching off genes one at a time) to find which genes the cells cannot live without.`
+        : `A 2021 study of ${totalModels} childhood-cancer cell lines (PedDep 2021, Dharia et al.) did not include ${focusDisease}. That is a gap in this one lab study, not a statement about your care.`,
       meta: n > 0
         ? `Cell line names: ${matchedModels.slice(0, 4).map((m) => m.name).join(", ")}${n > 4 ? ` and ${n - 4} more` : ""}`
-        : "The mouse study and computer predictions may still cover it; see the next two cards.",
+        : "The mouse study and computer estimates may still cover it; see the next two cards.",
     });
 
     const metLines = metRow ? metRow.nLines : 0;
     const card2 = renderMetricCard(el, badge, {
       key: "lab-measured",
-      title: "Spread studied in mice",
+      title: "Organ spread in mice",
       tone: metRow ? "verified" : "unknown",
       badgeText: metRow ? "Measured in mice" : "Not in this study",
       value: metRow ? `${metLines} cell ${plural(metLines, "line", "lines")}` : "None",
       note: metRow
-        ? `A mouse study (MetMap 500) tracked ${metLines} ${groupName(data, metRow, focusDisease)} cell ${plural(metLines, "line", "lines")}${groupNote(data, metRow, focusDisease)} to see whether they spread to the brain, lung, liver, bone or kidney. With the five organs combined, ${metRow.pctMet.all5 > 0 ? `${metRow.pctMet.all5}% of them were` : "none of them was"} counted as spreading.`
-        : `The mouse study used in this guide (MetMap 500) groups its cell lines into ${metCount} cancer types, and ${focusDisease} is not one of them.`,
+        ? `A mouse study (MetMap 500) put ${metLines} ${groupName(data, metRow, focusDisease)} cell ${plural(metLines, "line", "lines")}${groupNote(data, metRow, focusDisease)} into mice and measured which of five organs they spread to (brain, lung, liver, bone, or kidney). Across all five organs combined, ${metRow.pctMet.all5 > 0 ? `${metRow.pctMet.all5}% passed the study’s cut-off for spreading.` : "none passed the study’s cut-off for spreading."}`
+        : `A mouse study (MetMap 500) put cancer cells into mice to measure which organs they spread to. It covers ${metCount} cancer groups, and ${focusDisease} is not one of them.`,
       meta: metRow
         ? "This shows how lab-grown cells behave in mice. It does not predict where a person’s cancer will spread."
-        : "No mouse spread results are shown for this cancer type.",
+        : "No mouse spread results are shown here for this cancer type.",
     });
 
     const card3 = renderMetricCard(el, badge, {
       key: "predicted-drugs",
-      title: "Computer drug predictions",
+      title: "Computer drug estimates",
       tone: scrRow ? "predicted" : "unknown",
-      badgeText: scrRow ? "Computer prediction" : "Not in this dataset",
+      badgeText: scrRow ? "Computer estimate" : "Not in this dataset",
       value: scrRow ? `${scoredDrugs.length} drugs scored` : "None",
       note: scrRow
-        ? `A computer model estimated how sensitive ${groupName(data, scrRow, focusDisease)} cell lines${groupNote(data, scrRow, focusDisease)} would be to each of ${drugs.length} drugs in a lab dish. ${hitCount > 0 ? `${hitCount} of ${scoredDrugs.length} scored below −1, the model’s cut-off for a predicted effect.` : `None of the ${scoredDrugs.length} scored below −1, the model’s cut-off for a predicted effect.`} These are estimates, not treatment options.`
-        : `The computer predictions in this guide cover ${scrCount} cancer types and ${drugs.length} drugs, and ${focusDisease} is not one of those cancer types.`,
+        ? `A computer program estimated how strongly each of ${drugs.length} drugs would affect ${groupName(data, scrRow, focusDisease)} cells${groupNote(data, scrRow, focusDisease)} in a lab dish compared with a typical cancer cell line. Lower scores mean a stronger estimated effect; ${hitCount > 0 ? `${hitCount} of ${scoredDrugs.length} scored below −1 (a predicted hit).` : `none of the ${scoredDrugs.length} scored below −1 (a predicted hit).`} None were tested in the lab or in patients.`
+        : `The computer drug estimates in this guide cover ${scrCount} cancer groups and ${drugs.length} drugs, and ${focusDisease} is not included.`,
       meta: scrRow && scoredDrugs.length
-        ? `Lowest scores: ${scoredDrugs.slice(0, 3).map((d) => `${d.drug} (${formatNum(d.score, 2)})`).join(", ")}`
-        : "No drug predictions are shown for this cancer type.",
+        ? `Strongest estimated effects (lowest z-scores): ${scoredDrugs.slice(0, 3).map((d) => `${d.drug} (${formatNum(d.score, 2)})`).join(", ")}`
+        : "No computer drug estimates are shown for this cancer type.",
     });
 
     const listedText = listedModels.length
-      ? ` ${listedModels.map((m) => `${m.name} is listed by ${m.repository}`).join("; ")}, but current stock is not confirmed.`
+      ? ` ${listedModels.map((m) => `${m.name} appears in a research cell bank catalog (${m.repository})`).join("; ")}, though current stock is not confirmed.`
       : "";
     const card4 = renderMetricCard(el, badge, {
       key: "unknown-gaps",
@@ -149,10 +149,10 @@
       tone: "warning",
       badgeText: "Not known from this data",
       value: "Effect in people",
-      note: "Nothing on this page was measured in patients. It cannot show whether a treatment works, what dose is safe, or what side effects to expect. Only clinical studies and your care team can speak to that.",
+      note: "Nothing on this page was measured in patients. It cannot show whether a treatment works, what dose is safe, or what side effects to expect. Only studies in patients (clinical trials) and your care team can answer that.",
       meta: n > 0
-        ? `Also unchecked: whether a cell bank currently supplies ${unknownAvailCount === n ? (n === 1 ? "this cell line" : `any of the ${n} cell lines`) : `${unknownAvailCount} of the ${n} cell lines`}.${listedText}`
-        : "Ask your care team which studies in patients apply to your diagnosis.",
+        ? `Also unchecked: whether a research cell bank currently supplies ${unknownAvailCount === n ? (n === 1 ? "this cell line" : `any of the ${n} cell lines`) : `${unknownAvailCount} of the ${n} cell lines`}.${listedText}`
+        : "Ask your care team which studies in patients (clinical trials) apply to your diagnosis.",
     });
 
     return [card1, card2, card3, card4];
@@ -161,7 +161,7 @@
   CME.registerFeature({
     id: "p2-diagnosis-summary",
     prototype: "p2_rare_cancer_navigator",
-    title: "Diagnosis & Evidence Overview",
+    title: "Cancer Type & Research Overview",
     slot: "summary",
 
     mount(container, ctx) {
@@ -186,28 +186,30 @@
       },
       badge("Research information, not medical advice", "warning"),
       el("span", {className: "cme-p2-disclaimer-text"},
-        "This guide explains published laboratory research so you and your family can prepare questions for your care team. It cannot diagnose, predict how you will do, or recommend a treatment."
+        "This guide explains published lab studies on cancer cells and mice so you and your family can prepare questions for your care team. Nothing here is medical advice: it cannot diagnose cancer, predict how a person will do, or recommend a treatment."
       ));
 
       const headingEl = el("h2", {className: "cme-p2-section-title"});
+      const sectionLeadEl = el("p", {className: "cme-p2-section-lead"});
+      const sectionHeadEl = el("header", {className: "cme-p2-section-head"}, headingEl, sectionLeadEl);
       const gridEl = el("div", {className: "cme-p2-summary-grid"});
       const nextStepEl = el("p", {className: "cme-p2-next-step"});
       const detailsEl = el("details", {className: "cme-p2-explainer-details"},
         el("summary", {className: "cme-p2-explainer-summary"},
-          "What is a cell line, and what can it tell us?"
+          "What is a cancer cell line (cancer model), and what can it tell us?"
         ),
         el("div", {className: "cme-p2-explainer-body"},
           el("p", null,
-            el("strong", null, "A cell line "),
-            "is a set of cancer cells that came from one person’s tumor, often many years ago, and has been kept growing in laboratories ever since. Researchers use cell lines because the same cells can be tested again and again."
+            el("strong", null, "A cancer cell line (or cancer model) "),
+            "is cancer cells taken from a patient and kept growing in a lab so researchers can study them. Often these cells were collected years ago, and labs keep growing them so the same cells can be tested again and again."
           ),
           el("p", null,
             el("strong", null, "What cell lines can show: "),
-            "which genes the cancer cells need to survive in a dish, how the cells spread when placed in mice, and which drugs slow or kill the cells in a dish."
+            "which genes the cancer cells need to survive in a lab dish, how the cells spread when put into mice, and which drugs slow or kill the cells in a dish."
           ),
           el("p", null,
             el("strong", null, "What they cannot show: "),
-            "whether a drug will work or be safe for a person, what dose is tolerable, or how the immune system and healthy tissue respond. A cell line is also not your tumor: it may differ from it in important ways."
+            "whether a drug will work or be safe for a person, what dose a person can handle, or how the immune system and healthy organs respond. A cell line is also not your tumor—it can differ from cancer inside a person in important ways."
           )
         )
       );
@@ -220,7 +222,7 @@
         focusNoteEl
       );
 
-      root.append(disclaimerEl, controlsEl, headingEl, gridEl, nextStepEl, detailsEl);
+      root.append(disclaimerEl, controlsEl, sectionHeadEl, gridEl, nextStepEl, detailsEl);
       container.replaceChildren(root);
 
       const populateDiseases = (diseases, data) => {
@@ -263,13 +265,16 @@
         if (summary.isExample) {
           focusNoteEl.replaceChildren(
             el("strong", null, "Start here. "),
-            `No cancer type is chosen yet, so everything below uses ${summary.focusDisease} as an example. Choose a cancer type to see what the research data holds for it.`
+            `You have not picked a cancer type yet, so everything below uses ${summary.focusDisease} as an example. Choose a cancer type above to see what lab research this guide has for it.`
           );
         } else if (summary.sourcesWithData <= 1) {
+          const coverageText = summary.sourcesWithData === 0
+            ? "None of the 3 research sources in this guide includes it. "
+            : "Only 1 of the 3 research sources in this guide includes it. ";
           focusNoteEl.replaceChildren(
             `Showing ${summary.focusDisease}. `,
-            el("strong", null, `Only ${summary.sourcesWithData} of the 3 research sources in this guide ${plural(summary.sourcesWithData, "includes", "include")} it. `),
-            "Little laboratory data here is common for rare cancers and says nothing about your care. The brief at the end of the page suggests questions to ask instead."
+            el("strong", null, coverageText),
+            "Having little or no lab data here is very common for rare cancers and does not mean there are no care options. The visit brief at the bottom of this page suggests questions for your cancer doctor instead."
           );
         } else {
           focusNoteEl.replaceChildren(
@@ -280,8 +285,9 @@
         headingEl.textContent = summary.isExample
           ? `At a glance: ${summary.focusDisease} (example)`
           : `At a glance: ${summary.focusDisease}`;
+        sectionLeadEl.textContent = `These four cards give you a quick look at what lab research and computer estimates exist here for ${summary.focusDisease}—and what this data cannot tell you.`;
         gridEl.replaceChildren(...buildCards(summary, data, nextCtx.ui));
-        nextStepEl.textContent = "Next: the sections below explain each of these in more detail, then help you build a list of questions to take to your oncologist.";
+        nextStepEl.textContent = "Next: the sections below walk through each result in plain language, then help you build a list of questions to take to your cancer doctor (oncologist).";
       };
 
       render(ctx);

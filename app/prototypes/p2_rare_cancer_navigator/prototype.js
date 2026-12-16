@@ -11,14 +11,14 @@
     shortLabel: "Patient Guide",
     name: "Patient & Family Evidence Guide",
     tagline:
-      "A plain-language summary of what laboratory research on a cancer type has measured, what a computer model has predicted, and what is still unknown, with questions to bring to your care team.",
+      "See what lab studies measured for a cancer type, what a computer estimate suggests, and what is still unknown. At the end, build a list of questions for your cancer doctor (oncologist).",
     layout: "stacked",
     evidenceDisclaimer:
-      "Research information, not medical advice. This guide summarizes published laboratory studies of cancer cell lines (Dharia et al. 2021; MetMap 500, Jin et al. 2020) and predictions from a computer model trained on GDSC2 drug-testing data. Laboratory measurements and computer predictions do not diagnose cancer, predict how an individual will do, or recommend treatment. Always talk with a qualified oncologist.",
+      "Research information, not medical advice. This guide summarizes published lab studies on cancer cells grown in dishes and in mice (PedDep 2021, Dharia et al.; MetMap 500, Jin et al. 2020) and computer estimates based on a public lab drug-testing database (GDSC2, Genomics of Drug Sensitivity in Cancer). Lab tests and computer estimates cannot diagnose cancer, predict how a person will do, or recommend treatment. Always talk with a qualified cancer doctor (oncologist).",
     slots: [
       { id: "summary", label: "At a Glance" },
       { id: "primary", label: "What the Evidence Means" },
-      { id: "secondary", label: "Oncologist Discussion Brief" },
+      { id: "secondary", label: "Questions for Your Cancer Doctor" },
     ],
     defaultFeatures: [
       { slot: "summary", featureId: "p2-diagnosis-summary" },

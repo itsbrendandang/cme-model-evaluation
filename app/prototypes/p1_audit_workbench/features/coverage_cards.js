@@ -64,10 +64,10 @@
 
         const summaryHeader = el("div", { className: "p1-summary-header" },
           el("div", null,
-            el("h2", null, selectedDisease ? `Evidence coverage · ${selectedDisease}` : "Evidence coverage"),
+            el("h2", null, selectedDisease ? `What is known about ${selectedDisease} cell lines` : "What is known about these cell lines"),
             el("p", { className: "p1-summary-sub" }, selectedDisease
-              ? `${total} of ${models.length} PedDep 2021 models`
-              : `All ${models.length} PedDep 2021 models`)
+              ? `These counts show what has been checked for ${total} of ${models.length} childhood cancer cell lines in the 2021 PedDep study.`
+              : `These counts show what has been checked for all ${models.length} childhood cancer cell lines in the 2021 PedDep study.`)
           ),
           clearButton
         );
@@ -75,7 +75,7 @@
         if (total === 0) {
           container.replaceChildren(summaryHeader,
             el("p", { className: "p1-empty-state" },
-              `None of the ${models.length} PedDep 2021 models are labelled “${selectedDisease}”, so there is no coverage to show. Choose another cancer type or show all.`));
+              `None of the ${models.length} cell lines in the 2021 PedDep study are listed under “${selectedDisease},” so there are no counts to show. Choose another cancer type or show all.`));
           return;
         }
 
@@ -95,32 +95,32 @@
         }
 
         const mappingDetail = archival.length
-          ? `${archival.length} found only in the older 20Q1 release: ${archival.map((m) => m.name).join(", ")}.`
-          : "All matched to the current DepMap release.";
+          ? `${archival.length} found only in the older DepMap release (20Q1): ${archival.map((m) => m.name).join(", ")}.`
+          : "All have a match in the early-2026 DepMap release (26Q1).";
         const repositoryDetail = listed
           ? `${listedModels.map((m) => `${m.name} (${m.repository})`).join(", ")}. ${total - listed} not checked yet.`
-          : "No repository has been checked for these models yet.";
+          : "No cell bank catalog page has been checked for these cell lines yet. A checked listing does not confirm stock.";
         const growthDetail = culture.known
-          ? `For reference only: a separate patient-derived catalog reports ${culture.complete} of ${culture.known} culture records with a known outcome completing expansion (${catalogPct}${culture.snapshot ? `, ${culture.snapshot}` : ""}).`
-          : "No per-model growth record is available.";
+          ? `For context only: another catalog reports that ${culture.complete} of ${culture.known} cultures with a known result grew enough to store and share (${catalogPct}${culture.snapshot ? `, ${culture.snapshot}` : ""}). These results are not linked to individual PedDep cell lines.`
+          : "There is no record showing whether each cell line grew enough to store and share.";
 
         const grid = el("div", { className: "p1-cards-grid" },
-          metric("crispr", "CRISPR screen measured", screened,
-            "Published genome-scale dependency screens.",
+          metric("crispr", "Gene-switching experiments recorded", screened,
+            "A CRISPR screen switches off genes one at a time to find which genes cancer cells need to live. This count comes from the 2021 study.",
             sources.study?.url ? link("Dharia et al. 2021", sources.study.url) : null),
-          metric("mapping", "Matched in DepMap 26Q1", total - archival.length,
+          metric("mapping", "Matched in DepMap (early 2026)", total - archival.length,
             mappingDetail,
-            sources.embedding?.url ? link("26Q1 model table", sources.embedding.url) : null),
-          metric("repository", "Repository listing checked", listed,
+            sources.embedding?.url ? link("DepMap 26Q1 cell line table", sources.embedding.url) : null),
+          metric("repository", "Cell bank listing checked", listed,
             repositoryDetail,
             listed && sources.repository?.url ? link("DSMZ listing for TC-71", sources.repository.url) : null),
-          metric("growth", "Growth outcome recorded", growthRecorded,
+          metric("growth", "Cell lines with a growth result", growthRecorded,
             growthDetail,
-            sources.culture?.url ? link("Catalog outcomes", sources.culture.url) : null)
+            sources.culture?.url ? link("Separate catalog growth results", sources.culture.url) : null)
         );
 
         const notes = el("div", { className: "p1-coverage-notes" },
-          el("p", null, "A checked listing is not a stock check. Confirm stock and delivery time with the repository before ordering."),
+          el("p", null, "A cell bank catalog page does not confirm that cells are in stock. Ask the cell bank about stock and delivery time before ordering."),
           tc71 ? el("button", {
             type: "button",
             className: "cme-btn cme-btn-secondary",

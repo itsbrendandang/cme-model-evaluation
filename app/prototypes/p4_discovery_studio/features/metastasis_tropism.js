@@ -12,7 +12,7 @@
     { key: "liver", label: "Liver" },
     { key: "bone", label: "Bone" },
     { key: "kidney", label: "Kidney" },
-    { key: "all5", label: "All 5 organs" },
+      { key: "all5", label: "All five organs" },
   ];
 
   const INDIVIDUAL_ORGANS = ORGANS.slice(0, 5);
@@ -172,7 +172,7 @@
         el("span", { className: "p4-scale-end" }, "Stronger spread →")
       ),
       el("p", { className: "p4-legend-disclosure" },
-        "Colour shows each group's average score (log₁₀ metastatic potential; darker blue = stronger spread). “% high” is the share of that group's cell lines scoring above −2, the MetMap cutoff for a metastatic line. The same colours are used on the 3D organ map."
+        "How to read this: darker blue means stronger spread in mice. Each colour shows a cancer group's average score on a log scale (log₁₀ metastatic potential). “% high” means the share of tested cell lines with a score above −2, the study's high-spread cutoff. The 3D map uses the same colours. These are mouse results, not a prediction for a patient."
       )
     );
   }
@@ -261,7 +261,7 @@
     });
 
     return el("div", { className: "p4-organ-bars" },
-      el("p", { className: "p4-organ-bars-title" }, "Average score by organ"),
+      el("p", { className: "p4-organ-bars-title" }, "Average spread score by organ (log scale)"),
       el("div", { className: "p4-organ-bar-row p4-organ-axis-row", "aria-hidden": "true" },
         el("span"),
         el("div", { className: "p4-organ-axis" },
@@ -291,7 +291,7 @@
   CME.registerFeature({
     id: "p4-metastasis-tropism",
     prototype: "p4_discovery_studio",
-    title: "MetMap 500 Organ Tropism",
+    title: "How cancer cells spread to organs in mice (MetMap 500)",
     slot: "summary",
 
     mount(container, initialCtx) {
@@ -355,7 +355,7 @@
         });
         stageWrap.appendChild(canvas);
         stageWrap.appendChild(el("span", { className: "p4-organ3d-hint", "aria-hidden": "true" },
-          focusRow ? "Drag to rotate · Click an organ" : "Drag to rotate"));
+          focusRow ? "Drag to turn the view · Select an organ" : "Drag to turn the view"));
 
         const readoutHost = el("div", { className: "p4-organ3d-readout", "aria-live": "polite" });
         const pillRefs = new Map();
@@ -772,7 +772,7 @@
           ),
           el("label", { className: "p4-toggle-label p4-organ3d-body-toggle", htmlFor: bodyId },
             bodyCheckbox,
-            "Body outline"
+            "Show body outline"
           )
         );
 
@@ -819,7 +819,7 @@
           "aria-label": "3D organ map coloured by MetMap 500 spread",
         },
         el("div", { className: "p4-organ3d-head" },
-          el("strong", null, "3D organ map"),
+          el("strong", null, "3D map of the five organs"),
           badge(focusRow ? "Coloured by spread in mice" : "Not in MetMap 500", focusRow ? "info" : "unknown")
         ),
         stageWrap,
@@ -827,9 +827,9 @@
         toolbar,
         pills,
         el("p", { className: "p4-organ3d-credit" },
-          "3D anatomy: HuBMAP Human Reference Atlas (HRA) 3D Reference Object Library, ",
+          "3D anatomy comes from the HuBMAP Human Reference Atlas (HRA) 3D Reference Object Library, ",
           ctx.data?.organs3d?.licenseUrl ? link("CC BY 4.0", ctx.data.organs3d.licenseUrl) : "CC BY 4.0",
-          ". Bone is drawn as the pelvis. Colours are mouse MetMap 500 scores placed on a human reference body, not a scan of any patient."
+          ". Bone is shown as the pelvis. The colours show results from mice placed on a human reference body. This is not a scan of a patient."
         ));
       }
 
@@ -922,9 +922,9 @@
         quickCancersHost.replaceChildren(...pillNodes);
 
         briefNoteHost.replaceChildren(
-          "Three separate sources for ",
+          "Three sources answer different questions about ",
           el("strong", null, focusDisease),
-          ". Mouse experiments, lab cell-line screens and computer predictions answer different questions, so they are shown side by side and never merged into one score."
+          ". The results come from mice, lab-grown cancer cells, or computer predictions. We show them side by side because they measure different things. They are not results from patients and are not medical advice."
         );
 
         const metRows = ctx.data?.metastasis?.rows || [];
@@ -932,18 +932,18 @@
         const metStrongest = metRow ? getStrongestOrgan(metRow) : null;
         const metCard = el("article", { className: "p4-source-card", dataset: { source: "metmap" } },
           badge("Measured in mice · MetMap 500", "verified"),
-          el("h3", null, "Spread to organs in mice"),
+          el("h3", null, "How cancer cells spread to organs in mice"),
           metRow
-            ? el("p", { className: "p4-source-value" }, `Strongest: ${metStrongest.organ.label} (${formatNum(metStrongest.value, 2)})`)
+            ? el("p", { className: "p4-source-value" }, `Strongest spread: ${metStrongest.organ.label} (score ${formatNum(metStrongest.value, 2)})`)
             : el("p", { className: "p4-source-value is-missing" }, "Not in MetMap 500"),
           el("p", { className: "p4-source-meta" },
             metRow
-              ? `${metRow.nLines} cell lines tested · all-organ score ${formatNum(metRow.potentials.all5, 2)} · ${metRow.pctMet.all5}% of lines show high spread`
+              ? `${metRow.nLines} cancer cell lines tested in mice · score across all five organs ${formatNum(metRow.potentials.all5, 2)} · ${metRow.pctMet.all5}% of lines show high spread`
               : `No MetMap 500 group matches ${focusDisease}. A group needs at least 5 tested cell lines. A gap in coverage is not a score of zero.`
           ),
           el("p", { className: "p4-source-caveat" },
             metRow
-              ? "Scores are log₁₀; closer to 0 means stronger spread in mice. Not a prognosis for patients."
+              ? "Scores use a log scale: closer to 0 means stronger spread in mice. This does not predict what will happen to a patient."
               : `All ${metRows.length} groups that were tested are listed below.`
           ),
           el("button", {
@@ -968,17 +968,17 @@
         const peddepTotal = auditModels.length;
         const crisprCard = el("article", { className: "p4-source-card", dataset: { source: "crispr" } },
           badge("Measured in cell lines · DepMap 26Q1", "info"),
-          el("h3", null, "CRISPR gene dependency"),
+          el("h3", null, "Genes the cancer cells need to survive (CRISPR screen)"),
           mappedCount > 0
             ? el("p", { className: "p4-source-value" }, `${mappedCount} cell line${mappedCount === 1 ? "" : "s"} on the map`)
             : el("p", { className: "p4-source-value is-missing" }, "No cell lines under this label"),
           el("p", { className: "p4-source-meta" },
             mappedCount > 0
-              ? `${peddepCount} in PedDep 2021 · ${catalogCount} in the verified catalog${unmapped.length ? ` · plus ${unmapped.length} older (20Q1) line${unmapped.length === 1 ? "" : "s"} not on the map (${unmapped.map((u) => u.name).join(", ")})` : ""}`
-              : `No DepMap 26Q1 cell line is labelled "${focusDisease}"${unmapped.length ? ` (${unmapped.length} older 20Q1 line${unmapped.length === 1 ? "" : "s"} not on the map: ${unmapped.map((u) => u.name).join(", ")})` : ""}. A gap in coverage is not a finding. All ${embModels.length.toLocaleString()} cell lines can be browsed by lineage below.`
+            ? `${peddepCount} from PedDep 2021 · ${catalogCount} found in the checked catalog${unmapped.length ? ` · plus ${unmapped.length} older (20Q1) line${unmapped.length === 1 ? "" : "s"} not on the map (${unmapped.map((u) => u.name).join(", ")})` : ""}`
+              : `No DepMap 26Q1 cell line has the label "${focusDisease}"${unmapped.length ? ` (${unmapped.length} older 20Q1 line${unmapped.length === 1 ? "" : "s"} not on the map: ${unmapped.map((u) => u.name).join(", ")})` : ""}. No match means there is no result for this label, not that the cancer has no gene needs. Browse all ${embModels.length.toLocaleString()} cell lines by tissue type below.`
           ),
           el("p", { className: "p4-source-caveat" },
-            `Shows which genes cell lines need to survive in the lab. ${peddepMappedTotal} of ${peddepTotal} PedDep 2021 models have 26Q1 data.`
+            `A CRISPR screen switches off genes one at a time to find which ones cancer cells need to survive. DepMap is a public database of these experiments on about 1,200 cancer cell lines; 26Q1 is its early-2026 release. ${peddepMappedTotal} of ${peddepTotal} childhood-cancer cell lines in PedDep 2021 (Dharia et al.) have 26Q1 data.`
           ),
           el("button", {
             type: "button",
@@ -1003,19 +1003,19 @@
         const top3Drugs = rankedDrugs.slice(0, 3);
         const gdscCard = el("article", { className: "p4-source-card", dataset: { source: "gdsc2" } },
           badge("Computer prediction · GDSC2 v8.5", "predicted"),
-          el("h3", null, "Predicted drug sensitivity"),
+          el("h3", null, "Computer estimate of drug effects on lab-grown cells"),
           topDrug
             ? el("p", { className: "p4-source-value" }, `Top: ${topDrug.drug} (${formatNum(topDrug.z, 2)})`)
             : el("p", { className: "p4-source-value is-missing" }, "Not in this prediction set"),
           el("p", { className: "p4-source-meta" },
             topDrug
-              ? `Strongest predicted effect of ${drugs.length} drugs${top3Drugs.length > 1 ? `, then ${top3Drugs.slice(1).map((x) => `${x.drug} (${formatNum(x.z, 2)})`).join(" and ")}` : ""}. A lower score means a stronger predicted effect.`
+              ? `Lowest predicted score across ${drugs.length} drugs${top3Drugs.length > 1 ? `, followed by ${top3Drugs.slice(1).map((x) => `${x.drug} (${formatNum(x.z, 2)})`).join(" and ")}` : ""}. Lower (more negative) means a stronger predicted effect in a lab dish.`
               : `None of the ${scrRows.length} cancer types in the GDSC2 v8.5 predictions matches ${focusDisease}. A gap in coverage is not a score of zero.`
           ),
           el("p", { className: "p4-source-caveat" },
             topDrug
-              ? "A computer prediction for lab cell lines. Not measured in patients and not treatment advice."
-              : "These are model predictions for lab cell lines, not measurements in patients."
+              ? "This computer estimate is for cancer cells in a lab dish. It has not been tested in patients and is not medical advice."
+              : "These are computer estimates for lab-grown cancer cells, not results from patients."
           ),
           el("button", {
             type: "button",
@@ -1042,7 +1042,7 @@
             headerFocusHost
           ),
           el("p", { className: "p4-module-sub" },
-            "How strongly cancer cell lines spread to five organs after being injected into mice. Scores are on a log₁₀ scale: closer to 0 means stronger spread, and above −2 counts as high spread. Only cancer groups with at least 5 tested cell lines are shown."
+            "This shows how cancer cells spread to five organs in mice, which helps researchers study where cancer cells may grow in this experiment. Darker blue means stronger spread. Scores use a log scale: closer to 0 means stronger spread, and above −2 counts as high spread. Each group includes at least 5 tested cancer cell lines. These results are from mice, not patients."
           )
         );
       }
@@ -1132,7 +1132,7 @@
           ),
           el("label", { className: "p4-control p4-toggle-label", htmlFor: pctId },
             pctCheckboxEl,
-            "Show % of cell lines with high spread"
+            "Show the share of cell lines with high spread (%)"
           ),
           toolbarMetaHost
         );
@@ -1165,7 +1165,7 @@
               )
             ),
             el("p", { className: "p4-inspector-empty" },
-              `No MetMap 500 group matches ${focusDisease}. A group needs at least 5 tested cell lines. A gap in coverage is not a score of zero. Try one of the groups that was tested:`
+              `No MetMap 500 group matches ${focusDisease}. Each group needs at least 5 tested cancer cell lines. No match means this study has no result for this label; it does not mean the score is zero. Try a cancer group that was tested:`
             ),
             el("div", { className: "p4-inspector-actions" },
               ...quickTargets.map((r) =>
@@ -1204,12 +1204,12 @@
           organ3dCard,
           el("div", { className: "p4-kv-grid" },
             el("div", { className: "p4-kv-item" },
-              el("span", null, "Strongest organ"),
+              el("span", null, "Organ with strongest spread"),
               el("strong", null, `${strongest.organ.label} · ${formatNum(strongest.value, 2)}`),
               el("small", null, `${strongest.pct}% of lines high`)
             ),
             el("div", { className: "p4-kv-item" },
-              el("span", null, "All 5 organs combined"),
+              el("span", null, "Score across all five organs"),
               el("strong", null, formatNum(all5Val, 2)),
               el("small", null, `${all5Pct}% of lines high`)
             )
@@ -1310,7 +1310,7 @@
                 return el("td", {
                   className: "p4-heat-cell",
                   style: { backgroundColor: step.bg, color: step.fg },
-                  title: `${row.cancerType} · ${o.label}: average score ${formatNum(val, 2)} · ${pct}% of cell lines above −2 (high spread)`,
+                  title: `${row.cancerType} · ${o.label}: average spread score ${formatNum(val, 2)} on a log scale · ${pct}% of cell lines above −2 (high spread)`,
                 },
                 el("span", { className: "p4-heat-val" }, formatNum(val, 2)),
                 showPctMet ? el("span", { className: "p4-heat-pct" }, `${pct}% high`) : null);
@@ -1323,7 +1323,7 @@
         const tableScroll = el("div", {
           className: "p4-table-scroll",
           tabindex: "0",
-          "aria-label": "MetMap 500 organ spread table. Scroll sideways if columns are cut off.",
+          "aria-label": "MetMap 500 table of spread to organs in mice. Scroll sideways to see all columns.",
         }, el("table", { className: "p4-met-table" }, thead, tbody));
 
         const prevLeft = tablePaneHost.querySelector(".p4-table-scroll")?.scrollLeft || 0;
