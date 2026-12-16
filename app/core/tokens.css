@@ -1,0 +1,65 @@
+/* Design tokens for the whole workspace. Every view reads these; change a value here, never in a view.
+   The palette follows a warm neutral system: ivory surfaces, charcoal text, one yellow-green accent. */
+:root {
+  color-scheme: light;
+  --bg: #f8f7f3;            /* page background: warm off-white */
+  --nav: #f0efe9;           /* navigation surface */
+  --surface: #fdfcfa;       /* panels, inputs, tables */
+  --surface-sunken: #f3f1ea;/* table headers, quiet fills */
+  --hover: #e9e7df;         /* hover and pressed fills */
+  --text: #242421;          /* primary text: charcoal */
+  --text-muted: #66655f;    /* secondary text, 5.1:1 on the navigation surface */
+  --edge: #dedcd4;          /* borders */
+  --edge-soft: #e9e7e0;     /* lighter divider inside a panel or table */
+  --edge-strong: #8a8983;   /* input borders, 3.5:1 on the page */
+  --brand: #e7eb89;         /* the one accent: a fill behind charcoal text, never text itself */
+  --brand-soft: #f3f5c9;
+  --on-ink: #fdfcfa;        /* text on a charcoal fill */
+  --focus: #242421;
+
+  /* Evidence categories. Each has a text colour and a quiet fill; both pass 4.5:1 together. */
+  --ev-measured: #0d5f37;   --ev-measured-bg: #cdf2dd;   /* measured in cell lines */
+  --ev-animal: #1d4e8f;     --ev-animal-bg: #dce9fb;     /* measured in mice */
+  --ev-predicted: #7a4300;  --ev-predicted-bg: #ffe3bd;  /* computer estimate */
+  --ev-patient: #5b3a8c;    --ev-patient-bg: #e9defa;    /* patient-derived catalog */
+  --ev-missing: #55504a;    --ev-missing-bg: #e9e6dd;    /* not measured / unavailable */
+  --danger: #9c1414;        --danger-bg: #ffd5d5;
+
+  /* Data ramp for heatmaps and maps: one blue hue, light to dark. */
+  --data-1: #eef3fa; --data-2: #cfdff3; --data-3: #9dbfe6; --data-4: #3f78bd; --data-5: #1b3f73;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  --radius-control: 8px; --radius-card: 10px; --radius-pill: 999px;
+  --shadow: 0 1px 2px rgba(36, 36, 33, 0.05);
+  --shadow-pop: 0 8px 24px rgba(36, 36, 33, 0.12);
+  --header-h: 48px;
+  --sidebar-w: 224px;
+  --sidebar-w-collapsed: 56px;
+  --inspector-w: 328px;
+
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Bricolage Grotesque Variable", "Geist Variable", system-ui, sans-serif;
+  --text-xs: 12px; --text-sm: 13px; --text-md: 14px; --text-lg: 16px; --text-xl: 20px; --text-2xl: 26px;
+
+  /* Names used by the views before the redesign, kept so their styles read the same tokens. */
+  --ink: var(--text);
+  --ink-secondary: #3d3c38;
+  --muted: var(--text-muted);
+  --muted-light: #8a8983;
+  --line: var(--edge);
+  --line-subtle: var(--edge-soft);
+  --paper: var(--bg);
+  --sidebar-bg: var(--nav);
+  --surface-subtle: var(--surface-sunken);
+  --accent: var(--text);
+  --accent-hover: #000000;
+  --accent-soft: var(--brand-soft);
+  --dot-verified: #1a7f4b;
+  --dot-predicted: #b86a00;
+  --dot-unknown: #8a8983;
+  --dot-warning: #b86a00;
+  --dot-fail: #9c1414;
+  --sans: var(--font-sans);
+  --mono: var(--font-mono);
+}

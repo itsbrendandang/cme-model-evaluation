@@ -1217,6 +1217,15 @@
 
       loadExample();
       renderContext();
+      // The global search box hands a typed question to this view.
+      const onAsk = (ev) => {
+        const question = String(ev?.detail?.question || CME.pendingQuestion || "").trim();
+        CME.pendingQuestion = "";
+        if (!mounted || !question) return;
+        queryInput.value = question;
+        runUserQuery(question);
+      };
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function") window.addEventListener("cme:ask", onAsk);
       container.replaceChildren(ui.el("section", {className: "p5-copilot"},
         ui.el("div", {className: "p5-prompt"},
           form,
@@ -1228,6 +1237,7 @@
         briefHost
       ));
       renderBrief();
+      if (CME.pendingQuestion) onAsk();
 
       return {
         update(nextCtx) {
@@ -1249,6 +1259,7 @@
         },
         unmount() {
           mounted = false;
+          if (typeof window !== "undefined" && typeof window.removeEventListener === "function") window.removeEventListener("cme:ask", onAsk);
           container.replaceChildren();
         },
       };

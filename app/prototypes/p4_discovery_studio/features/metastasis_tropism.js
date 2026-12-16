@@ -171,8 +171,11 @@
         steps,
         el("span", { className: "p4-scale-end" }, "Stronger spread →")
       ),
-      el("p", { className: "p4-legend-disclosure" },
-        "How to read this: darker blue means stronger spread in mice. Each colour shows a cancer group's average score on a log scale (log₁₀ metastatic potential). “% high” means the share of tested cell lines with a score above −2, the study's high-spread cutoff. The 3D map uses the same colours. These are mouse results, not a prediction for a patient."
+      el("details", { className: "p4-legend-disclosure" },
+        el("summary", null, "How scores & tiers work"),
+        el("p", null,
+          "Darker blue means stronger spread in mice. Each colour shows a cancer group's average score on a log scale (log₁₀ metastatic potential). “% high” means the share of tested cell lines with a score above −2, the study's high-spread cutoff. The 3D map uses the same colours. These are mouse results, not a prediction for a patient."
+        )
       )
     );
   }
@@ -412,7 +415,7 @@
 
           ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx2d.clearRect(0, 0, cssW, cssH);
-          ctx2d.fillStyle = "#FFFFFF";
+          ctx2d.fillStyle = "#fdfcfa";
           ctx2d.fillRect(0, 0, cssW, cssH);
 
           const bMin = prepared.bounds.min || [-270, -530, -162];
@@ -985,9 +988,10 @@
             className: "cme-btn cme-btn-secondary p4-jump-btn",
             onClick: () => {
               const target = typeof document !== "undefined" ? document.querySelector(".cme-feat-p4-dependency-map") : null;
-              target?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+              if (target) target.scrollIntoView?.({ behavior: "smooth", block: "start" });
+              else CME.workbench?.navigate?.("dependencies");
             },
-          }, "See CRISPR map ↓")
+          }, "Open CRISPR map →")
         );
 
         const scrRows = ctx.data?.screening?.rows || [];
@@ -1022,9 +1026,10 @@
             className: "cme-btn cme-btn-secondary p4-jump-btn",
             onClick: () => {
               const target = typeof document !== "undefined" ? document.querySelector(".cme-feat-p4-drug-heatmap") : null;
-              target?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+              if (target) target.scrollIntoView?.({ behavior: "smooth", block: "start" });
+              else CME.workbench?.navigate?.("drug-response");
             },
-          }, "See drug heatmap ↓")
+          }, "Open drug heatmap →")
         );
 
         sourceGridHost.replaceChildren(metCard, crisprCard, gdscCard);
@@ -1042,7 +1047,7 @@
             headerFocusHost
           ),
           el("p", { className: "p4-module-sub" },
-            "This shows how cancer cells spread to five organs in mice, which helps researchers study where cancer cells may grow in this experiment. Darker blue means stronger spread. Scores use a log scale: closer to 0 means stronger spread, and above −2 counts as high spread. Each group includes at least 5 tested cancer cell lines. These results are from mice, not patients."
+            "Log₁₀ metastatic spread across five organs in mice (≥ 5 cell lines per group; above −2 is high spread). Mouse results only, not patients."
           )
         );
       }
@@ -1348,8 +1353,13 @@
       rootEl = el("div", { className: "p4-module p4-met-module" });
       container.replaceChildren(rootEl);
       sourceBriefHost = buildSourceBriefShell();
-      rootEl.replaceChildren(sourceBriefHost,
-        el("section", { className: "p4-met-section", tabindex: "-1" }, buildHeader(), buildMatrixShell()));
+      const crossDetails = el("details", { className: "p4-cross-source-details" },
+        el("summary", null, "Compare the focused cancer across mouse spread, CRISPR, and drug estimates"),
+        sourceBriefHost);
+      rootEl.replaceChildren(
+        el("section", { className: "p4-met-section", tabindex: "-1" }, buildHeader(), buildMatrixShell()),
+        crossDetails
+      );
       renderDynamicBody();
 
       return {

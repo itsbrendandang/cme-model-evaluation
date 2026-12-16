@@ -1,34 +1,34 @@
 /* Prototype 4: Screening & Maps
- * Calm flat white workspace, pure #FFFFFF SVG map frame, crisp 1px hairlines,
- * and one clinical blue ramp (set inline by the features) for both heat tables and the 3D organs.
+ * Warm neutral tokens from tokens.css, crisp hairline borders,
+ * and one clinical blue data ramp for both heat tables and the 3D organs.
  * Strictly scoped under .proto-p4_discovery_studio and .cme-feat-p4-*
  */
 
 /* 0. Scoped Design Tokens */
 
 .proto-p4_discovery_studio {
-  --p4-font-sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
-  --p4-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
-  --p4-text-heading: 32px;
-  --p4-text-subheading: 22px;
-  --p4-text-body: 15px;
-  --p4-text-label: 13.5px;
-  --p4-space-xs: 8px;
-  --p4-space-sm: 12px;
-  --p4-space-md: 16px;
-  --p4-space-lg: 24px;
-  --p4-content-max: 1180px;
+  --p4-font-sans: var(--font-sans);
+  --p4-font-mono: var(--font-mono);
+  --p4-text-heading: var(--text-xl);
+  --p4-text-subheading: var(--text-lg);
+  --p4-text-body: var(--text-md);
+  --p4-text-label: var(--text-sm);
+  --p4-space-xs: var(--space-2);
+  --p4-space-sm: var(--space-3);
+  --p4-space-md: var(--space-4);
+  --p4-space-lg: var(--space-5);
+  --p4-content-max: 1480px;
   --p4-inspector-width: 340px;
-  --p4-accent: #0066CC;
-  --p4-accent-hover: #0052A3;
-  --p4-accent-soft: #EFF6FF;
-  --p4-ink: #111827;
-  --p4-ink-secondary: #374151;
-  --p4-muted: #6B7280;
-  --p4-border: #E5E7EB;
-  --p4-border-subtle: #F1F3F5;
-  --p4-surface: #FFFFFF;
-  --p4-surface-subtle: #F9FAFB;
+  --p4-accent: var(--text);
+  --p4-accent-hover: #000000;
+  --p4-accent-soft: var(--brand-soft);
+  --p4-ink: var(--text);
+  --p4-ink-secondary: var(--ink-secondary);
+  --p4-muted: var(--text-muted);
+  --p4-border: var(--edge);
+  --p4-border-subtle: var(--edge-soft);
+  --p4-surface: var(--surface);
+  --p4-surface-subtle: var(--surface-sunken);
 }
 
 /* 1. Prototype Shell (.proto-p4_discovery_studio) */
@@ -103,6 +103,7 @@
 .cme-feat-p4-dependency-map .p4-module,
 .cme-feat-p4-drug-heatmap .p4-module {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--p4-space-md);
   min-width: 0;
   font-family: var(--p4-font-sans);
@@ -177,10 +178,10 @@
 .proto-p4_discovery_studio .p4-toolbar {
   display: flex;
   align-items: flex-end;
-  gap: 10px 14px;
+  gap: 12px 16px;
   flex-wrap: wrap;
-  padding: 11px 14px;
-  background: var(--p4-surface-subtle);
+  padding: 12px 16px;
+  background: var(--p4-surface);
   border: 1px solid var(--p4-border);
   border-radius: 10px;
   min-width: 0;
@@ -340,7 +341,7 @@
 
 .proto-p4_discovery_studio .p4-quick-pill:hover {
   background: var(--p4-surface-subtle);
-  border-color: #D1D5DB;
+  border-color: var(--edge-strong);
   color: var(--p4-ink);
 }
 
@@ -357,8 +358,8 @@
 }
 
 .proto-p4_discovery_studio .p4-quick-pill[aria-pressed="true"]:hover {
-  background: #1F2937;
-  border-color: #1F2937;
+  background: var(--text);
+  border-color: var(--text);
   color: var(--p4-surface);
 }
 
@@ -397,7 +398,7 @@
 }
 
 .proto-p4_discovery_studio .p4-source-card:hover {
-  border-color: #D1D5DB;
+  border-color: var(--edge-strong);
 }
 
 .proto-p4_discovery_studio .p4-source-card h3 {
@@ -458,9 +459,9 @@
 .cme-feat-p4-dependency-map .p4-legend,
 .cme-feat-p4-drug-heatmap .p4-legend {
   display: grid;
-  gap: var(--p4-space-xs);
-  padding: 11px 14px;
-  background: var(--p4-surface-subtle);
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--p4-surface);
   border: 1px solid var(--p4-border);
   border-radius: 10px;
   font-size: 12px;
@@ -481,7 +482,7 @@
   margin: 0;
   font-size: 12.5px;
   line-height: 1.5;
-  color: #4B5563;
+  color: var(--text-muted);
   max-width: 110ch;
 }
 
@@ -494,8 +495,20 @@
 
 .proto-p4_discovery_studio .p4-legend-disclosure summary {
   cursor: pointer;
-  font-weight: 600;
-  color: var(--p4-accent);
+  width: fit-content;
+  font-weight: 500;
+  color: var(--p4-muted);
+}
+
+.proto-p4_discovery_studio .p4-legend-disclosure summary:hover {
+  color: var(--p4-ink);
+}
+
+.proto-p4_discovery_studio .p4-legend-disclosure p {
+  margin: 6px 0 0;
+  max-width: 104ch;
+  line-height: 1.5;
+  color: var(--text-muted);
 }
 
 .proto-p4_discovery_studio .p4-scale {
@@ -566,7 +579,7 @@
   border-radius: 999px;
   background: var(--p4-accent-soft);
   color: var(--p4-accent-hover);
-  border: 1px solid #BFDBFE;
+  border: 1px solid var(--edge);
   font-size: 12px;
   font-weight: 500;
 }
@@ -605,7 +618,7 @@
 .proto-p4_discovery_studio .p4-met-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(280px, var(--p4-inspector-width));
-  gap: var(--p4-space-md);
+  gap: 20px;
   align-items: start;
   min-width: 0;
 }
@@ -618,7 +631,7 @@
 .proto-p4_discovery_studio .p4-drug-matrix-shell,
 .proto-p4_discovery_studio .p4-umap-shell {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -773,7 +786,7 @@
   font-weight: 600;
   background: var(--p4-accent-soft);
   color: var(--p4-accent-hover);
-  border: 1px solid #BFDBFE;
+  border: 1px solid var(--edge);
   flex: none;
 }
 
@@ -874,7 +887,7 @@
 .proto-p4_discovery_studio .p4-cell-btn.is-selected-cell,
 .cme-feat-p4-drug-heatmap .p4-cell-btn.is-selected,
 .cme-feat-p4-drug-heatmap .p4-heat-cell.is-cell-selected .p4-cell-btn {
-  outline: 2.5px solid #F59E0B;
+  outline: 2.5px solid var(--dot-predicted);
   outline-offset: -1px;
   box-shadow: inset 0 0 0 2px var(--p4-surface);
   font-weight: 700;
@@ -884,13 +897,13 @@
 .cme-feat-p4-metastasis-tropism tr.is-focus-pinned > .p4-sticky-col,
 .cme-feat-p4-dependency-map tr.is-focus-pinned > .p4-sticky-col,
 .cme-feat-p4-drug-heatmap tr.is-focus-pinned > .p4-sticky-col {
-  background: #F8FAFC;
+  background: var(--surface-sunken);
   box-shadow: inset 2px 0 0 var(--p4-accent);
 }
 
 .cme-feat-p4-metastasis-tropism tr.is-focus-pinned > td:not(.p4-heat-cell),
 .cme-feat-p4-dependency-map tr.is-focus-pinned > td:not(.p4-heat-cell) {
-  background: #F8FAFC;
+  background: var(--surface-sunken);
 }
 
 .cme-feat-p4-metastasis-tropism tr.is-disease-match > th:first-child,
@@ -901,7 +914,7 @@
 
 .cme-feat-p4-metastasis-tropism tr.is-disease-match > td:not(.p4-heat-cell),
 .cme-feat-p4-dependency-map tr.is-disease-match > td:not(.p4-heat-cell) {
-  background: #F8FAFC;
+  background: var(--surface-sunken);
 }
 
 .proto-p4_discovery_studio tr.is-selected-row > .p4-sticky-col {
@@ -979,7 +992,7 @@
 }
 
 .proto-p4_discovery_studio .p4-drug-quick-btn:hover {
-  border-color: #D1D5DB;
+  border-color: var(--edge-strong);
   background: var(--p4-surface);
   color: var(--p4-ink);
 }
@@ -992,7 +1005,7 @@
 .proto-p4_discovery_studio .p4-drug-quick-btn.is-active,
 .proto-p4_discovery_studio .p4-drug-quick-btn[aria-pressed="true"] {
   background: var(--p4-accent);
-  color: #FFFFFF;
+  color: var(--surface);
   border-color: var(--p4-accent);
   font-weight: 600;
 }
@@ -1001,7 +1014,7 @@
 .proto-p4_discovery_studio .p4-drug-quick-btn[aria-pressed="true"]:hover {
   background: var(--p4-accent-hover);
   border-color: var(--p4-accent-hover);
-  color: #FFFFFF;
+  color: var(--surface);
 }
 
 .proto-p4_discovery_studio .p4-drug-focus-contrast {
@@ -1021,6 +1034,30 @@
 .proto-p4_discovery_studio .p4-drug-focus-missing strong {
   color: var(--p4-ink);
   font-weight: 600;
+}
+
+.cme-feat-p4-metastasis-tropism .p4-cross-source-details,
+.cme-feat-p4-dependency-map .p4-method-details {
+  border-top: 1px solid var(--edge-soft);
+  padding-top: var(--space-2);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-cross-source-details > summary,
+.cme-feat-p4-dependency-map .p4-method-details > summary {
+  cursor: pointer;
+  width: fit-content;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-cross-source-details > summary:hover,
+.cme-feat-p4-dependency-map .p4-method-details > summary:hover {
+  color: var(--text);
+}
+
+.cme-feat-p4-metastasis-tropism .p4-cross-source-details .p4-source-brief {
+  margin-top: var(--space-3);
 }
 
 .proto-p4_discovery_studio .p4-organ3d-card {
@@ -1066,7 +1103,7 @@
   border: 1px solid var(--p4-border);
   font-size: 11px;
   font-weight: 500;
-  color: #4B5563;
+  color: var(--text-muted);
   pointer-events: none;
 }
 
@@ -1124,7 +1161,7 @@
 
 .proto-p4_discovery_studio .p4-organ3d-btn[aria-pressed="true"] {
   background: var(--p4-accent-soft);
-  border-color: #BFDBFE;
+  border-color: var(--edge);
   color: var(--p4-accent-hover);
 }
 
@@ -1134,7 +1171,7 @@
 
 .proto-p4_discovery_studio .p4-organ3d-btn:hover {
   background: var(--p4-surface-subtle);
-  border-color: #D1D5DB;
+  border-color: var(--edge-strong);
   color: var(--p4-ink);
 }
 
@@ -1173,7 +1210,7 @@
 
 .proto-p4_discovery_studio .p4-organ3d-pill:hover {
   background: var(--p4-surface-subtle);
-  border-color: #D1D5DB;
+  border-color: var(--edge-strong);
   color: var(--p4-ink);
 }
 
@@ -1224,7 +1261,7 @@
   border-top: 1px solid var(--p4-border-subtle);
   font-size: 11.5px;
   line-height: 1.45;
-  color: #4B5563;
+  color: var(--text-muted);
 }
 
 .proto-p4_discovery_studio .p4-organ-bars {
@@ -1294,7 +1331,7 @@
 .proto-p4_discovery_studio .p4-organ-track {
   position: relative;
   height: 10px;
-  background: #EEF1F4;
+  background: var(--surface-sunken);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -1392,7 +1429,7 @@
   gap: 2px;
   flex-wrap: wrap;
   padding: 3px;
-  background: #F3F4F6;
+  background: var(--surface-sunken);
   border-radius: 10px;
 }
 
@@ -1419,7 +1456,7 @@
 .proto-p4_discovery_studio .p4-cohort-btn[aria-pressed="true"] {
   background: var(--p4-accent);
   border-color: var(--p4-accent);
-  color: #FFFFFF;
+  color: var(--surface);
 }
 
 .proto-p4_discovery_studio .p4-archival-slot {
@@ -1471,7 +1508,7 @@
 }
 
 .proto-p4_discovery_studio .p4-archival-chip:hover {
-  border-color: #D1D5DB;
+  border-color: var(--edge-strong);
   background: var(--p4-surface-subtle);
 }
 
@@ -1482,7 +1519,7 @@
 
 .proto-p4_discovery_studio .p4-archival-chip[aria-pressed="true"] {
   background: var(--p4-accent);
-  color: #FFFFFF;
+  color: var(--surface);
   border-color: var(--p4-accent);
 }
 
@@ -1520,7 +1557,7 @@
 
 .proto-p4_discovery_studio .p4-lineage-chip:hover {
   background: var(--p4-surface-subtle);
-  border-color: #D1D5DB;
+  border-color: var(--edge-strong);
   color: var(--p4-ink);
 }
 
@@ -1556,14 +1593,14 @@
 }
 
 /* 11. DepMap 26Q1 UMAP Split / Drug Workspace,
-Pure #FFFFFF SVG Canvas & Interactive Points */
+Pure var(--surface) SVG Canvas & Interactive Points */
 
 .cme-feat-p4-dependency-map .p4-umap-split,
 .proto-p4_discovery_studio .p4-umap-workspace,
 .proto-p4_discovery_studio .p4-drug-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(280px, var(--p4-inspector-width));
-  gap: var(--p4-space-md);
+  gap: 20px;
   align-items: start;
   min-width: 0;
 }
@@ -1644,7 +1681,7 @@ Pure #FFFFFF SVG Canvas & Interactive Points */
 
 .proto-p4_discovery_studio .p4-zoom-btn:hover:enabled {
   background: var(--p4-surface-subtle);
-  border-color: #D1D5DB;
+  border-color: var(--edge-strong);
   color: var(--p4-ink);
 }
 
@@ -1711,8 +1748,8 @@ Pure #FFFFFF SVG Canvas & Interactive Points */
   max-width: min(260px, 80%);
   padding: 7px 10px;
   border-radius: 8px;
-  background: #111827;
-  color: #FFFFFF;
+  background: var(--text);
+  color: var(--surface);
   font-size: 12px;
   line-height: 1.35;
   box-shadow: 0 6px 18px rgba(17, 24, 39, 0.22);
@@ -1746,7 +1783,7 @@ Pure #FFFFFF SVG Canvas & Interactive Points */
 }
 
 .proto-p4_discovery_studio .p4-umap-tip-meta {
-  color: #CBD5E1;
+  color: var(--edge-strong);
   font-size: 11.5px;
 }
 
@@ -1904,7 +1941,7 @@ Pure #FFFFFF SVG Canvas & Interactive Points */
   font-family: var(--p4-font-mono);
   font-size: 11.5px;
   color: var(--p4-ink);
-  background: #F3F4F6;
+  background: var(--surface-sunken);
   padding: 2px 6px;
   border-radius: 5px;
 }
@@ -1939,7 +1976,7 @@ Pure #FFFFFF SVG Canvas & Interactive Points */
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: #4B5563;
+  color: var(--text-muted);
 }
 
 .proto-p4_discovery_studio .p4-inspector-empty p {

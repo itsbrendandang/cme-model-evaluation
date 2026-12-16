@@ -10,6 +10,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const prototypes = [
   "p1_audit_workbench", "p2_rare_cancer_navigator", "p3_trajectory_forecaster",
   "p4_discovery_studio", "p5_local_copilot_hub", "p6_connection_map",
+  "p7_cohort_explorer", "p8_resources",
 ];
 const faultSelector = '[data-qc-fault-boundary="true"]';
 
@@ -482,6 +483,17 @@ async function run(report) {
     report.prototypes.push(prototypeId);
   }
   report.features = features.length;
+
+  // Verify every sidebar destination renders cleanly without errors.
+  for (const view of CME.workbench.views) {
+    CME.workbench.navigate(view.id);
+    const stage = document.getElementById("cme-workbench-stage");
+    const shell = stage?.querySelector(`[data-prototype-id="${view.proto}"]`);
+    assert.ok(shell?.textContent.trim(), `Sidebar view '${view.id}' rendered empty stage`);
+    for (const handle of CME.workbench.getMountedHandles()) {
+      assert.equal(handle.status, "ok", `Sidebar view '${view.id}' handle '${handle.featureId}' failed: ${handle.error?.stack ?? handle.status}`);
+    }
+  }
 
   // A module that throws must be isolated without blanking its siblings.
   const prototypeId = prototypes[0];

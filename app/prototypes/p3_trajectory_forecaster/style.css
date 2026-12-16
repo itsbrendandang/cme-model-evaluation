@@ -4,36 +4,36 @@
  */
 
 .proto-p3_trajectory_forecaster {
-  --p3-font-sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
-  --p3-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
-  --p3-space-xs: 8px;
-  --p3-space-sm: 12px;
-  --p3-space-md: 16px;
-  --p3-space-lg: 24px;
-  --p3-content-max: 1120px;
-  --p3-inspector-width: 320px;
-  --p3-accent: #0066CC;
-  --p3-accent-hover: #0052A3;
-  --p3-accent-soft: #EFF6FF;
-  --p3-slot-a: #0066CC;
-  --p3-slot-a-soft: #EFF6FF;
-  --p3-slot-b: #0F766E;
-  --p3-slot-b-soft: #F0FDFA;
-  --p3-track-observation: #0066CC;
-  --p3-track-workflow: #4B5563;
-  --p3-track-release: #16A34A;
-  --p3-ink: #111827;
-  --p3-ink-secondary: #374151;
-  --p3-muted: #4B5563;
-  --p3-border: #E5E7EB;
-  --p3-border-strong: #D1D5DB;
-  --p3-border-subtle: #F1F3F5;
-  --p3-surface: #FFFFFF;
-  --p3-surface-subtle: #F9FAFB;
+  --p3-font-sans: var(--font-sans);
+  --p3-font-mono: var(--font-mono);
+  --p3-space-xs: var(--space-2);
+  --p3-space-sm: var(--space-3);
+  --p3-space-md: var(--space-4);
+  --p3-space-lg: var(--space-5);
+  --p3-content-max: 1480px;
+  --p3-inspector-width: 340px;
+  --p3-accent: var(--text);
+  --p3-accent-hover: #000000;
+  --p3-accent-soft: var(--brand-soft);
+  --p3-slot-a: var(--ev-animal);
+  --p3-slot-a-soft: var(--ev-animal-bg);
+  --p3-slot-b: var(--ev-measured);
+  --p3-slot-b-soft: var(--ev-measured-bg);
+  --p3-track-observation: var(--ev-animal);
+  --p3-track-workflow: var(--text-muted);
+  --p3-track-release: var(--ev-measured);
+  --p3-ink: var(--text);
+  --p3-ink-secondary: var(--ink-secondary);
+  --p3-muted: var(--text-muted);
+  --p3-border: var(--edge);
+  --p3-border-strong: var(--edge-strong);
+  --p3-border-subtle: var(--edge-soft);
+  --p3-surface: var(--surface);
+  --p3-surface-subtle: var(--surface-sunken);
   max-width: var(--p3-content-max);
   min-width: 0;
   font-family: var(--p3-font-sans);
-  font-size: 14px;
+  font-size: var(--text-md);
   color: var(--p3-ink);
 }
 
@@ -313,14 +313,14 @@
 
 .proto-p3_trajectory_forecaster .p3-status-msg[data-tone="info"] {
   background: var(--p3-accent-soft);
-  border-color: #BFDBFE;
+  border-color: var(--edge);
   color: var(--p3-accent-hover);
 }
 
 .proto-p3_trajectory_forecaster .p3-status-msg[data-tone="fail"] {
-  background: #FEF2F2;
-  border-color: #FECACA;
-  color: #991B1B;
+  background: var(--danger-bg);
+  border-color: var(--danger-bg);
+  color: var(--danger);
 }
 
 .proto-p3_trajectory_forecaster .p3-chip-row {
@@ -351,7 +351,7 @@
 .proto-p3_trajectory_forecaster .p3-chip[aria-pressed="true"] {
   background: var(--p3-accent);
   border-color: var(--p3-accent);
-  color: #FFFFFF;
+  color: var(--surface);
   font-weight: 600;
 }
 
@@ -362,7 +362,7 @@
 .proto-p3_trajectory_forecaster .p3-chip[aria-pressed="true"]:hover {
   background: var(--p3-accent-hover);
   border-color: var(--p3-accent-hover);
-  color: #FFFFFF;
+  color: var(--surface);
 }
 
 .proto-p3_trajectory_forecaster .p3-legend-item {
@@ -490,7 +490,7 @@
 
 .proto-p3_trajectory_forecaster .p3-legend-swatch.is-low-n,
 .proto-p3_trajectory_forecaster .p3-progress-fill.is-low-n {
-  background: repeating-linear-gradient(135deg, #0066CC 0 4px, #93C5FD 4px 8px);
+  background: repeating-linear-gradient(135deg, var(--text) 0 4px, var(--edge-strong) 4px 8px);
 }
 
 .proto-p3_trajectory_forecaster .p3-bars-grid {
@@ -583,7 +583,7 @@
   padding: 9px 14px;
   background: var(--p3-accent-soft);
   color: var(--p3-ink-secondary);
-  border: 1px solid #BFDBFE;
+  border: 1px solid var(--edge);
   border-radius: 10px;
   font-size: 13.5px;
   line-height: 1.45;
@@ -591,12 +591,12 @@
 }
 
 .proto-p3_trajectory_forecaster .p3-demo-banner.is-fictional {
-  background: #FFFBEB;
-  border-color: #FDE68A;
+  background: var(--ev-predicted-bg);
+  border-color: var(--ev-predicted-bg);
 }
 
 .proto-p3_trajectory_forecaster .p3-demo-banner .cme-badge {
-  background: #FFFFFF;
+  background: var(--surface);
   font-weight: 600;
   flex: none;
 }
@@ -704,7 +704,7 @@
 
 /* Keyboard focus: a dark outer ring, distinct from the blue "selected" ring. */
 .proto-p3_trajectory_forecaster .p3-svg-node:focus-visible .p3-svg-node-hit {
-  stroke: #111827;
+  stroke: var(--text);
   stroke-width: 2px;
 }
 
@@ -721,18 +721,18 @@
   height: 12px;
   border-radius: 50%;
   box-sizing: border-box;
-  background: #4B5563;
-  border: 2px solid #1F2937;
+  background: var(--text-muted);
+  border: 2px solid var(--text);
 }
 
 .proto-p3_trajectory_forecaster .p3-legend-dot[data-review="pending"] {
-  background: #FFFFFF;
+  background: var(--surface);
   border-style: dashed;
 }
 
 .proto-p3_trajectory_forecaster .p3-legend-dot[data-review="selected"] {
   margin: 0 3px;
-  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--p3-accent);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--p3-accent);
 }
 
 .proto-p3_trajectory_forecaster .p3-legend-hint {
@@ -838,7 +838,7 @@
 }
 
 .proto-p3_trajectory_forecaster .p3-track-dot[data-review="pending"] {
-  background: #FFFFFF;
+  background: var(--surface);
   border-style: dashed;
 }
 
@@ -960,12 +960,12 @@
 }
 
 .proto-p3_trajectory_forecaster .p3-danger-btn {
-  color: #991B1B;
+  color: var(--danger);
 }
 
 .proto-p3_trajectory_forecaster .p3-danger-btn:hover:enabled {
-  background: #FEF2F2;
-  border-color: #FECACA;
+  background: var(--danger-bg);
+  border-color: var(--danger-bg);
 }
 
 .proto-p3_trajectory_forecaster .p3-form-details {
@@ -1081,7 +1081,7 @@
 }
 
 .proto-p3_trajectory_forecaster .p3-form-msg[data-tone="fail"] {
-  color: #991B1B;
+  color: var(--danger);
   font-weight: 500;
 }
 
@@ -1254,14 +1254,14 @@
 .proto-p3_trajectory_forecaster .p3-slot-btn[data-slot="A"][aria-pressed="true"] {
   background: var(--p3-slot-a);
   border-color: var(--p3-slot-a);
-  color: #FFFFFF;
+  color: var(--surface);
   font-weight: 600;
 }
 
 .proto-p3_trajectory_forecaster .p3-slot-btn[data-slot="B"][aria-pressed="true"] {
   background: var(--p3-slot-b);
   border-color: var(--p3-slot-b);
-  color: #FFFFFF;
+  color: var(--surface);
   font-weight: 600;
 }
 
@@ -1274,7 +1274,7 @@
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.5;
-  color: #FFFFFF;
+  color: var(--surface);
   background: var(--p3-slot-a);
 }
 
@@ -1362,7 +1362,7 @@
   padding: 12px 14px;
   background: var(--p3-surface);
   border: 1px solid var(--p3-border);
-  border-top: 3px solid #9CA3AF;
+  border-top: 3px solid var(--muted-light);
   border-radius: 10px;
   display: grid;
   gap: 8px;
@@ -1390,7 +1390,7 @@
   font-weight: 600;
   padding: 0 9px;
   border-radius: 999px;
-  background: #F3F4F6;
+  background: var(--surface-sunken);
   color: var(--p3-ink);
 }
 

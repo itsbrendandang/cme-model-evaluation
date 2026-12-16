@@ -107,7 +107,7 @@
             focusControlsHost
           ),
           el("p", { className: "p4-module-sub" },
-            "This chart estimates how strongly each drug could affect cancer cells grown in a lab dish. How to read it: each square is one drug and cancer type; darker blue and lower (more negative) scores mean a stronger predicted effect. A score below −1 counts as a predicted hit. These are computer estimates, not lab test results or results from patients, and are not medical advice."
+            "Darker blue and lower (more negative) z-scores indicate stronger predicted drug effect in lab cells; below −1 is a predicted hit. Computer estimates, not patient tests."
           )
         );
       }
@@ -164,8 +164,11 @@
             steps,
             el("span", { className: "p4-scale-end" }, "Weaker predicted effect →")
           ),
-          el("p", { className: "p4-legend-disclosure" },
-            "Each number is a predicted drug score (z-score), averaged across cancer cell lines of that type. It estimates how much the drug affects those cells compared with a typical cancer cell line. Lower (more negative) means a stronger predicted effect; below −1 counts as a predicted hit. The technical measure is log IC50 (ln IC50). Only drugs with a correlation of at least 0.3 when checked on cell lines the model had not seen (Spearman correlation ≥ 0.3) are included. The 25 shown had the lowest predicted scores across cancer types. These scores have not been tested in the lab or in patients."
+          el("details", { className: "p4-legend-disclosure" },
+            el("summary", null, "How predicted scores work (log IC50, Spearman ≥ 0.3)"),
+            el("p", null,
+              "Each number is a predicted drug score (z-score), averaged across cancer cell lines of that type. It estimates how much the drug affects those cells compared with a typical cancer cell line. Lower (more negative) means a stronger predicted effect; below −1 counts as a predicted hit. The technical measure is log IC50 (ln IC50). Only drugs with a correlation of at least 0.3 when checked on cell lines the model had not seen (Spearman correlation ≥ 0.3) are included. The 25 shown had the lowest predicted scores across cancer types. These scores have not been tested in the lab or in patients."
+            )
           )
         );
       }
