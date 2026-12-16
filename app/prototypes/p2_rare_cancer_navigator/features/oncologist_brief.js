@@ -125,6 +125,48 @@
     return {pct: best, labels: single.filter((o) => o.pct === best).map((o) => o.label)};
   }
 
+  // Present data source links in plain language while keeping technical labels and URLs intact.
+  function describeSource(key, src, totalModels) {
+    const cleanLabel = String(src.label || "").replaceAll("·", "-");
+    if (key === "study") {
+      return {
+        label: "Childhood-cancer gene study (PedDep 2021, Dharia et al., Nature Genetics)",
+        scope: `Experiments switching off genes one at a time (CRISPR screens) in ${totalModels} childhood-cancer cell lines.`,
+      };
+    }
+    if (key === "cohort") {
+      return {
+        label: "Original study cell-line list (early-2020 table, 20Q1)",
+        scope: `The list of ${totalModels} childhood-cancer cell lines and DepMap IDs published by the study authors.`,
+      };
+    }
+    if (key === "embedding") {
+      return {
+        label: "DepMap database match (early-2026 release, 26Q1)",
+        scope: "Checks which study cell lines appear in DepMap 26Q1, a public database of about 1,200 cancer cell lines.",
+      };
+    }
+    if (key === "culture") {
+      return {
+        label: "Lab growth outcomes catalog (direct-patient cultures)",
+        scope: "Summary of verified lab cultures grown directly from patient tumor tissue across all cancer types; not linked to individual cell lines above.",
+      };
+    }
+    if (key === "repository") {
+      return {
+        label: `Research cell bank listing (${cleanLabel})`,
+        scope: "Public cell bank catalog entry for this cell line. Current stock and shipping time are not confirmed.",
+      };
+    }
+    if (key === "identity") {
+      return {
+        label: `Cell line ID cross-check (${cleanLabel})`,
+        scope: "Public reference record confirming that this cell line’s names and IDs across databases refer to the same cells.",
+      };
+    }
+    return {label: cleanLabel, scope: src.scope || ""};
+  }
+
   function buildTailoredQuestions(snap) {
     const questions = [];
     const {focusDisease, matchedPeddep, allModels, matchedMet, matchedScreening, hitDrugs, scoredDrugs} = snap;
@@ -132,7 +174,7 @@
     questions.push({
       id: "q-clinical-evidence",
       defaultChecked: true,
-      text: `Laboratory and computer results cannot show how a treatment works in people. Which treatments for ${focusDisease} have been studied in patients, and what did those studies find? Are there clinical trials I should know about?`,
+      text: `I know lab and computer results cannot show how a treatment works in people. Which treatments for ${focusDisease} have been studied in patients, and what did those studies find? Are there patient studies (clinical trials) I should know about?`,
     });
 
     if (matchedPeddep.length > 0) {
@@ -140,13 +182,13 @@
       questions.push({
         id: "q-peddep-relevance",
         defaultChecked: true,
-        text: `A 2021 laboratory study (Dharia et al.) tested ${n} ${focusDisease} cell ${plural(n, "line", "lines")}. How similar is my tumor, including its subtype and genetic features, to the cell lines used in research like this?`,
+        text: `A 2021 lab study (PedDep 2021, Dharia et al.) tested ${n} lab-grown ${focusDisease} cell ${plural(n, "line", "lines")}. How similar is my tumor—including its exact subtype and gene changes—to the lab cells used in studies like this?`,
       });
     } else {
       questions.push({
         id: "q-peddep-gap",
         defaultChecked: true,
-        text: `The laboratory study in this guide (Dharia et al. 2021, ${allModels.length} childhood-cancer cell lines) did not include ${focusDisease}. Is there other laboratory or clinical research that applies to my specific diagnosis?`,
+        text: `The 2021 childhood-cancer lab study in this guide (PedDep 2021, ${allModels.length} cell lines) did not include ${focusDisease}. Is there other lab research or patient research (clinical trials) that applies to my specific diagnosis?`,
       });
     }
 
@@ -154,18 +196,18 @@
       const top = topOrgans(matchedMet);
       const n = matchedMet.nLines;
       const finding = top.pct > 0
-        ? `${groupName(matchedMet, focusDisease)} cell lines were most often counted as spreading to the ${joinList(top.labels)} (${top.pct}% of ${n} cell lines${top.labels.length > 1 ? " each" : ""})`
-        : `none of the ${n} ${groupName(matchedMet, focusDisease)} cell lines was counted as spreading to the five organs studied`;
+        ? `${groupName(matchedMet, focusDisease)} lab-grown cells spread most often to the ${joinList(top.labels)} (${top.pct}% of ${n} cell ${plural(n, "line", "lines")}${top.labels.length > 1 ? " each" : ""})`
+        : `none of the ${n} ${groupName(matchedMet, focusDisease)} lab-grown cell ${plural(n, "line", "lines")} passed the cut-off for spreading to the five organs studied`;
       questions.push({
         id: "q-metmap-monitoring",
         defaultChecked: true,
-        text: `In a mouse study (MetMap 500), ${finding}. I understand this describes lab-grown cells in mice, not people. Which parts of the body do you check or monitor for my cancer, and why?`,
+        text: `In a mouse study (MetMap 500), ${finding}. I understand this describes lab-grown cells in mice, not people. Which parts of the body do you check or watch for my cancer, and why?`,
       });
     } else {
       questions.push({
         id: "q-metmap-gap",
         defaultChecked: false,
-        text: `This guide has no mouse study of how ${focusDisease} cells spread. Which parts of the body do you check or monitor for my cancer, and how often?`,
+        text: `This guide has no mouse study of how ${focusDisease} cells spread. Which parts of the body do you check or watch for my cancer, and how often?`,
       });
     }
 
@@ -174,26 +216,26 @@
       questions.push({
         id: "q-gdsc2-signals",
         defaultChecked: true,
-        text: `A computer model predicted that ${groupName(matchedScreening, focusDisease)} cell lines may be sensitive to ${drugList} in a lab dish. I understand these are predictions, not treatment recommendations. Are any of these drugs, or drugs that work in a similar way, being studied in clinical trials for my type of cancer?`,
+        text: `A computer program estimated that ${drugList} might strongly affect ${groupName(matchedScreening, focusDisease)} cells in a lab dish. I understand these are untested computer estimates, not treatment recommendations. Are any of these drugs—or similar drugs—being tested in patient studies (clinical trials) for my type of cancer?`,
       });
     } else if (matchedScreening && scoredDrugs.length > 0) {
       questions.push({
         id: "q-gdsc2-no-signal",
         defaultChecked: false,
-        text: `A computer model in this guide scored ${scoredDrugs.length} drugs for ${groupName(matchedScreening, focusDisease)} cell lines, and none reached its cut-off for a predicted effect. What research or clinical trials are looking for new options for my type of cancer?`,
+        text: `A computer program scored ${scoredDrugs.length} drugs for ${groupName(matchedScreening, focusDisease)} cells in a lab dish, and none reached its cut-off for a predicted hit. What research or patient studies (clinical trials) are looking for new options for my type of cancer?`,
       });
     } else {
       questions.push({
         id: "q-gdsc2-gap",
         defaultChecked: false,
-        text: `This guide has no computer drug predictions for ${focusDisease}. Would testing my tumor’s genes (molecular or genomic profiling) help identify targeted treatments or clinical trials?`,
+        text: `This guide has no computer drug estimates for ${focusDisease}. Would testing my tumor’s genes (molecular or genomic profiling) help find targeted treatments or patient studies (clinical trials)?`,
       });
     }
 
     questions.push({
       id: "q-growth-stock-gaps",
       defaultChecked: false,
-      text: "If storing a sample of my tumor, or growing a laboratory model from it, is an option for me, what would it involve, how long would it take, and how often does it succeed?",
+      text: "If saving a sample of my tumor—or growing lab cells from it so researchers can study it—is an option for me, what would that involve, how long would it take, and how often does it work?",
     });
 
     return questions;
@@ -233,13 +275,13 @@
     }
 
     const lines = [];
-    lines.push("DISCUSSION BRIEF FOR MY ONCOLOGIST");
+    lines.push("VISIT BRIEF FOR MY CANCER DOCTOR (ONCOLOGIST)");
     lines.push(`Cancer type: ${focusDisease}${isExample ? " (EXAMPLE ONLY - no cancer type was chosen)" : ""}`);
     lines.push(`Prepared${prepared ? ` ${prepared}` : ""} with Cancer Model Evaluation${snapshot ? ` (data snapshot ${snapshot})` : ""}`);
     lines.push("");
     lines.push("RESEARCH INFORMATION - NOT MEDICAL ADVICE");
     lines.push(
-      "This brief summarizes published laboratory research on cancer cell lines and predictions from a computer model. It was prepared by a patient or family member to support a conversation with an oncology team. It does not diagnose, predict an individual outcome, or recommend any treatment."
+      "This brief summarizes published lab studies on cancer cells grown in dishes and in mice, along with untested computer drug estimates. A patient or family member prepared it to support a conversation with a cancer care team. It does not diagnose cancer, predict how a person will do, or recommend any treatment."
     );
     lines.push("");
 
@@ -259,72 +301,77 @@
 
     lines.push("3. WHAT THE RESEARCH DATA SHOWS (for reference)");
     lines.push("");
-    lines.push("A. Measured in the lab: pediatric CRISPR dependency study (Dharia et al. 2021, \"PedDep\")");
+    lines.push("A. Measured in the lab: childhood-cancer gene study (PedDep 2021, Dharia et al.)");
+    lines.push(`   About this study: Researchers ran CRISPR screens (switching off genes one at a time) on ${allModels.length} childhood-cancer cell lines (cancer cells taken from patients and kept growing in a lab) to find which genes the cells cannot live without.`);
     if (matchedPeddep.length > 0) {
       const n = matchedPeddep.length;
-      lines.push(`   ${n} of the study's ${allModels.length} cell lines ${plural(n, "is", "are")} ${focusDisease}. ${mappedPeddep.length} of ${n} ${plural(mappedPeddep.length, "is", "are")} in the DepMap 26Q1 release${archivalPeddep.length ? `; ${archivalPeddep.length} (${archivalPeddep.map((m) => m.name).join(", ")}) ${plural(archivalPeddep.length, "appears", "appear")} only in the study's 20Q1 table` : ""}.`);
-      lines.push(`   Cell lines (DepMap ID): ${matchedPeddep.map((m) => `${m.name} (${m.id})`).join(", ")}.`);
+      lines.push(`   ${n} of the study's ${allModels.length} cell lines ${plural(n, "is", "are")} ${focusDisease}. ${mappedPeddep.length} of ${n} ${plural(mappedPeddep.length, "is", "are")} in DepMap's early-2026 release (26Q1, a public database of these experiments on about 1,200 cancer cell lines)${archivalPeddep.length ? `; ${archivalPeddep.length} (${archivalPeddep.map((m) => m.name).join(", ")}) ${plural(archivalPeddep.length, "appears", "appear")} only in the study's early-2020 table (20Q1)` : ""}.`);
+      lines.push(`   Cell line names and DepMap lookup IDs: ${matchedPeddep.map((m) => `${m.name} (${m.id})`).join(", ")}.`);
       const listedText = listedModels.length
-        ? ` ${listedModels.map((m) => `${m.name} is listed at ${m.repository} (checked ${m.repositoryChecked}; current stock not confirmed)`).join("; ")}.`
+        ? ` ${listedModels.map((m) => `${m.name} appears in a cell bank catalog (${m.repository}, checked ${m.repositoryChecked}; current stock not confirmed)`).join("; ")}.`
         : "";
-      lines.push(`   Cell bank supply: not checked for ${unknownAvailCount} of ${n}.${listedText}`);
+      lines.push(`   Research cell bank supply: not checked for ${unknownAvailCount} of ${n}.${listedText}`);
     } else {
       lines.push(`   None of the study's ${allModels.length} cell lines is ${focusDisease}.`);
     }
     lines.push("");
 
-    lines.push("B. Measured in mice: MetMap 500 organ spread (Jin et al. 2020)");
+    lines.push("B. Measured in mice: organ-spread study (MetMap 500, Jin et al. 2020)");
     if (matchedMet) {
-      lines.push(`   ${matchedMet.nLines} ${groupName(matchedMet, focusDisease)} cell ${plural(matchedMet.nLines, "line", "lines")}. Share of cell lines with metastatic potential above -2 (mean log10 potential in brackets):`);
+      lines.push(`   Researchers put ${matchedMet.nLines} ${groupName(matchedMet, focusDisease)} lab-grown cell ${plural(matchedMet.nLines, "line", "lines")} into mice and measured which of five organs they spread to.`);
+      lines.push("   Percent of cell lines passing the spread cut-off (average spread score / mean log10 metastatic potential in brackets):");
       for (const o of ORGAN_ORDER) {
-        lines.push(`   - ${o.label}: ${matchedMet.pctMet[o.key]}% (${plainNum(matchedMet.potentials[o.key])})`);
+        lines.push(`   - ${o.label}: ${matchedMet.pctMet[o.key]}% (score ${plainNum(matchedMet.potentials[o.key])})`);
       }
-      lines.push("   Scale: about -4 = not detected; above -2 = counted as metastatic in mice. Not a prediction of spread in patients.");
+      lines.push("   How to read the score: higher means more cells reached that organ. Above -2 counts as spreading in mice; around -4 means no spread was found. This does not predict where a person's cancer will spread.");
     } else {
-      lines.push(`   ${focusDisease} is not among the ${metCount} cancer types in this dataset.`);
+      lines.push(`   ${focusDisease} is not among the ${metCount} cancer groups in this mouse study.`);
     }
     lines.push("");
 
-    lines.push("C. Computer prediction: drug sensitivity model trained on GDSC2 release 8.5");
+    lines.push("C. Computer drug estimates (untested; trained on GDSC2 release 8.5, Genomics of Drug Sensitivity in Cancer)");
     if (matchedScreening && topDrugs.length > 0) {
-      lines.push(`   ${scoredDrugs.length} drugs scored for ${groupName(matchedScreening, focusDisease)} cell lines; ${hitDrugs.length} of ${scoredDrugs.length} below the model's cut-off of -1. ${topDrugs.length} lowest predicted mean z-scores:`);
+      lines.push(`   A computer program estimated how strongly ${scoredDrugs.length} drugs would affect ${groupName(matchedScreening, focusDisease)} cells in a lab dish compared with a typical cancer cell line.`);
+      lines.push(`   Lower (more negative) scores mean a stronger estimated effect; below -1 counts as a predicted hit (${hitDrugs.length} of ${scoredDrugs.length} scored below -1).`);
+      lines.push(`   Top ${topDrugs.length} strongest estimated effects (lowest predicted drug scores / mean z-scores):`);
       topDrugs.forEach((d, idx) => {
-        lines.push(`   ${idx + 1}. ${d.drug}: z = ${plainNum(d.score)}`);
+        lines.push(`   ${idx + 1}. ${d.drug}: predicted score ${plainNum(d.score)} (z-score)`);
       });
-      lines.push("   Scale: z-score of predicted ln IC50; negative = more sensitive than a typical cell line. Predictions for cells in a dish, not clinical evidence.");
+      lines.push("   How to read the score: computer estimate (z-score of predicted ln IC50) compared with a typical cancer cell line. Lower = stronger estimated effect in a lab dish. Not tested in a lab or in patients, and not a treatment recommendation.");
     } else {
-      lines.push(`   ${focusDisease} is not among the ${scrCount} cancer types (${drugCount} drugs) in this dataset.`);
+      lines.push(`   ${focusDisease} is not among the ${scrCount} cancer groups (${drugCount} drugs) in this dataset.`);
     }
     lines.push("");
 
-    lines.push("D. Not known from this data");
-    lines.push("   - Response in patients, safe dosing, side effects and immune effects: not measured in any of these datasets.");
-    lines.push(`   - Time to grow: not recorded for any of the ${allModels.length} study cell lines.`);
+    lines.push("D. What is still unknown from this data");
+    lines.push("   - Effect in patients: whether a treatment works, safe doses, side effects, and immune response are not measured anywhere here.");
+    lines.push(`   - Time to grow: not recorded for any of the ${allModels.length} cell lines in the 2021 study.`);
     if (culture) {
-      lines.push(`   - Separate catalog of ${culture.records} verified direct-patient lab cultures (snapshot ${culture.snapshot}): ${culture.complete} of ${culture.known} with a final status (${culturePct}%) completed expansion; ${culture.unresolved} unresolved. Verified records only, all cancer types combined, not linked to the cell lines above.`);
+      lines.push(`   - Separate catalog of ${culture.records} verified lab cultures grown directly from patient tumor tissue (snapshot ${culture.snapshot}): of ${culture.known} with a final result, ${culture.complete} (${culturePct}%) reached "expansion complete" (grew enough to be stored and shared); ${culture.unresolved} had no final result yet. Verified records only, all cancer types combined, not linked to the cell lines above.`);
     }
     lines.push("");
 
     lines.push("4. SOURCES");
-    lines.push(`- Dharia et al. (2021), Nature Genetics: ${sources.study?.url || "https://pmc.ncbi.nlm.nih.gov/articles/PMC8049517/"}`);
-    lines.push("- MetMap 500: Jin et al. (2020), Nature.");
-    lines.push("- GDSC2 release 8.5 (Genomics of Drug Sensitivity in Cancer, Sanger Institute).");
+    lines.push(`- Childhood-cancer gene study (PedDep 2021, Dharia et al., Nature Genetics): ${sources.study?.url || "https://pmc.ncbi.nlm.nih.gov/articles/PMC8049517/"}`);
+    lines.push("- Mouse organ-spread study (MetMap 500, Jin et al. 2020, Nature).");
+    lines.push("- Public lab drug-testing database (GDSC2, Genomics of Drug Sensitivity in Cancer, release 8.5, Sanger Institute).");
     const sourceKeys = listedModels.length
       ? ["cohort", "embedding", "culture", "repository", "identity"]
       : ["cohort", "embedding", "culture"];
     for (const key of sourceKeys) {
       const src = sources[key];
       if (src && src.url) {
-        lines.push(`- ${String(src.label).replaceAll("·", "-")}: ${src.url}`);
+        const desc = describeSource(key, src, allModels.length);
+        lines.push(`- ${desc.label}: ${src.url}`);
       }
     }
     if (matchingRefs.length > 0) {
-      lines.push(`- Papers cited by Dharia et al. that mention ${focusDisease} (${matchingRefs.length} of ${refCount}):`);
+      lines.push(`- Papers cited by the 2021 study (Dharia et al.) that mention ${focusDisease} (${matchingRefs.length} of ${refCount}):`);
       for (const ref of matchingRefs) {
         lines.push(`  [${ref.number}] ${ref.citation} ${ref.url}`);
       }
     } else {
-      lines.push(`- None of the ${refCount} papers cited by Dharia et al. mentions ${focusDisease} in its citation.`);
+      lines.push(`- None of the ${refCount} papers cited by the 2021 study (Dharia et al.) mentions ${focusDisease} in its title or listing.`);
     }
 
     return lines.join("\n");
@@ -397,7 +444,7 @@
   CME.registerFeature({
     id: "p2-oncologist-brief",
     prototype: "p2_rare_cancer_navigator",
-    title: "Oncologist Discussion Brief",
+    title: "Questions for Your Cancer Doctor",
     slot: "secondary",
 
     mount(container, ctx) {
@@ -468,36 +515,39 @@
       const downloadBtn = el("button", {
         type: "button",
         className: "cme-btn cme-btn-primary",
+        title: "Saves a plain text file you can open, email, or print.",
         onClick: () => {
           if (!currentSnap) return;
           const filename = `oncologist-brief-${slugifyDisease(currentSnap.focusDisease)}.txt`;
           const ok = currentCtx.ui.downloadText(filename, currentBriefText(), "text/plain;charset=utf-8");
-          setTransientStatus(ok ? `Downloaded ${filename}. Check your downloads folder.` : "Download is not available in this browser. Try Copy instead.");
+          setTransientStatus(ok ? `Downloaded ${filename}. Check your Downloads folder.` : "Your browser blocked the download. Try Copy brief instead.");
         },
       }, "Download brief (.txt)");
 
       const copyBtn = el("button", {
         type: "button",
         className: "cme-btn cme-btn-secondary",
+        title: "Copies the brief so you can paste it into an email, message, or document.",
         onClick: async () => {
           if (!currentSnap) return;
           const text = currentBriefText();
           const ok = (await currentCtx.ui.copyText(text)) || legacyCopy(text);
           setTransientStatus(ok
-            ? "Copied. You can now paste the brief into an email, a message or a document."
-            : "Copying is blocked in this browser. Use Download instead, or open the preview below and select the text.");
+            ? "Copied. You can now paste the brief into an email, message, or document."
+            : "Your browser blocked copying. Use Download brief (.txt) instead, or open the preview below and select the text.");
         },
       }, "Copy brief");
 
       const printBtn = el("button", {
         type: "button",
         className: "cme-btn cme-btn-secondary",
+        title: "Opens your printer window for just this brief, not the whole web page.",
         onClick: () => {
           if (!currentSnap) return;
-          const ok = printBrief(`Discussion brief: ${currentSnap.focusDisease}`, currentBriefText());
+          const ok = printBrief(`Visit brief: ${currentSnap.focusDisease}`, currentBriefText());
           setTransientStatus(ok
-            ? "Print dialog opened. Only the brief is printed, not this page."
-            : "Printing is not available here. Use Download and print the file instead.");
+            ? "Print window opened. Only your brief will print, not the rest of this page."
+            : "Printing is not available here. Use Download brief (.txt) and print the file instead.");
         },
       }, "Print brief");
 
@@ -529,13 +579,13 @@
 
         const {link} = nextCtx.ui;
 
-        titleEl.textContent = `A brief to take to your oncologist: ${focusDisease}${isExample ? " (example)" : ""}`;
-        leadEl.textContent = "Pick the questions you want to ask, add your own notes, then download, copy or print a short brief. It includes a short summary of the research above for your oncologist, with sources.";
+        titleEl.textContent = `Visit brief for your cancer doctor (oncologist): ${focusDisease}${isExample ? " (example)" : ""}`;
+        leadEl.textContent = "Use this section to get ready for your appointment. Check the questions you want to ask, add your own notes, and download, copy, or print a short brief that also includes the lab numbers and sources for your doctor.";
 
         exampleNoteEl.hidden = !isExample;
         exampleNoteEl.replaceChildren(...(isExample
           ? [
-              el("span", null, `This brief is written for the example cancer, ${focusDisease}. Choose your own cancer type first so the questions and summary fit your diagnosis.`),
+              el("span", null, `This brief is currently filled in for the example cancer, ${focusDisease}. Pick your own cancer type first so the questions and lab summary match your diagnosis.`),
               el("button", {type: "button", className: "cme-btn cme-btn-secondary", onClick: focusDiagnosisSelect}, "Choose a cancer type"),
             ]
           : []));
@@ -566,12 +616,12 @@
           ? el("ul", {className: "cme-p2-packet-refs"},
               ...currentSnap.matchingRefs.map((ref) => {
                 const a = ref.url ? link("Open paper", ref.url) : null;
-                if (a) a.setAttribute("aria-label", `Open paper for reference ${ref.number} (opens in a new tab)`);
+                if (a) a.setAttribute("aria-label", `Open research paper for reference ${ref.number} (opens in a new tab)`);
                 return el("li", null, el("strong", null, `[${ref.number}] `), ref.citation, " ", a);
               })
             )
           : el("p", {className: "cme-p2-empty-note"},
-              `None of the ${currentSnap.refCount} papers cited by the study mentions ${focusDisease} in its citation. The main sources are listed below.`
+              `None of the ${currentSnap.refCount} papers cited by the 2021 study mentions ${focusDisease} in its title or listing. The main data sources are listed below.`
             );
 
         const sourceKeys = currentSnap.listedModels.length
@@ -579,22 +629,25 @@
           : ["study", "cohort", "embedding", "culture"];
         const sourceLinks = el("ul", {className: "cme-p2-packet-sources"},
           ...sourceKeys
-            .map((k) => currentSnap.sources[k])
-            .filter((s) => s && s.url)
-            .map((s) => el("li", null, link(s.label, s.url), s.scope ? el("span", {className: "cme-p2-source-scope"}, ` ${s.scope}`) : null)),
-          el("li", null, "MetMap 500: Jin et al. (2020), Nature. ", el("span", {className: "cme-p2-source-scope"}, "Spread of barcoded cancer cell lines to five organs in mice.")),
-          el("li", null, "GDSC2, release 8.5. ", el("span", {className: "cme-p2-source-scope"}, "Public lab drug-testing data used to train the computer model."))
+            .map((k) => ({key: k, src: currentSnap.sources[k]}))
+            .filter(({src}) => src && src.url)
+            .map(({key, src}) => {
+              const desc = describeSource(key, src, currentSnap.allModels.length);
+              return el("li", null, link(desc.label, src.url), desc.scope ? el("span", {className: "cme-p2-source-scope"}, ` ${desc.scope}`) : null);
+            }),
+          el("li", null, "Mouse organ-spread study (MetMap 500, Jin et al. 2020, Nature). ", el("span", {className: "cme-p2-source-scope"}, "A study that put cancer cells into mice and measured which of five organs they spread to.")),
+          el("li", null, "Public lab drug-testing database (GDSC2, Genomics of Drug Sensitivity in Cancer, release 8.5). ", el("span", {className: "cme-p2-source-scope"}, "Lab dish drug tests used to train the computer drug-estimate program."))
         );
 
         previewPreEl = el("pre", {className: "cme-p2-brief-preview", tabindex: "0", "aria-label": "Brief text preview"});
         const packetContent = el("div", {className: "cme-p2-packet-content"},
           el("div", {className: "cme-p2-packet-block"},
-            el("h4", {className: "cme-p2-subhead-sm"}, "Exactly what will be downloaded, copied or printed"),
+            el("h4", {className: "cme-p2-subhead-sm"}, "Exactly what will be downloaded, copied, or printed"),
             previewPreEl
           ),
           el("div", {className: "cme-p2-packet-block"},
             el("h4", {className: "cme-p2-subhead-sm"},
-              `Papers that mention ${focusDisease} (${currentSnap.matchingRefs.length} of ${currentSnap.refCount} cited by the study)`
+              `Research papers that mention ${focusDisease} (${currentSnap.matchingRefs.length} of ${currentSnap.refCount} cited by the 2021 study)`
             ),
             refsList,
             el("h4", {className: "cme-p2-subhead-sm"}, "Where the data comes from"),
@@ -625,7 +678,7 @@
         el("div", {className: "cme-p2-notes-group"},
           el("label", {htmlFor: notesId, className: "cme-p2-subhead cme-p2-notes-label"}, "Step 2. Add your own notes (optional)"),
           el("p", {className: "cme-p2-notes-hint", id: notesHintId},
-            "Notes stay in this browser tab and are only added to the brief you export. They are not saved or sent anywhere."
+            "Notes stay only in this browser tab and are added to the brief you download, copy, or print. Nothing you type is saved online or sent anywhere."
           ),
           notesTextarea
         ),

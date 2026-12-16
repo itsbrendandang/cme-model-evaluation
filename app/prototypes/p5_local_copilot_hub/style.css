@@ -7,6 +7,13 @@
 
 /* ---- Data at a glance ---- */
 
+.proto-p5_local_copilot_hub .p5-section-intro {
+  margin: 0 0 12px;
+  color: var(--ink-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .proto-p5_local_copilot_hub .p5-kpi-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -353,17 +360,24 @@
   line-height: 1.5;
 }
 
+.proto-p5_local_copilot_hub .p5-short-answer-intro {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 .proto-p5_local_copilot_hub .p5-key-points {
   display: grid;
   gap: 8px;
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .proto-p5_local_copilot_hub .p5-key-points li {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
+  grid-template-columns: 96px minmax(0, 1fr);
   gap: 10px;
   align-items: baseline;
   color: var(--ink);
@@ -408,11 +422,9 @@
 }
 
 .proto-p5_local_copilot_hub .p5-tier-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 12px;
-  margin-bottom: 6px;
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
 }
 
 .proto-p5_local_copilot_hub .p5-tier-head h3 {
@@ -425,9 +437,11 @@
 }
 
 .proto-p5_local_copilot_hub .p5-tier-note {
+  max-width: 84ch;
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 13.5px;
+  line-height: 1.5;
 }
 
 .proto-p5_local_copilot_hub :is(.p5-fact-item, .p5-gap-item) {
@@ -516,6 +530,12 @@
   color: #4B5563;
   font-size: 12.5px;
   font-weight: 600;
+}
+
+.proto-p5_local_copilot_hub .p5-brief-table thead th[title] {
+  cursor: help;
+  text-decoration: underline dotted #9CA3AF;
+  text-underline-offset: 3px;
 }
 
 .proto-p5_local_copilot_hub .p5-cohort-grid {

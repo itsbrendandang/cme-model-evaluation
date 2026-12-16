@@ -10,13 +10,13 @@
     id: "p4_discovery_studio",
     shortLabel: "Screening & Maps",
     name: "Screening & Maps",
-    tagline: "Start with a cancer type to see what mouse metastasis measurements, cell-line CRISPR screens, and drug-response predictions can—and cannot—tell you.",
+    tagline: "Explore mouse experiments, lab-grown cancer cells, and computer drug estimates. A cancer cell line is cancer cells taken from a patient and kept growing in a lab for research. These results are not from patients and are not medical advice.",
     layout: "stacked",
-    evidenceDisclaimer: "MetMap 500 organ scores (cancer groups with at least 5 tested cell lines) and the DepMap 26Q1 CRISPR dependency map (79 of 82 PedDep 2021 models are on the map; 3 older 20Q1 models are not) are measured or derived from public releases. Drug sensitivity values (24 cancer types × 25 drugs) are mean z-scores predicted by a model trained on GDSC2 v8.5; they are not measured in patients and not validated for clinical decisions. 3D anatomy: HuBMAP Human Reference Atlas, CC BY 4.0.",
+    evidenceDisclaimer: "MetMap 500 reports how cancer cells spread to organs in mice. Each cancer group has at least 5 tested cell lines. DepMap is a public database of gene-switch-off experiments on about 1,200 cancer cell lines; 26Q1 is its early-2026 release. PedDep 2021 (Dharia et al.) is a study of 82 childhood-cancer cell lines; 79 have 26Q1 data on this map and 3 older records (20Q1 release) do not. Drug scores cover 24 cancer types and 25 drugs. A computer model trained on GDSC2 v8.5 lab tests estimates drug effects on lab-grown cells, not patients. Nothing here is medical advice. 3D anatomy: HuBMAP Human Reference Atlas, CC BY 4.0.",
     slots: [
-      { id: "summary", label: "Cancer Overview & Mouse Organ Metastasis (MetMap 500)" },
-      { id: "primary", label: "CRISPR Dependency Map (DepMap 26Q1)" },
-      { id: "secondary", label: "Predicted Drug Sensitivity (GDSC2 v8.5)" },
+      { id: "summary", label: "Cancer overview and spread in mice (MetMap 500)" },
+      { id: "primary", label: "Genes cancer cells need to survive (CRISPR screen; DepMap 26Q1)" },
+      { id: "secondary", label: "Predicted drug effects on lab-grown cells (GDSC2 v8.5)" },
     ],
     defaultFeatures: [
       { slot: "summary", featureId: "p4-metastasis-tropism" },

@@ -21,8 +21,8 @@
 
   const BASIS_NOTES = {
     observation: "Something seen in the lab on this date.",
-    workflow: "Shows when a task was logged, not when growth was seen in the lab.",
-    release: "The date the model or its data was made public.",
+    workflow: "Shows when a task was written down in the lab's paperwork, not when growth was seen.",
+    release: "The date the model or its data was made public (a public release).",
   };
 
   const TRACK_ORDER = ["observation", "workflow", "release"];
@@ -42,15 +42,15 @@
       model: "DEMO-EWING-01",
       date: "2025-10-03",
       basis: "workflow",
-      milestone: "Biopsy intake ticket opened & tissue triage logged",
-      source: "Fictional LIMS intake ticket #T-1042 (illustrative)",
+      milestone: "Tissue sample received and logged (biopsy intake ticket opened, tissue sorted)",
+      source: "Fictional lab tracking system (LIMS) intake ticket #T-1042 (illustrative)",
       review: "verified",
     },
     {
       model: "DEMO-EWING-01",
       date: "2025-10-14",
       basis: "observation",
-      milestone: "First attached tumor colonies observed at P0",
+      milestone: "First small groups of tumour cells seen sticking to the dish (passage 0, before the first split)",
       source: "Fictional lab notebook p. 18, initial outgrowth (illustrative)",
       review: "verified",
     },
@@ -58,7 +58,7 @@
       model: "DEMO-EWING-01",
       date: "2025-11-26",
       basis: "observation",
-      milestone: "Continuous expansion confirmed at passage P10",
+      milestone: "Cells kept growing steadily after being split 10 times (passage 10)",
       source: "Fictional lab expansion log p. 44 (illustrative)",
       review: "verified",
     },
@@ -66,7 +66,7 @@
       model: "DEMO-EWING-01",
       date: "2025-12-09",
       basis: "workflow",
-      milestone: "STR authentication & mycoplasma QC panel cleared",
+      milestone: "Identity check (STR DNA fingerprint) and contamination check (mycoplasma) passed",
       source: "Fictional QC workflow ticket #QC-881 (illustrative)",
       review: "verified",
     },
@@ -74,7 +74,7 @@
       model: "DEMO-EWING-01",
       date: "2026-01-19",
       basis: "workflow",
-      milestone: "Cryovial bank queued for 26Q1 screening handoff",
+      milestone: "Frozen vials of cells (cryovial bank) lined up to be sent for the 26Q1 screening round",
       source: "Fictional biobank dispatch log #BIO-319 (illustrative)",
       review: "pending",
     },
@@ -82,7 +82,7 @@
       model: "DEMO-EWING-01",
       date: "2026-03-04",
       basis: "release",
-      milestone: "Published in verified catalog & 26Q1 screening manifest",
+      milestone: "Added to the checked catalog and the 26Q1 screening list (public release)",
       source: "Fictional public release manifest v26Q1 (illustrative)",
       review: "verified",
     },
@@ -90,7 +90,7 @@
       model: "DEMO-MB-02",
       date: "2025-11-12",
       basis: "workflow",
-      milestone: "Medulloblastoma specimen accessioned in Neuro-Onc queue",
+      milestone: "Medulloblastoma (a brain tumour) sample registered in the brain-tumour (neuro-oncology) queue",
       source: "Fictional accession workflow log #ACC-209 (illustrative)",
       review: "verified",
     },
@@ -98,7 +98,7 @@
       model: "DEMO-MB-02",
       date: "2025-11-24",
       basis: "observation",
-      milestone: "Initial neurosphere clusters formed in NSA medium",
+      milestone: "First floating balls of cells (neurospheres) formed in NSA growth medium",
       source: "Fictional lab culture log p. 7 (illustrative)",
       review: "verified",
     },
@@ -106,7 +106,7 @@
       model: "DEMO-MB-02",
       date: "2026-01-15",
       basis: "observation",
-      milestone: "Passage P4 split; slower doubling time recorded",
+      milestone: "Cells split for the 4th time (passage 4); they were doubling more slowly",
       source: "Fictional lab culture log p. 29 (illustrative)",
       review: "pending",
     },
@@ -114,7 +114,7 @@
       model: "DEMO-MB-02",
       date: "2026-02-22",
       basis: "workflow",
-      milestone: "Growth gate check scheduled prior to sequencing handoff",
+      milestone: "A check that growth is good enough (growth gate) was scheduled before the cells go for DNA sequencing",
       source: "Fictional workflow ticket #WF-512 (illustrative)",
       review: "pending",
     },
@@ -122,7 +122,7 @@
       model: "DEMO-RMS-03",
       date: "2025-09-08",
       basis: "workflow",
-      milestone: "Rhabdomyosarcoma resection registered for culture attempt",
+      milestone: "Rhabdomyosarcoma (a soft-tissue cancer) tumour removed in surgery was registered for a culture attempt",
       source: "Fictional intake ticket #T-0915 (illustrative)",
       review: "verified",
     },
@@ -130,7 +130,7 @@
       model: "DEMO-RMS-03",
       date: "2025-09-21",
       basis: "observation",
-      milestone: "Sparse fibroblast-rich outgrowth observed at P1",
+      milestone: "Few cells grew out, mostly fibroblasts (ordinary connective-tissue cells), at passage 1",
       source: "Fictional lab microscopy log p. 11 (illustrative)",
       review: "verified",
     },
@@ -138,7 +138,7 @@
       model: "DEMO-RMS-03",
       date: "2025-11-04",
       basis: "observation",
-      milestone: "Senescence and growth arrest documented at passage P3",
+      milestone: "Cells stopped dividing (senescence, or growth arrest) at passage 3",
       source: "Fictional lab expansion log p. 33 (illustrative)",
       review: "verified",
     },
@@ -146,7 +146,7 @@
       model: "DEMO-RMS-03",
       date: "2025-11-18",
       basis: "workflow",
-      milestone: "Attempt terminated at closeout review after growth arrest",
+      milestone: "Attempt terminated (stopped) at the closing review after growth arrest",
       source: "Fictional closeout ticket #TERM-074 (illustrative)",
       review: "verified",
     },
@@ -192,7 +192,7 @@
       throw new Error("Each timeline record must be an object.");
     }
     if (!Object.hasOwn(BASIS_LABELS, row.basis)) {
-      throw new Error("Each record needs a track basis: observation, workflow, or release.");
+      throw new Error("Each record needs a record type (track basis): observation, workflow, or release.");
     }
     if (!["pending", "verified"].includes(row.review)) {
       throw new Error("Each record needs a review status of 'pending' or 'verified'.");
@@ -306,7 +306,7 @@
   CME.registerFeature({
     id: FEATURE_ID,
     prototype: PROTOTYPE_ID,
-    title: "Model derivation timeline",
+    title: "Example timeline of one model",
     slot: "primary",
 
     mount(container, initialCtx) {
@@ -336,7 +336,7 @@
 
       const root = initialCtx.ui.el("section", {
         className: "p3-panel p3-timeline-panel",
-        "aria-label": "Model derivation timeline",
+        "aria-label": "Example timeline of one model",
       });
       container.replaceChildren(root);
 
@@ -728,23 +728,23 @@
         // ---- Header and data-source banner ---------------------------------------------------
         const header = el("div", { className: "p3-panel-head" },
           el("div", { className: "p3-panel-title-wrap" },
-            el("h2", { className: "p3-panel-title" }, "Model derivation timeline"),
+            el("h2", { className: "p3-panel-title" }, "Example timeline of one model"),
             el("p", { className: "p3-panel-subtitle" },
-              "Follow one model from first lab observation to public release. Each milestone keeps its date, its source and whether that source has been checked."
+              "A timeline shows what happened, and when, as a lab built one cancer model from patient cells. Follow one model from its first lab observation to public release. Each milestone has a date, a source and a mark showing whether someone has checked that source. The models shown are fictional examples, not real patients or medical advice."
             )
           )
         );
 
         const showResetBtn = !isFictional || modifiedDemo;
         const bannerText = isFictional
-          ? `${modifiedDemo ? "Fictional example models, with your edits. " : "These models are fictional and only show how the timeline works. "}They are not linked to the catalog or to the model selected in the sidebar.`
-          : "Loaded from your file or your own entries. It is stored only in this browser.";
+          ? `${modifiedDemo ? "Fictional example models, with your edits. " : "These models are fictional and only show how the timeline works. They are not real patients. "}They are not linked to the catalog or to the model selected in the sidebar.`
+          : "This timeline comes from your file or your own entries. It is stored only in this browser.";
         const banner = el("div", {
           className: `p3-demo-banner${isFictional ? " is-fictional" : " is-private"}`,
           dataset: { fictionalCohortBanner: isFictional ? "true" : "false" },
         },
         el("div", { className: "p3-demo-banner-copy" },
-          badge(isFictional ? "Example data" : "Your timeline", isFictional ? "warning" : "info"),
+          badge(isFictional ? "Example data (fictional)" : "Your timeline", isFictional ? "warning" : "info"),
           el("span", null, bannerText)
         ),
         showResetBtn ? el("button", {
@@ -781,10 +781,10 @@
               try {
                 parsed = JSON.parse(await file.text());
               } catch {
-                throw new Error("the file is not valid JSON.");
+                throw new Error("the file is not valid JSON (a plain-text data format).");
               }
               if (!parsed || parsed.schema !== TIMELINE_SCHEMA || !Array.isArray(parsed.records)) {
-                throw new Error(`expected a file exported from this timeline (schema “${TIMELINE_SCHEMA}” with a records list).`);
+                throw new Error(`this is not a file saved by this timeline’s Export JSON button (expected schema “${TIMELINE_SCHEMA}” with a records list).`);
               }
               if (parsed.records.length > MAX_IMPORT_RECORDS) {
                 throw new Error(`the file has more than ${MAX_IMPORT_RECORDS} records.`);
@@ -835,8 +835,8 @@
 
         const currentModelStatus = modelRows.length ? inferModelStatus(modelRows) : "";
         const statusTitles = {
-          "Publicly released": "This model has a public release milestone.",
-          Stopped: "A milestone says the attempt was terminated or growth stopped, and there is no public release.",
+          "Publicly released": "This model has a public release milestone: its data was made public.",
+          Stopped: "A milestone says the attempt was terminated (stopped) or growth stopped, and there is no public release.",
           "In progress": "No public release and no milestone saying the attempt ended.",
         };
         const statusBadge = currentModelStatus ? badge(currentModelStatus, modelStatusTone(currentModelStatus)) : null;
@@ -854,7 +854,7 @@
               type: "button",
               className: "cme-btn cme-btn-secondary",
               dataset: { fk: "import" },
-              title: "Replace this timeline with a JSON file in the format that Export produces",
+              title: "Replace this timeline with a JSON file (a plain-text data file) in the format that Export JSON saves",
               onClick: () => {
                 fileInput.value = "";
                 fileInput.click();
@@ -865,7 +865,7 @@
               className: "cme-btn cme-btn-secondary",
               dataset: { fk: "export" },
               disabled: !records.length,
-              title: "Download every model and milestone in this timeline as one JSON file",
+              title: "Download every model and milestone in this timeline as one JSON file (a plain-text data file)",
               onClick: () => {
                 const payload = JSON.stringify({
                   schema: TIMELINE_SCHEMA,
@@ -918,7 +918,7 @@
               ? `${formatDate(firstObs.date)} → ${formatDate(firstRelease.date)}`
               : firstObs
                 ? "No public release recorded"
-                : firstRelease ? "No lab observation recorded" : "Needs a lab observation and a public release")
+                : firstRelease ? "No lab observation recorded" : "Needs one lab observation and one public release")
         ),
         el("div", { className: "p3-delta-card" },
           el("span", { className: "p3-kpi-label" }, "First to latest milestone"),
@@ -931,7 +931,7 @@
         el("div", { className: "p3-delta-card" },
           el("span", { className: "p3-kpi-label" }, "Milestones"),
           el("strong", { className: "p3-kpi-value p3-num" }, String(modelRows.length)),
-          el("span", { className: "p3-kpi-sub p3-num" }, `${obsCount} lab · ${wfCount} workflow · ${relCount} release`)
+          el("span", { className: "p3-kpi-sub p3-num" }, `${plural(obsCount, "lab observation", "lab observations")} · ${plural(wfCount, "workflow record", "workflow records")} · ${plural(relCount, "release", "releases")}`)
         ),
         el("div", { className: "p3-delta-card" },
           el("span", { className: "p3-kpi-label" }, "Sources verified"),
@@ -955,7 +955,7 @@
             el("i", { className: "p3-legend-dot", dataset: { review: "pending" }, "aria-hidden": "true" }), "Pending review"),
           el("span", { className: "p3-legend-item" },
             el("i", { className: "p3-legend-dot", dataset: { review: "selected" }, "aria-hidden": "true" }), "Selected"),
-          el("span", { className: "p3-legend-hint" }, "Select a dot or a row below for details."),
+          el("span", { className: "p3-legend-hint" }, "Select a dot or a row below for details. Filled dots are checked; dashed empty dots are not checked yet."),
           el("span", { className: "p3-legend-hint p3-keyboard-hint" }, "Keyboard: ← and → step through the dots."),
           el("span", { className: "p3-legend-hint p3-scroll-hint" }, "Swipe the chart sideways to see every date.")
         );
@@ -986,7 +986,7 @@
           : null;
 
         const trackNote = el("p", { className: "p3-track-note" },
-          "The three record types are kept on separate rows because they answer different questions: a workflow ticket date does not show when growth was seen in the lab.");
+          "The three record types are kept on separate rows because they answer different questions: a workflow ticket date does not show when growth was seen in the lab. “Passage” (P) means cells were split into fresh dishes; passage 4 means the 4th split.");
 
         // ---- Inspector -----------------------------------------------------------------------
         let inspector;
@@ -1050,7 +1050,7 @@
               el("dd", null,
                 badge(isVerified ? "Source verified" : "Pending review", isVerified ? "verified" : "warning"),
                 el("span", { className: "p3-inspector-caveat" },
-                  isVerified ? "Someone has checked this entry against its source." : "Nobody has checked this entry against its source yet.")
+                  isVerified ? "Someone has checked this entry against its source (verified)." : "Nobody has checked this entry against its source yet (pending review).")
               )
             ),
             el("div", { className: "p3-evidence-row" },
@@ -1080,7 +1080,7 @@
           el("h3", { className: "p3-inspector-title" }, "No milestone selected"),
           el("p", null, models.length
             ? "This model has no milestones yet. Add one below."
-            : "The timeline is empty. Add a milestone below, import a JSON file, or restore the example data."),
+            : "The timeline is empty. Add a milestone below, import a JSON file, or restore the fictional example data."),
           !models.length
             ? el("div", { className: "p3-inspector-actions" },
               el("button", { type: "button", className: "cme-btn cme-btn-secondary", dataset: { fk: "reset-empty" }, onClick: resetToExample },
@@ -1136,7 +1136,7 @@
           maxLength: 200,
           required: true,
           value: draftMilestone,
-          placeholder: "What happened, e.g. Passage 12 quality check passed",
+          placeholder: "What happened, e.g. Cells split for the 12th time (passage 12) and passed a quality check",
           dataset: { fk: "f-milestone" },
           onInput: (ev) => { draftMilestone = ev.target.value; },
         });
@@ -1223,7 +1223,7 @@
             className: "p3-form-msg",
             role: "status",
             dataset: { tone: formMessage ? formTone : undefined },
-          }, formMessage || "A new model ID starts a new timeline. New milestones start as pending review.")
+          }, formMessage || "A new model ID starts a new timeline. New milestones start as pending review (not yet checked).")
         ));
 
         const formDetails = el("details", {

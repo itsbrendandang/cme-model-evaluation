@@ -62,6 +62,15 @@
     );
   }
 
+  // One plain line under each view name, so a first-time visitor knows where to go.
+  const TAB_HINTS = {
+    p5_local_copilot_hub: "Ask a question and see the big picture",
+    p4_discovery_studio: "How cancers spread and respond to drugs in the lab",
+    p3_trajectory_forecaster: "How the cancer cells are grown",
+    p1_audit_workbench: "What is known about each cell line",
+    p2_rare_cancer_navigator: "For patients and families",
+  };
+
   function renderTabs(st) {
     const {tabsHost} = domRefs;
     const protos = orderedPrototypes();
@@ -74,7 +83,8 @@
         className: "cme-proto-tab",
         dataset: {prototypeId: p.id},
         onClick: () => CME.state.set({activePrototype: p.id}),
-      }, p.shortLabel)));
+      }, el("span", {className: "cme-proto-tab-label"}, p.shortLabel),
+        TAB_HINTS[p.id] ? el("span", {className: "cme-proto-tab-hint"}, TAB_HINTS[p.id]) : null)));
       tabsSignature = signature;
     }
     for (const tab of tabsHost.children) {
@@ -155,7 +165,7 @@
   function buildShell(root) {
     const tabsHost = el("nav", {className: "cme-proto-tabs", "aria-label": "Views"});
     const diseaseSelect = el("select", {
-      "aria-label": "Cancer focus",
+      "aria-label": "Cancer type",
       onChange: (ev) => CME.state.set({selectedDisease: ev.target.value}),
     }, el("option", {value: ""}, "All cancer types"));
     const modelValue = el("dd", {className: "cme-context-value"});
@@ -182,9 +192,9 @@
       ),
       el("div", {className: "cme-nav-group"}, el("div", {className: "cme-nav-label", "aria-hidden": "true"}, "Views"), tabsHost),
       el("div", {className: "cme-sidebar-context"},
-        el("label", {className: "cme-context-field"}, "Cancer focus", diseaseSelect),
+        el("label", {className: "cme-context-field"}, "Cancer type", diseaseSelect),
         el("dl", {className: "cme-context-meta"},
-          el("div", {className: "cme-context-line"}, el("dt", null, "Selected model"), modelValue),
+          el("div", {className: "cme-context-line"}, el("dt", null, "Selected cell line"), modelValue),
           el("div", {className: "cme-context-line"}, el("dt", null, "Shortlist"), shortlistValue)
         )
       )

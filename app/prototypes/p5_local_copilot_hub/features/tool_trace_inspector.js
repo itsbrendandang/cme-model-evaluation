@@ -25,8 +25,8 @@
     });
   }
 
-  function buildKpiCard(ui, label, value, detail) {
-    return ui.el("div", {className: "p5-kpi-card"},
+  function buildKpiCard(ui, label, value, detail, tooltip) {
+    return ui.el("div", {className: "p5-kpi-card", title: tooltip || null},
       ui.el("dt", {className: "p5-kpi-label"}, label),
       ui.el("dd", {className: "p5-kpi-value"}, value),
       ui.el("dd", {className: "p5-kpi-sub"}, detail)
@@ -38,13 +38,13 @@
     const matches = filterReferences(allRows, term);
     if (statusEl) {
       statusEl.textContent = term
-        ? `${matches.length} of ${allRows.length} references match “${term}”.`
-        : `Showing all ${allRows.length} references.`;
+        ? `${matches.length} of ${allRows.length} papers match “${term}”.`
+        : `Showing all ${allRows.length} papers.`;
     }
     if (!matches.length) {
       listEl.replaceChildren(
         ui.el("li", {className: "p5-bib-item p5-bib-empty"},
-          "No reference matches. Try an author surname, a word from the title, a journal or a year.")
+          "No paper matches that search. Try an author's last name, a word from the title, a journal name, or a year.")
       );
       return;
     }
@@ -54,12 +54,12 @@
       return ui.el("li", {className: "p5-bib-item"},
         ui.el("span", {className: "p5-bib-number"}, number === null ? "–" : `${number}.`),
         ui.el("span", {className: "p5-bib-citation"},
-          row.citation || "Untitled reference",
-          pmcDiffers ? ui.el("span", {className: "p5-bib-pmc"}, ` (no. ${row.pmc} in the PMC copy)`) : null,
+          row.citation || "Untitled paper",
+          pmcDiffers ? ui.el("span", {className: "p5-bib-pmc"}, ` (number ${row.pmc} in the free PubMed Central copy)`) : null,
           " ",
           isSafeHttpUrl(row.url)
-            ? ui.link(`Open reference${number === null ? "" : ` ${number}`} ↗`, row.url)
-            : ui.el("span", {className: "p5-bib-pmc"}, "No link available")
+            ? ui.link(`Read paper${number === null ? "" : ` ${number}`} ↗`, row.url)
+            : ui.el("span", {className: "p5-bib-pmc"}, "No web link available")
         )
       );
     }));
@@ -89,45 +89,67 @@
         const extCount = Number(t?.externalCalls) || 0;
         const lookups = Number(t?.queryCount) || 0;
         privacyBannerEl.replaceChildren(
-          ui.el("strong", null, "Everything on this page is computed in your browser."),
-          ` External network requests: ${count(extCount)} · local data lookups: ${count(lookups)} · rows read: ${count(t?.totalRowsScanned)}`
+          ui.el("strong", null, "Private by design — everything runs on your own device."),
+          ` Data sent over the internet: ${count(extCount)} · local searches run: ${count(lookups)} · data rows checked: ${count(t?.totalRowsScanned)}`
         );
       }
 
       const searchId = ctx.uid("bib-search");
       const bibStatusEl = ui.el("p", {className: "p5-bib-status", role: "status"});
-      const bibListEl = ui.el("ol", {className: "p5-bib-list", tabindex: "0", "aria-label": "References"});
+      const bibListEl = ui.el("ol", {className: "p5-bib-list", tabindex: "0", "aria-label": "Research papers cited by PedDep 2021"});
       renderBibliographyItems(ui, bibListEl, bibStatusEl, refs, "");
 
       container.replaceChildren(ui.el("section", {className: "p5-tool-inspector", "aria-label": "Data at a glance"},
+        ui.el("p", {className: "p5-section-intro"},
+          "These four numbers show how much public cancer-model data is built into this page, so you can see what evidence is available before asking a question."),
         ui.el("dl", {className: "p5-kpi-row"},
-          buildKpiCard(ui, "Cancer cell models on the map", count(models),
-            `DepMap 26Q1 release${tissues ? ` · ${tissues} tissue types` : ""}`),
-          buildKpiCard(ui, "Patient-sample cultures that expanded", culturePct,
-            culture ? `${count(culture.complete)} of ${count(culture.known)} with a known outcome` : "Catalog outcomes unavailable"),
-          buildKpiCard(ui, "Drugs with predicted sensitivity", count(drugs),
-            `for ${diseaseGroups} cancer types · computer predictions`),
-          buildKpiCard(ui, "Culture media recipes", count(media),
-            `${count(reagentRows)} reagent entries with supplier details`)
+          buildKpiCard(
+            ui,
+            "Lab-grown cancer cell lines mapped",
+            count(models),
+            `From DepMap (early-2026 release, 26Q1)${tissues ? ` · ${tissues} body tissues` : ""}`,
+            "DepMap is a public research database of CRISPR gene-switching experiments on about 1,200 cancer cell lines. 26Q1 is its early-2026 release."
+          ),
+          buildKpiCard(
+            ui,
+            "Patient-sample cultures that grew enough to share",
+            culturePct,
+            culture ? `${count(culture.complete)} of ${count(culture.known)} reached “expansion complete”` : "Lab growth records unavailable",
+            "“Expansion complete” means the patient-sample culture grew enough in the lab to be stored and shared with researchers."
+          ),
+          buildKpiCard(
+            ui,
+            "Drugs with computer effect estimates",
+            count(drugs),
+            `Estimated for ${diseaseGroups} cancer types · not tested in patients`,
+            "Computer estimates of how strongly each drug would affect cancer cells in a lab dish (predicted z-scores). Not lab results for these models and not medical advice."
+          ),
+          buildKpiCard(
+            ui,
+            "Growth media recipes (nutrient liquid)",
+            count(media),
+            `${count(reagentRows)} listed ingredients with supplier details`,
+            "Growth media is the nutrient liquid cancer cells are grown in. Each written lab recipe (SOP) lists its ingredients and suppliers."
+          )
         ),
         privacyBannerEl,
         ui.el("details", {className: "p5-bib-details"},
-          ui.el("summary", null, `Reference list of the pediatric cell-line study (Dharia et al. 2021) · ${refs.length} works`),
+          ui.el("summary", null, `Research papers cited by the 2021 childhood-cancer study (PedDep 2021, Dharia et al.) · ${refs.length} papers`),
           ui.el("div", {className: "p5-bib-content"},
+            ui.el("p", {className: "p5-bib-note"},
+              `Browse or search all ${refs.length} scientific papers cited by PedDep 2021 (a 2021 study of 82 childhood-cancer cell lines) to check the original research. Papers are numbered as in the `,
+              ui.link("Nature Genetics journal article ↗", NATURE_REFS_URL),
+              ". The free PubMed Central (PMC) public copy numbers a few papers differently; we show that number when it differs."
+            ),
             ui.el("div", {className: "p5-bib-controls"},
-              ui.el("label", {htmlFor: searchId, className: "p5-search-label"}, `Search the ${refs.length} references`),
+              ui.el("label", {htmlFor: searchId, className: "p5-search-label"}, `Search these ${refs.length} papers`),
               ui.el("input", {
                 id: searchId,
                 type: "search",
                 autocomplete: "off",
-                placeholder: "Author, title word, journal or year",
+                placeholder: "Author last name, title word, journal, or year",
                 onInput: (ev) => renderBibliographyItems(ui, bibListEl, bibStatusEl, refs, ev.target.value),
               })
-            ),
-            ui.el("p", {className: "p5-bib-note"},
-              "Numbered as in the ",
-              ui.link("Nature Genetics article ↗", NATURE_REFS_URL),
-              ". The PubMed Central (PMC) copy numbers some entries differently; that number is shown where it differs."
             ),
             bibStatusEl,
             bibListEl

@@ -7,19 +7,40 @@
   const FEATURE_ID = "p5-local-query-copilot";
   const PRESET_QUERIES = [
     "What do we know about Ewing sarcoma and the TC-71 cell line?",
-    "Which culture media contain a ROCK inhibitor?",
-    "How do neuroblastoma and osteosarcoma compare for predicted drug response?",
+    "Which nutrient liquids (culture media) contain a ROCK inhibitor?",
+    "How do neuroblastoma and osteosarcoma compare on predicted drug scores?",
     "What is still unknown about the study cell lines?",
   ];
   // docs/SCREENING.md: a predicted z-score below -1 counts as a predicted hit.
   const HIT_Z = -1;
   const ORGANS = ["brain", "lung", "liver", "bone", "kidney"];
-  const TIER_LABELS = {verified: "Verified", predicted: "Predicted", gap: "Not known"};
+  const TIER_LABELS = {verified: "Verified", predicted: "Estimate", gap: "Not known"};
+  const TIER_TOOLTIPS = {
+    verified: "Measured in the lab or recorded in a public research source.",
+    predicted: "Estimated by a computer model, not tested in the lab or in patients.",
+    gap: "Missing or not checked yet in the public data.",
+  };
+  const FORMAT_LABELS = {
+    Adherent: "Attached to a surface (Adherent)",
+    Organoid: "3D mini-tumor cluster (Organoid)",
+    Spheroid: "3D ball of cells (Spheroid)",
+    Suspension: "Cells floating in liquid (Suspension)",
+    Mixed: "Mix of growth styles (Mixed)",
+  };
+  const SOURCE_LABELS = {
+    study: "PedDep 2021 childhood-cancer CRISPR study (Dharia et al., 2021)",
+    cohort: "Published list of 82 childhood-cancer cell lines (DepMap 20Q1)",
+    embedding: "Cancer cell-line map data (DepMap 26Q1)",
+    culture: "Patient-sample lab growth records (separate catalog)",
+    repository: "Public cell-bank listing for TC-71 (DSMZ ACC 516)",
+    identity: "Public cell-line ID record for TC-71 (Cellosaurus CVCL_2213)",
+  };
+  const formatCultureLabel = (format) => FORMAT_LABELS[format] || format;
   const GDSC2_DISCLAIMER =
-    "These scores come from a computer model trained on GDSC2 (release 8.5) cell-line drug screens. " +
-    "They have not been tested in the lab on these models and are not treatment advice. " +
-    "A score below 0 means the cancer type is predicted to be more sensitive to the drug than a typical cell line; " +
-    "below −1 counts as a predicted hit.";
+    "Each predicted drug score (z-score) is a computer estimate of how strongly a drug would affect this cancer's cells in a lab dish compared with a typical cancer cell line. " +
+    "Lower (more negative) numbers mean a stronger predicted effect, and a score below −1 counts as a predicted hit. " +
+    "These estimates come from a computer model trained on earlier lab-dish drug tests (GDSC2, release 8.5). " +
+    "They have not been tested in the lab on these models or in patients, and they are not medical advice.";
 
   // Words too common in questions or disease names to identify a cancer type or a paper on their own.
   const GENERIC_WORDS = new Set([
@@ -445,27 +466,27 @@
     const verifiedFacts = [];
 
     const cohortSentences = auditRes.byDisease.map((d) => {
-      if (!d.count) return `No ${d.disease} cell lines are among the ${total} study cell lines.`;
-      let mapText = `${d.mapped} of ${d.count} on the 26Q1 map`;
-      if (d.mapped === d.count) mapText = d.count === 1 ? "on the 26Q1 map" : `all ${d.count} on the 26Q1 map`;
-      else if (d.mapped === 0) mapText = d.count === 1 ? "not on the 26Q1 map" : "none on the 26Q1 map";
-      const more = d.count > d.names.length ? `, for example ${d.names.join(", ")}` : `: ${d.names.join(", ")}`;
-      return `${d.disease}: ${d.count} of the ${total} study cell lines (${mapText})${more}.`;
+      if (!d.count) return `None of the ${total} childhood-cancer cell lines in the 2021 study (PedDep 2021) are ${d.disease}.`;
+      let mapText = `${d.mapped} of ${d.count} are on the early-2026 DepMap 26Q1 map`;
+      if (d.mapped === d.count) mapText = d.count === 1 ? "on the early-2026 DepMap 26Q1 map" : `all ${d.count} are on the early-2026 DepMap 26Q1 map`;
+      else if (d.mapped === 0) mapText = d.count === 1 ? "not on the early-2026 DepMap 26Q1 map" : "none are on the early-2026 DepMap 26Q1 map";
+      const more = d.count > d.names.length ? `, such as ${d.names.join(", ")}` : ` — ${d.names.join(", ")}`;
+      return `${d.disease} has ${d.count} of the ${total} childhood-cancer cell lines in PedDep 2021 (${mapText})${more}.`;
     });
     const listedText = listed
-      ? `Only one cell line has a checked supplier listing: ${listed.name} (${listed.id}), listed as ${listed.repository} (checked ${listed.repositoryChecked}).`
-      : "No cell line has a checked supplier listing.";
+      ? `Only one cell line has a verified listing at a public cell bank: ${listed.name} (${listed.id}), listed as ${listed.repository} (checked ${listed.repositoryChecked}).`
+      : "No cell line has a verified public cell-bank listing yet.";
     const studyLinks = [];
-    if (isSafeHttpUrl(sources.study?.url)) studyLinks.push({label: "Dharia et al. 2021 (PMC8049517) ↗", url: sources.study.url});
-    if (isSafeHttpUrl(sources.cohort?.url)) studyLinks.push({label: "Published cell-line table ↗", url: sources.cohort.url});
-    if (listed && isSafeHttpUrl(listed.repositoryUrl)) studyLinks.push({label: `${listed.repository} ↗`, url: listed.repositoryUrl});
-    if (isSafeHttpUrl(sources.identity?.url)) studyLinks.push({label: `${sources.identity.label || "Cellosaurus"} ↗`, url: sources.identity.url});
+    if (isSafeHttpUrl(sources.study?.url)) studyLinks.push({label: "PedDep 2021 study paper (Dharia et al., PMC8049517) ↗", url: sources.study.url});
+    if (isSafeHttpUrl(sources.cohort?.url)) studyLinks.push({label: "Published table of the 82 cell lines ↗", url: sources.cohort.url});
+    if (listed && isSafeHttpUrl(listed.repositoryUrl)) studyLinks.push({label: `Cell bank page: ${listed.repository} ↗`, url: listed.repositoryUrl});
+    if (isSafeHttpUrl(sources.identity?.url)) studyLinks.push({label: "Public cell-line ID record (Cellosaurus) ↗", url: sources.identity.url});
     verifiedFacts.push({
       id: "peddep-cohort",
       rank: targets.matchedModels.length ? -2 : 0,
-      title: "Pediatric cell-line study (Dharia et al. 2021)",
+      title: "2021 childhood-cancer gene-switching study (PedDep 2021, Dharia et al.)",
       detail: [
-        `The study ran genome-scale CRISPR screens on ${total} pediatric cancer cell lines. ${auditRes.mappedCount} of them have a position on the DepMap 26Q1 map of ${embRes.totalEmbeddingModels.toLocaleString("en-US")} cell models used in this workspace, and ${embRes.inCatalogStudy} also match a record in the patient-sample culture catalog.`,
+        `This study (PedDep 2021, Dharia et al.) ran CRISPR screens on ${total} childhood-cancer cell lines. A CRISPR screen switches off genes one at a time to find which ones cancer cells cannot live without. Of those ${total} cell lines, ${auditRes.mappedCount} appear on this site's DepMap map — a public database of these experiments on ${embRes.totalEmbeddingModels.toLocaleString("en-US")} cancer cell lines (early-2026 release, 26Q1). ${embRes.inCatalogStudy} of them also match a record in the separate patient-sample lab growth catalog.`,
         ...cohortSentences,
         listedText,
       ].join(" "),
@@ -476,25 +497,25 @@
       verifiedFacts.push({
         id: "metmap-measurements",
         rank: intents.metastasis ? -3 : 1,
-        title: "Spread to organs in mice (MetMap 500)",
-        detail: "Share of tested cell lines that counted as metastatic in each organ after injection into mice (metastatic potential above −2 on a log10 scale). Results in mice are not the same as metastasis in patients.",
+        title: "Where cancer cells spread in mice (MetMap 500)",
+        detail: "MetMap 500 is a study that put cancer cells into mice and measured which organs they spread to (brain, lung, liver, bone, and kidney). The numbers below show the share of tested cell lines that spread clearly to each organ (a spread score, or log10 metastatic potential, above −2). Results in mice are not the same as how cancer spreads in patients.",
         memoLines: metRes.rows.map((r) =>
-          `${r.cancerType} (${r.nLines} cell lines): overall ${r.pctMet.all5}%; ${ORGANS.map((org) => `${org} ${r.pctMet[org]}%`).join(", ")}; mean overall potential ${fmtZ(r.potentials.all5)}.`),
+          `${r.cancerType} (${r.nLines} cell lines tested in mice): ${r.pctMet.all5}% spread overall across all 5 organs (${ORGANS.map((org) => `${org} ${r.pctMet[org]}%`).join(", ")}); average overall spread score (log10 metastatic potential) ${fmtZ(r.potentials.all5)}.`),
         links: [],
       });
     }
 
     if (overall) {
       const cultureLinks = [];
-      if (isSafeHttpUrl(sources.culture?.url)) cultureLinks.push({label: "Culture outcomes table (CSV) ↗", url: sources.culture.url});
+      if (isSafeHttpUrl(sources.culture?.url)) cultureLinks.push({label: "Lab growth outcomes data (CSV) ↗", url: sources.culture.url});
       verifiedFacts.push({
         id: "culture-outcomes",
         rank: intents.culture ? -4 : 2,
-        title: "Patient-sample culture outcomes (separate catalog)",
-        detail: `${overall.complete} of ${overall.known} cultures with a known outcome completed expansion (${overallPct}%). The catalog holds ${overall.records} records for ${overall.uniqueModels} distinct models; ${overall.unresolved} records have no outcome yet. Snapshot: ${overall.snapshot}.`,
-        note: "These are totals for the whole catalog. They are not linked to individual cell lines from the pediatric study.",
+        title: "How often patient tumor samples grow in the lab (separate catalog)",
+        detail: `This separate lab catalog tracks how often patient tumor samples grow enough in the lab to be stored and shared (“expansion complete”). Out of ${overall.known} cultures with a known result, ${overall.complete} reached expansion complete (${overallPct}%). In total, the catalog holds ${overall.records} records for ${overall.uniqueModels} distinct cancer models, and ${overall.unresolved} records do not have a result yet (snapshot: ${overall.snapshot}).`,
+        note: "These are overall totals for a separate lab catalog. They are not linked to individual cell lines from the 2021 childhood-cancer study (PedDep 2021).",
         memoLines: [...cultureRes.allFormats, ...cultureRes.matchingLineages].map((r) =>
-          `${r.lineage === "All lineages" ? r.format : `Tissue: ${r.lineage}`}: ${r.completeKnown} expanded${r.completion ? ` (${r.completion})` : ""}, ${r.unresolved} without outcome.`),
+          `${r.lineage === "All lineages" ? formatCultureLabel(r.format) : `Tissue: ${r.lineage}`}: ${r.completeKnown} reached expansion complete${r.completion ? ` (${r.completion})` : ""}, ${r.unresolved} without a result yet.`),
         links: cultureLinks,
       });
     }
@@ -504,10 +525,10 @@
         id: "media-rock-recipes",
         rank: intents.media ? -5 : 3,
         open: intents.media,
-        title: `Culture media containing ${mediaRes.rockIngredient} (${mediaRes.rockMatrixMedia.length} of ${mediaRes.totalMedia})`,
-        detail: `The catalog documents ${mediaRes.totalMedia} culture media with ${mediaRes.totalRecipeRows} reagent entries. ${mediaRes.rockIngredient} is listed in ${mediaRes.rockMatrixMedia.length}: ${mediaRes.rockMatrixMedia.join(", ")}.`,
+        title: `Growth liquids (media) that include ${mediaRes.rockIngredient} (${mediaRes.rockMatrixMedia.length} of ${mediaRes.totalMedia})`,
+        detail: `Growth media is the nutrient liquid cancer cells are grown in. This catalog documents ${mediaRes.totalMedia} written lab recipes with ${mediaRes.totalRecipeRows} listed ingredients. The supplement ${mediaRes.rockIngredient} appears in ${mediaRes.rockMatrixMedia.length} of them: ${mediaRes.rockMatrixMedia.join(", ")}.`,
         memoLines: mediaRes.rockReagentRows.map((r) =>
-          `${r.medium}${r.fullName ? ` (${r.fullName})` : ""}: ${fmtMicro(r.concentration)}, protocol ${r.sop}, ${r.manufacturer} cat. no. ${r.catalogNo}.`),
+          `${r.medium}${r.fullName ? ` (${r.fullName})` : ""}: ${fmtMicro(r.concentration)}, written lab recipe (SOP) ${r.sop}, supplier ${r.manufacturer} (catalog no. ${r.catalogNo}).`),
         links: [],
       });
     }
@@ -517,17 +538,17 @@
       rank: intents.refs ? -1 : 4,
       open: intents.refs,
       title: refRes.matched
-        ? `Related papers from the study's reference list (${refRes.matches.length} of ${refRes.totalRefs})`
-        : `Key background papers from the study's reference list (${refRes.matches.length} of ${refRes.totalRefs})`,
-      detail: "",
+        ? `Related research papers cited by PedDep 2021 (${refRes.matches.length} of ${refRes.totalRefs})`
+        : `Key background papers cited by PedDep 2021 (${refRes.matches.length} of ${refRes.totalRefs})`,
+      detail: "These scientific papers come from the reference list of the 2021 childhood-cancer study (PedDep 2021, Dharia et al.) so you can check the original research.",
       memoLines: refRes.matches.map((r) => `[${r.number}] ${r.citation}${isSafeHttpUrl(r.url) ? ` ${r.url}` : ""}`),
       links: [],
     });
     verifiedFacts.sort((a, b) => a.rank - b.rank);
 
-    const sourceLinks = Object.values(sources)
-      .filter((s) => s && isSafeHttpUrl(s.url))
-      .map((s) => ({label: `${s.label} ↗`, url: s.url}));
+    const sourceLinks = Object.entries(sources)
+      .filter(([, s]) => s && isSafeHttpUrl(s.url))
+      .map(([key, s]) => ({label: `${SOURCE_LABELS[key] || s.label} ↗`, url: s.url}));
 
     // ---- Tier 2: predicted ----
     const inSilicoPredictions = {
@@ -544,62 +565,62 @@
     for (const disease of screenRes.missing) {
       evidenceGaps.push({
         id: `gap-no-screening-${normalizeText(data, disease).replace(/\s+/g, "-")}`,
-        title: `No drug predictions for ${disease}`,
-        detail: `The prediction table covers ${screenRes.typeCount} cancer types and has no group named ${disease}.`,
+        title: `No computer drug estimates for ${disease}`,
+        detail: `The drug-estimate dataset covers ${screenRes.typeCount} cancer types and does not include a group named ${disease}.`,
       });
     }
     for (const c of screenRes.cohorts) {
       if (c.hitCount === 0 && c.topDrugs.length) {
         evidenceGaps.push({
           id: `gap-screening-${normalizeText(data, c.cancerType).replace(/\s+/g, "-")}`,
-          title: `No predicted drug hits for ${c.cancerType}`,
-          detail: `None of the ${c.drugCount} drugs scores below −1 for ${c.cancerType}. The lowest is ${c.topDrugs[0].drug} at ${fmtZ(c.topDrugs[0].z)}.`,
+          title: `No drugs reached a strong predicted effect for ${c.cancerType}`,
+          detail: `None of the ${c.drugCount} drugs scored below −1 (the cutoff for a predicted hit) for ${c.cancerType}. The strongest predicted effect is ${c.topDrugs[0].drug} at ${fmtZ(c.topDrugs[0].z)}.`,
         });
       }
     }
     for (const disease of metRes.missing) {
       evidenceGaps.push({
         id: `gap-no-metmap-${normalizeText(data, disease).replace(/\s+/g, "-")}`,
-        title: `No mouse metastasis data for ${disease}`,
-        detail: `The MetMap 500 summary covers ${metastasis.rows.length} cancer types and has no group named ${disease}.`,
+        title: `No mouse organ-spread data for ${disease}`,
+        detail: `The MetMap 500 mouse study covers ${metastasis.rows.length} cancer types and does not include a group named ${disease}.`,
       });
     }
     const smallMet = metRes.rows.filter((m) => m.nLines <= 10);
     if (smallMet.length) {
       evidenceGaps.push({
         id: "gap-metmap-sample-size",
-        title: "Few cell lines behind the mouse metastasis figures",
-        detail: `${joinList(smallMet.map((m) => `${m.cancerType} (${m.nLines} cell lines)`))}: with so few lines the percentages are rough and may not hold for other models of the same cancer.`,
+        title: "Only a few cell lines were tested in mice",
+        detail: `${joinList(smallMet.map((m) => `${m.cancerType} (${m.nLines} cell lines)`))}: because so few cell lines were tested, these percentages are rough and may not hold for other lab models of the same cancer.`,
       });
     }
     evidenceGaps.push({
       id: "gap-repository-availability",
-      title: `Supplier availability not checked for ${auditRes.unknownAvail} of ${total} study cell lines`,
+      title: `Public cell-bank availability has not been checked for ${auditRes.unknownAvail} of ${total} childhood-cancer cell lines`,
       detail: listed
-        ? `Only ${listed.name} (${listed.id}) has a checked supplier listing (${listed.repository}, checked ${listed.repositoryChecked}). Whether it is in stock, and how long delivery takes, has not been verified.`
-        : "No supplier listing has been checked.",
+        ? `Out of the ${total} cell lines in PedDep 2021, only ${listed.name} (${listed.id}) has a verified listing at a public cell bank (${listed.repository}, checked ${listed.repositoryChecked}). Even for ${listed.name}, current stock and shipping times have not been checked.`
+        : "No public cell-bank listing has been checked yet.",
     });
     evidenceGaps.push({
       id: "gap-individual-growth",
-      title: "No growth records for individual study cell lines",
-      detail: `${auditRes.unknownGrowth === total ? `None of the ${total} study cell lines has` : `${total - auditRes.unknownGrowth} of the ${total} study cell lines have`} a culture or growth outcome of its own recorded here.${overall ? ` The culture catalog figures (${overall.complete} of ${overall.known} expanded) describe a separate set of patient samples.` : ""}`,
+      title: "No individual lab-growth records for these study cell lines",
+      detail: `${auditRes.unknownGrowth === total ? `None of the ${total} childhood-cancer cell lines in PedDep 2021 have` : `${total - auditRes.unknownGrowth} of the ${total} childhood-cancer cell lines in PedDep 2021 have`} an individual lab-growth record in this workspace.${overall ? ` The growth success numbers (${overall.complete} of ${overall.known} reached “expansion complete”) come from a separate catalog of patient samples.` : ""}`,
     });
     if (auditRes.unmappedModels.length) {
       evidenceGaps.push({
         id: "gap-archival-embedding",
-        title: `${auditRes.unmappedModels.length} of ${total} study cell lines are missing from the 26Q1 map`,
-        detail: `${joinList(auditRes.unmappedModels.map((m) => `${m.name} (${m.id}, ${m.disease})`))} are annotated only in the older ${auditRes.unmappedModels[0].annotationRelease} release and have no position on the DepMap 26Q1 map.`,
+        title: `${auditRes.unmappedModels.length} of ${total} childhood-cancer cell lines are missing from the DepMap 26Q1 map`,
+        detail: `${joinList(auditRes.unmappedModels.map((m) => `${m.name} (${m.id}, ${m.disease})`))} only appear in the older DepMap ${auditRes.unmappedModels[0].annotationRelease} release, so they do not have a spot on the early-2026 DepMap 26Q1 map.`,
       });
     }
 
     // ---- Short answer ----
     const modelPoints = targets.matchedModels.slice(0, 3).map((m) => ({
       tier: "verified",
-      text: `${m.name} (${m.id}): ${m.disease} cell line in the pediatric study. ` +
-        (m.mapped ? "It has a position on the DepMap 26Q1 map. " : `It is annotated only in the older ${m.annotationRelease} release and is missing from the 26Q1 map. `) +
+      text: `${m.name} (${m.id}) is a lab-grown cell line for ${m.disease} from the 2021 childhood-cancer study (PedDep 2021). ` +
+        (m.mapped ? "It appears on the early-2026 DepMap 26Q1 map. " : `It is listed only in the older DepMap ${m.annotationRelease} release and is missing from the early-2026 26Q1 map. `) +
         (m.availability === "listed"
-          ? `Supplier listing: ${m.repository}, checked ${m.repositoryChecked}; stock and delivery time are not verified.`
-          : "No supplier listing has been checked for it."),
+          ? `Public cell-bank listing: ${m.repository} (checked ${m.repositoryChecked}), though current stock and shipping time are not verified.`
+          : "No public cell-bank listing has been checked for it yet."),
     }));
 
     const diseasePoints = [];
@@ -609,21 +630,21 @@
         diseasePoints.push({
           tier: "predicted",
           order: -3,
-          text: `${item.drug} in ${c.cancerType}: predicted score ${fmtZ(item.z)}, the ${ordinal(item.rank)} lowest of ${c.drugCount} drugs${item.z < HIT_Z ? " (a predicted hit)" : " (not a predicted hit)"}.`,
+          text: `Computer drug estimate for ${item.drug} in ${c.cancerType}: predicted score (z-score) ${fmtZ(item.z)}, ranking ${ordinal(item.rank)} strongest out of ${c.drugCount} drugs${item.z < HIT_Z ? " (counts as a predicted hit, below −1)" : " (does not reach the −1 predicted-hit cutoff)"}. Not tested in the lab or in patients.`,
         });
       }
       if (!c.topDrugs.length) continue;
       const hitText = c.hitCount
-        ? `${c.hitCount} of ${c.drugCount} drugs fall below −1, the cut-off for a predicted hit.`
-        : `No drug falls below −1, the cut-off for a predicted hit.`;
+        ? `${c.hitCount} of ${c.drugCount} drugs score below −1 (the cutoff for a predicted hit).`
+        : `No drug scores below −1 (the cutoff for a predicted hit).`;
       diseasePoints.push({
         tier: "predicted",
         order: intents.screening || targets.matchedDrugs.length ? -2 : 1,
-        text: `${c.cancerType}: the lowest predicted drug scores are ${joinList(c.topDrugs.slice(0, 3).map((d) => `${d.drug} (${fmtZ(d.z)})`))}. ${hitText}`,
+        text: `Computer drug estimates for ${c.cancerType} (lower means a stronger predicted effect in a lab dish): the top three are ${joinList(c.topDrugs.slice(0, 3).map((d) => `${d.drug} (${fmtZ(d.z)})`))}. ${hitText}`,
       });
     }
     for (const disease of screenRes.missing) {
-      diseasePoints.push({tier: "gap", order: intents.screening || targets.matchedDrugs.length ? -2 : 1, text: `The drug-prediction table has no group for ${disease}.`});
+      diseasePoints.push({tier: "gap", order: intents.screening || targets.matchedDrugs.length ? -2 : 1, text: `There are no computer drug estimates for ${disease} in this dataset.`});
     }
     for (const r of metRes.rows) {
       const top = Math.max(...ORGANS.map((org) => r.pctMet[org]));
@@ -632,9 +653,10 @@
       diseasePoints.push({
         tier: "verified",
         order: intents.metastasis ? -2 : 2,
-        text: `${r.cancerType} in mice (MetMap 500): ${r.pctMet.all5}% of ${r.nLines} tested cell lines counted as metastatic overall` +
-          (top > 0 ? `, most often to ${joinList(topOrgans)} (${top}%).` : ".") +
-          asked.map((org) => ` ${titleCase(org)}: ${r.pctMet[org]}%.`).join(""),
+        text: `Organ spread in mice (MetMap 500) for ${r.cancerType}: ${r.pctMet.all5}% of ${r.nLines} tested cell lines spread overall` +
+          (top > 0 ? `, most often to the ${joinList(topOrgans)} (${top}%).` : ".") +
+          asked.map((org) => ` ${titleCase(org)}: ${r.pctMet[org]}%.`).join("") +
+          " (Mouse results do not predict spread in patients.)",
       });
     }
     if (!targets.effectiveDiseases.length) {
@@ -643,7 +665,7 @@
         diseasePoints.push({
           tier: "predicted",
           order: -3,
-          text: `${item.drug}: the lowest predicted scores are for ${joinList(item.lowest.slice(0, 3).map((x) => `${x.cancerType} (${fmtZ(x.z)})`))}, out of ${item.typeCount} cancer types.`,
+          text: `Computer drug estimate for ${item.drug} (lower means a stronger predicted effect in a lab dish): strongest in ${joinList(item.lowest.slice(0, 3).map((x) => `${x.cancerType} (${fmtZ(x.z)})`))}, out of ${item.typeCount} cancer types.`,
         });
       }
     }
@@ -655,21 +677,21 @@
       const concentrations = [...new Set(mediaRes.rockReagentRows.map((r) => fmtMicro(r.concentration)))];
       topicPoints.push({
         tier: "verified",
-        text: `${mediaRes.rockIngredient} is listed in ${mediaRes.rockMatrixMedia.length} of ${mediaRes.totalMedia} culture media: ${mediaRes.rockMatrixMedia.join(", ")}` +
+        text: `The supplement ${mediaRes.rockIngredient} is used in ${mediaRes.rockMatrixMedia.length} of ${mediaRes.totalMedia} lab growth-liquid recipes (growth media): ${mediaRes.rockMatrixMedia.join(", ")}` +
           (concentrations.length === 1 ? `, each at ${concentrations[0]}.` : "."),
       });
     }
     if ((intents.culture || intents.media) && overall) {
-      const formatText = cultureRes.mentionedFormats.map((f) => ` ${f.format}: ${f.complete} of ${f.known}${f.completion ? ` (${f.completion})` : ""}.`).join("");
+      const formatText = cultureRes.mentionedFormats.map((f) => ` ${formatCultureLabel(f.format)}: ${f.complete} of ${f.known}${f.completion ? ` (${f.completion})` : ""}.`).join("");
       topicPoints.push({
         tier: "verified",
-        text: `Patient-sample culture catalog: ${overall.complete} of ${overall.known} cultures with a known outcome completed expansion (${overallPct}%).${formatText}`,
+        text: `In the separate lab catalog of patient tumor samples, ${overall.complete} of ${overall.known} cultures with a known result grew enough to be stored and shared (“expansion complete”, ${overallPct}%).${formatText}`,
       });
     }
     if (intents.gaps) {
       topicPoints.push({
         tier: "gap",
-        text: `Of the ${total} study cell lines, ${auditRes.unknownAvail} have no checked supplier listing, ${auditRes.unknownGrowth === total ? "none has" : `${total - auditRes.unknownGrowth} have`} a growth record of its own, and ${auditRes.unmappedModels.length} are missing from the 26Q1 map.`,
+        text: `Of the ${total} childhood-cancer cell lines in PedDep 2021, ${auditRes.unknownAvail} have not been checked at a public cell bank, ${auditRes.unknownGrowth === total ? "none have" : `${total - auditRes.unknownGrowth} have`} an individual lab-growth record here, and ${auditRes.unmappedModels.length} are missing from the early-2026 DepMap 26Q1 map.`,
       });
     }
 
@@ -678,21 +700,21 @@
       : [...modelPoints, ...topicPoints, ...diseasePoints];
     if (!keyPoints.length) {
       keyPoints = [
-        {tier: "verified", text: `${total} pediatric cancer cell lines were screened in the study by Dharia et al. (2021); ${auditRes.mappedCount} are on the DepMap 26Q1 map.`},
+        {tier: "verified", text: `The 2021 childhood-cancer study (PedDep 2021, Dharia et al.) ran CRISPR gene-switching screens on ${total} cell lines; ${auditRes.mappedCount} appear on the early-2026 DepMap 26Q1 map.`},
       ];
-      if (overall) keyPoints.push({tier: "verified", text: `Patient-sample culture catalog: ${overall.complete} of ${overall.known} cultures with a known outcome completed expansion (${overallPct}%).`});
-      if (screenRes.typeCount) keyPoints.push({tier: "predicted", text: `Drug-sensitivity predictions are available for ${screenRes.drugCount} drugs across ${screenRes.typeCount} cancer types.`});
+      if (overall) keyPoints.push({tier: "verified", text: `In the separate lab catalog of patient tumor samples, ${overall.complete} of ${overall.known} cultures with a known result grew enough to store and share (“expansion complete”, ${overallPct}%).`});
+      if (screenRes.typeCount) keyPoints.push({tier: "predicted", text: `Computer drug estimates (predicted z-scores, not lab tests or medical advice) are available for ${screenRes.drugCount} drugs across ${screenRes.typeCount} cancer types.`});
     }
 
     let scopeNote = "";
     if (!targets.recognised && targets.scope === "focus") {
-      scopeNote = `Nothing in this question matched a cancer type, cell line, drug or topic in the data, so this is the overview for the sidebar cancer focus, ${targets.focusDisease}.`;
+      scopeNote = `We could not match that question to a specific cancer type, cell line, drug, or topic in this data, so here is the overview for your sidebar Cancer focus (${targets.focusDisease}).`;
     } else if (!targets.recognised) {
-      scopeNote = "Nothing in this question matched a cancer type, cell line, drug or topic in the data, so this is the general overview. Try naming a cancer type (Neuroblastoma), a cell line (TC-71) or a drug (Olaparib).";
+      scopeNote = "We could not match that question to a specific cancer type, cell line, drug, or topic in this data, so here is a general overview. Try naming a cancer type (like Neuroblastoma), a cell line (like TC-71), or a drug (like Olaparib).";
     } else if (targets.scope === "focus") {
-      scopeNote = `The question does not name a cancer type, so the cancer-specific parts use the sidebar cancer focus, ${targets.focusDisease}.`;
+      scopeNote = `Your question did not name a cancer type, so the cancer-specific sections below use your sidebar Cancer focus (${targets.focusDisease}).`;
     } else if (targets.scope === "none" && !targets.matchedDrugs.length) {
-      scopeNote = "The question does not name a cancer type, so cancer-specific results are left out. Name one, or pick a cancer focus in the sidebar, to add them.";
+      scopeNote = "Your question did not name a cancer type, so cancer-specific sections are left out. Name a cancer type in your question — or pick one under Cancer focus in the left sidebar — to include them.";
     }
     const subjects = [
       ...targets.effectiveDiseases,
@@ -723,11 +745,12 @@
 
   function buildMarkdownMemo(synthesis) {
     const lines = [
-      "# Cancer Model Evaluation: answer from local data",
+      "# Cancer Model Evaluation: plain-language data summary",
       "",
       `- **Question:** ${synthesis.query}`,
       `- **Generated:** ${synthesis.generatedAt}`,
-      `- **How:** assembled in the browser from ${synthesis.toolsExecuted.length} bundled datasets; no external network requests`,
+      `- **How this was built:** assembled privately in your browser from ${synthesis.toolsExecuted.length} public research datasets saved on this page; nothing was sent over the internet.`,
+      "- **Important reminder:** Everything below comes from lab-grown cancer cells or mice, not patients. Nothing here is medical advice.",
       "",
     ];
     if (synthesis.scopeNote) lines.push(`> ${synthesis.scopeNote}`, "");
@@ -738,7 +761,7 @@
     }
     lines.push("");
 
-    lines.push("## 1. Measured and verified", "");
+    lines.push("## 1. Measured lab facts and records", "");
     for (const fact of synthesis.verifiedFacts) {
       lines.push(`### ${fact.title}`);
       if (fact.detail) lines.push(fact.detail);
@@ -751,36 +774,36 @@
     }
 
     const predictions = synthesis.inSilicoPredictions;
-    lines.push("## 2. Predicted by a computer model (not lab results, not treatment advice)", "");
+    lines.push("## 2. Computer estimates of drug effects (not lab results, not medical advice)", "");
     lines.push(`> ${predictions.disclaimer}`, "");
     for (const cohort of predictions.cohorts) {
-      lines.push(`### ${cohort.cancerType}: five lowest predicted scores of ${cohort.drugCount} drugs`);
+      lines.push(`### ${cohort.cancerType}: top five drugs with the strongest predicted effect (lowest scores) out of ${cohort.drugCount}`);
       for (const item of cohort.drugScores) {
-        lines.push(`- Asked about ${item.drug}: ${fmtZ(item.z)} (${ordinal(item.rank)} lowest)`);
+        lines.push(`- You asked about ${item.drug}: predicted score (z-score) ${fmtZ(item.z)} (${ordinal(item.rank)} strongest of ${cohort.drugCount})`);
       }
       for (const item of cohort.topDrugs) {
-        lines.push(`- ${item.drug}: ${fmtZ(item.z)}`);
+        lines.push(`- ${item.drug}: predicted score (z-score) ${fmtZ(item.z)}${item.z < HIT_Z ? " (predicted hit)" : ""}`);
       }
       lines.push("");
     }
     for (const item of predictions.drugAcross) {
-      lines.push(`### ${item.drug}: five cancer types with the lowest predicted scores`);
-      for (const row of item.lowest) lines.push(`- ${row.cancerType}: ${fmtZ(row.z)}`);
+      lines.push(`### ${item.drug}: five cancer types with the strongest predicted effect (lowest scores)`);
+      for (const row of item.lowest) lines.push(`- ${row.cancerType}: predicted score (z-score) ${fmtZ(row.z)}${row.z < HIT_Z ? " (predicted hit)" : ""}`);
       lines.push("");
     }
     if (!predictions.cohorts.length && !predictions.drugAcross.length) {
-      lines.push("No cancer type or drug with predictions was named in the question.", "");
+      lines.push("No cancer type or drug with computer estimates was named in the question.", "");
     }
 
-    lines.push("## 3. Not known yet", "");
+    lines.push("## 3. What is still unknown", "");
     for (const gap of synthesis.evidenceGaps) {
       lines.push(`- **${gap.title}:** ${gap.detail}`);
     }
     lines.push("");
 
-    lines.push("## Datasets read", "");
+    lines.push("## Data tables checked", "");
     for (const tool of synthesis.toolsExecuted) {
-      lines.push(`- ${tool.dataset}: ${tool.rowCount} rows (lookup \`${tool.toolName}\`, in the browser)`);
+      lines.push(`- ${tool.dataset}: ${tool.rowCount} rows checked in your browser (${tool.toolName})`);
     }
 
     return lines.join("\n");
@@ -790,7 +813,11 @@
     return ui.el("div", {className: "p5-table-scroll"},
       ui.el("table", {className: "p5-brief-table", "aria-label": label},
         ui.el("thead", null, ui.el("tr", null,
-          ...headers.map((header) => ui.el("th", {scope: "col"}, header))
+          ...headers.map((header) => (
+            typeof header === "object" && header !== null
+              ? ui.el("th", {scope: "col", title: header.title || null}, header.label)
+              : ui.el("th", {scope: "col"}, header)
+          ))
         )),
         ui.el("tbody", null, ...rows.map(([rowLabel, ...values]) => ui.el("tr", null,
           ui.el("th", {scope: "row"}, rowLabel),
@@ -809,7 +836,15 @@
 
   function zCell(ui, z, scale) {
     const width = 50 * Math.min(1, Math.abs(z) / scale);
-    return ui.el("span", {className: "p5-bar-value"},
+    const meaning = z < HIT_Z
+      ? "Counts as a predicted hit (below −1)."
+      : (z < 0
+        ? "Stronger predicted effect than a typical cell line, but not below the −1 hit cutoff."
+        : "Not predicted to affect these cells more strongly than a typical cell line.");
+    return ui.el("span", {
+      className: "p5-bar-value",
+      title: `Predicted drug score (z-score): ${fmtZ(z)}. ${meaning}`,
+    },
       resultBar(ui, z < 0 ? 50 - width : 50, width, true),
       ui.el("span", {className: "p5-drug-z"}, fmtZ(z))
     );
@@ -827,9 +862,10 @@
     if (fact.id === "peddep-references") {
       return ui.el("details", {className: "p5-citation-details p5-fact-item", open: Boolean(fact.open)},
         ui.el("summary", null, fact.title),
+        fact.detail ? ui.el("p", null, fact.detail) : null,
         ui.el("ul", {className: "p5-cited-works"}, ...synthesis.matchedRefs.map((ref) =>
           ui.el("li", null, ref.citation, " ",
-            isSafeHttpUrl(ref.url) ? ui.link(`Open reference ${ref.number} ↗`, ref.url) : null
+            isSafeHttpUrl(ref.url) ? ui.link(`Read paper ${ref.number} ↗`, ref.url) : null
           )
         ))
       );
@@ -840,8 +876,13 @@
         ui.el("summary", null, fact.title),
         ui.el("p", null, fact.detail),
         synthesis.rockReagentRows.length
-          ? briefTable(ui, "Culture media that contain the ROCK inhibitor",
-            ["Medium", "Final concentration", "Protocol (SOP)", "Supplier, catalogue no."],
+          ? briefTable(ui, "Growth-liquid recipes that include the Y-27632 (ROCK inhibitor) supplement",
+            [
+              {label: "Growth liquid (medium)", title: "Name of the nutrient liquid recipe used to grow cancer cells in the lab."},
+              {label: "Amount in mix (concentration)", title: "Final strength of the supplement in the prepared growth liquid."},
+              {label: "Written lab recipe (SOP)", title: "Standard Operating Procedure (SOP) code for the written lab recipe."},
+              "Supplier and catalog number",
+            ],
             synthesis.rockReagentRows.map((r) => [
               r.fullName ? `${r.medium} · ${r.fullName}` : r.medium,
               fmtMicro(r.concentration),
@@ -854,33 +895,44 @@
 
     let evidence = null;
     if (fact.id === "peddep-cohort" && synthesis.matchedModels.length) {
-      evidence = briefTable(ui, "Study cell lines named in the question",
-        ["Cell line named in the question", "Cancer type", "On the 26Q1 map", "Supplier listing", "Growth record"],
+      evidence = briefTable(ui, "Childhood-cancer cell lines named in your question",
+        [
+          "Cell line (and DepMap ID)",
+          "Cancer type",
+          {label: "On DepMap 26Q1 map", title: "Whether this cell line appears on the early-2026 DepMap 26Q1 map of about 1,200 cancer cell lines."},
+          {label: "Public cell bank", title: "Whether a public biological supplier listing has been checked for this cell line."},
+          {label: "Lab growth record", title: "Whether this workspace has an individual lab growth record for this specific cell line."},
+        ],
         synthesis.matchedModels.slice(0, 6).map((m) => [
           `${m.name} (${m.id})`,
           m.disease,
-          m.mapped ? "Yes" : `No (${m.annotationRelease} only)`,
+          m.mapped ? "Yes" : `No (older ${m.annotationRelease} release only)`,
           m.availability === "listed" && isSafeHttpUrl(m.repositoryUrl)
             ? ui.link(`${m.repository} ↗`, m.repositoryUrl)
-            : (m.availability === "listed" ? m.repository : "Not checked"),
-          m.growth === "unknown" ? "None" : titleCase(m.growth),
+            : (m.availability === "listed" ? m.repository : "Not checked yet"),
+          m.growth === "unknown" ? "None recorded" : titleCase(m.growth),
         ]));
     }
     if (fact.id === "culture-outcomes") {
       const toRow = (label, row) => [label, row.completeKnown, row.completion || "—", row.unresolved];
-      evidence = briefTable(ui, "Culture expansion by format and by related tissue",
-        ["Culture format or tissue", "Expanded / known outcome", "Share expanded", "No outcome yet"], [
-          ...synthesis.cultureFormats.map((row) => toRow(row.format, row)),
+      evidence = briefTable(ui, "How often cultures grew enough to store and share, by growth style and tissue",
+        [
+          "Growth style or body tissue",
+          {label: "Grew enough to share / known results", title: "Cultures that reached “expansion complete” out of all cultures with a recorded result."},
+          "Success rate",
+          "No result yet",
+        ], [
+          ...synthesis.cultureFormats.map((row) => toRow(formatCultureLabel(row.format), row)),
           ...synthesis.cultureLineages.map((row) => toRow(`Tissue: ${row.lineage}`, row)),
         ]);
     }
     if (fact.id === "metmap-measurements") {
       evidence = ui.el("div", {className: "p5-cohort-grid"}, ...synthesis.metastasisRows.map((row) =>
         ui.el("div", {className: "p5-cohort-card"},
-          ui.el("h5", null, `${row.cancerType} · ${row.nLines} cell lines tested`),
-          ui.el("p", null, `Metastatic overall: ${row.pctMet.all5}% of lines · mean overall potential ${fmtZ(row.potentials.all5)}`),
-          briefTable(ui, `${row.cancerType}: share of cell lines metastatic to each organ in mice`,
-            ["Organ", "Cell lines metastatic"],
+          ui.el("h5", null, `${row.cancerType} · ${row.nLines} cell lines tested in mice`),
+          ui.el("p", null, `Spread overall (across all 5 organs): ${row.pctMet.all5}% of lines · average spread score (log10 metastatic potential): ${fmtZ(row.potentials.all5)}`),
+          briefTable(ui, `${row.cancerType}: share of cell lines that spread to each organ in mice`,
+            ["Organ in mice", "Cell lines that spread there"],
             [...ORGANS].sort((a, b) => row.pctMet[b] - row.pctMet[a]).map((organ) => {
               const percent = row.pctMet[organ];
               return [titleCase(organ), ui.el("span", {className: "p5-bar-value"},
@@ -912,10 +964,10 @@
   }
 
   function buildTierSections(ui, synthesis) {
-    const verifiedSection = tierSection(ui, "verified", "Measured and verified",
-      "Counts and measurements read from the bundled datasets, each with its source.",
+    const verifiedSection = tierSection(ui, "verified", "Measured lab facts and records",
+      "These counts, mouse results, and written lab recipes come directly from published research records, so you can check the real-world evidence behind the summary.",
       ...synthesis.verifiedFacts.map((fact) => buildVerifiedFact(ui, fact, synthesis)),
-      synthesis.sourceLinks.length ? citationDetails(ui, "All data sources", synthesis.sourceLinks) : null
+      synthesis.sourceLinks.length ? citationDetails(ui, "All public data sources", synthesis.sourceLinks) : null
     );
 
     const predictions = synthesis.inSilicoPredictions;
@@ -929,36 +981,48 @@
         ui.el("article", {className: "p5-cohort-card"},
           ui.el("h4", null, cohort.cancerType),
           ui.el("p", null, cohort.hitCount
-            ? `${cohort.hitCount} of ${cohort.drugCount} drugs are predicted hits (score below −1).`
-            : `None of the ${cohort.drugCount} drugs is a predicted hit (score below −1).`),
+            ? `${cohort.hitCount} of ${cohort.drugCount} drugs count as a predicted hit (score below −1, meaning a stronger predicted effect than typical cancer cells).`
+            : `None of the ${cohort.drugCount} drugs reaches a predicted hit (score below −1).`),
           ...cohort.drugScores.map((item) => ui.el("p", {className: "p5-drug-focus"},
-            `You asked about ${item.drug}: ${fmtZ(item.z)}, the ${ordinal(item.rank)} lowest of ${cohort.drugCount}.`)),
-          briefTable(ui, `${cohort.cancerType}: five drugs with the lowest predicted scores`,
-            ["Five lowest of " + cohort.drugCount + " drugs", "Predicted z-score"],
+            `You asked about ${item.drug}: predicted score ${fmtZ(item.z)} (${ordinal(item.rank)} strongest predicted effect out of ${cohort.drugCount} drugs).`)),
+          briefTable(ui, `${cohort.cancerType}: five drugs with the strongest predicted effect (lowest scores)`,
+            [
+              `Top 5 of ${cohort.drugCount} drugs`,
+              {
+                label: "Predicted drug score (z-score)",
+                title: "Computer estimate of how strongly a drug would affect these cancer cells in a lab dish. Lower (more negative) means a stronger predicted effect; below −1 counts as a predicted hit.",
+              },
+            ],
             cohort.topDrugs.map(({drug, z}) => [drug, zCell(ui, z, scale)]))
         )),
       ...predictions.drugAcross.filter((item) => item.lowest.length).map((item) =>
         ui.el("article", {className: "p5-cohort-card"},
           ui.el("h4", null, `${item.drug} across cancer types`),
-          ui.el("p", null, `The five lowest predicted scores among ${item.typeCount} cancer types.`),
-          briefTable(ui, `${item.drug}: five cancer types with the lowest predicted scores`,
-            ["Cancer type", "Predicted z-score"],
+          ui.el("p", null, `The five cancer types where ${item.drug} has the strongest predicted effect (lowest scores) out of ${item.typeCount} cancer types.`),
+          briefTable(ui, `${item.drug}: five cancer types with the strongest predicted effect (lowest scores)`,
+            [
+              "Cancer type",
+              {
+                label: "Predicted drug score (z-score)",
+                title: "Computer estimate of how strongly this drug would affect cancer cells in a lab dish. Lower (more negative) means a stronger predicted effect; below −1 counts as a predicted hit.",
+              },
+            ],
             item.lowest.map(({cancerType, z}) => [cancerType, zCell(ui, z, scale)]))
         )),
     ];
-    const predictedSection = tierSection(ui, "predicted", "Predicted drug sensitivity",
-      "Computer predictions, not laboratory results.",
+    const predictedSection = tierSection(ui, "predicted", "Computer estimates of drug effects (predicted drug scores)",
+      "See which drugs a computer model estimates might affect these lab-grown cancer cells most strongly, to help researchers decide what to test next in a lab dish.",
       ui.el("p", {className: "p5-disclaimer-box"}, predictions.disclaimer),
       ...predictions.missing.map((disease) => ui.el("p", {className: "p5-empty-note"},
-        `No predictions for ${disease}: the table covers ${predictions.typeCount} cancer types and has no group with that name.`)),
+        `No computer drug estimates exist for ${disease}: this dataset covers ${predictions.typeCount} cancer types and does not have a group with that name.`)),
       cards.length
         ? ui.el("div", {className: "p5-cohort-grid"}, ...cards)
         : (predictions.missing.length ? null : ui.el("p", {className: "p5-empty-note"},
-          `Name a cancer type or a drug in your question to see predictions. The table covers ${predictions.drugCount} drugs for ${predictions.typeCount} cancer types.`))
+          `Include a cancer type or a drug name in your question to see computer drug estimates. This dataset covers ${predictions.drugCount} drugs across ${predictions.typeCount} cancer types.`))
     );
 
-    const gapSection = tierSection(ui, "gap", "Not known yet",
-      "What the data cannot tell you today.",
+    const gapSection = tierSection(ui, "gap", "What is still unknown",
+      "These are the gaps and limits in the public data today, so you know what still needs to be checked in a lab before relying on these results.",
       ui.el("ul", {className: "p5-gap-list"}, ...synthesis.evidenceGaps.map((gap) =>
         ui.el("li", {className: "p5-gap-item"},
           ui.el("strong", null, gap.title),
@@ -974,9 +1038,15 @@
     return ui.el("section", {className: "p5-short-answer", "aria-label": "Short answer"},
       synthesis.scopeNote ? ui.el("p", {className: "p5-scope-note"}, synthesis.scopeNote) : null,
       ui.el("h3", null, "Short answer"),
+      ui.el("p", {className: "p5-short-answer-intro"},
+        "Here are the main takeaways from the public data, labeled as verified records, computer estimates, or still unknown."),
       ui.el("ul", {className: "p5-key-points"}, ...synthesis.keyPoints.map((point) =>
         ui.el("li", {dataset: {tier: point.tier}},
-          ui.el("span", {className: "p5-tier-tag", dataset: {tier: point.tier}}, TIER_LABELS[point.tier]),
+          ui.el("span", {
+            className: "p5-tier-tag",
+            dataset: {tier: point.tier},
+            title: TIER_TOOLTIPS[point.tier] || null,
+          }, TIER_LABELS[point.tier]),
           ui.el("span", null, point.text)
         )
       ))
@@ -1015,7 +1085,7 @@
         type: "search",
         maxlength: "200",
         autocomplete: "off",
-        placeholder: "For example: Is olaparib predicted to work in neuroblastoma?",
+        placeholder: "Try: Is Olaparib predicted to affect neuroblastoma cells?",
         "aria-describedby": hintId,
       });
       const statusEl = ui.el("p", {className: "p5-copilot-status", role: "status"});
@@ -1044,7 +1114,7 @@
         const model = (currentCtx.data?.audit?.models || []).find((m) => m.id === st.selectedModelId);
         const entries = [];
         if (focusDisease) entries.push({preset: focusQuestion(focusDisease), label: `Cancer focus: ${focusDisease}`});
-        if (model) entries.push({preset: modelQuestion(model), label: `Selected model: ${model.name}`});
+        if (model) entries.push({preset: modelQuestion(model), label: `Selected cell line: ${model.name}`});
         contextButtons = entries.map(({preset, label}) => ({
           preset,
           node: ui.el("button", {
@@ -1057,7 +1127,7 @@
         }));
         contextRow.hidden = !entries.length;
         contextRow.replaceChildren(...(entries.length
-          ? [ui.el("span", {className: "p5-preset-label"}, "From your sidebar selection:"), ...contextButtons.map((entry) => entry.node)]
+          ? [ui.el("span", {className: "p5-preset-label"}, "Ask about your sidebar selection:"), ...contextButtons.map((entry) => entry.node)]
           : []));
       }
 
@@ -1069,22 +1139,24 @@
           ui.el("button", {
             type: "button",
             className: "cme-btn cme-btn-secondary",
+            title: "Save this full answer as a plain-text Markdown (.md) file.",
             onClick: () => {
               const ok = ui.downloadText("cme-local-evidence-memo.md", memoText, "text/markdown;charset=utf-8");
               statusEl.textContent = ok
-                ? "Downloaded this answer as cme-local-evidence-memo.md."
-                : "Download is not available in this browser. Use Copy answer instead.";
+                ? "Saved this answer as cme-local-evidence-memo.md."
+                : "File download is not available in this browser. Try Copy answer instead.";
             },
-          }, "Download answer (.md)"),
+          }, "Download answer"),
           ui.el("button", {
             type: "button",
             className: "cme-btn cme-btn-secondary",
+            title: "Copy this full answer as plain text to your clipboard.",
             onClick: async () => {
               const ok = await ui.copyText(memoText);
               if (!mounted) return;
               statusEl.textContent = ok
-                ? "Copied this answer to the clipboard as Markdown text."
-                : "The clipboard is not available here. Use Download answer (.md) instead.";
+                ? "Copied this answer to your clipboard."
+                : "Clipboard copy is not available here. Try Download answer instead.";
             },
           }, "Copy answer")
         );
@@ -1110,7 +1182,7 @@
         if (!mounted) return;
         const text = String(nextQuery || "").trim();
         if (!text) {
-          statusEl.textContent = "Type a question first, or choose one of the suggested questions.";
+          statusEl.textContent = "Type a question first, or click one of the suggested questions below.";
           queryInput.focus?.();
           return;
         }
@@ -1122,8 +1194,8 @@
           focusDisease: readState().selectedDisease || "",
         });
         statusEl.textContent = currentSynthesis.targets.recognised
-          ? `Answer updated. Read ${currentSynthesis.toolsExecuted.length} bundled datasets in your browser; nothing was sent over the network.`
-          : "No match for that question in the data. Showing the overview instead.";
+          ? `Answer updated using ${currentSynthesis.toolsExecuted.length} public datasets saved on this page. Nothing was sent over the internet.`
+          : "No exact match in this data. Showing a general overview instead.";
         renderBrief();
       }
 
@@ -1137,7 +1209,7 @@
       },
       ui.el("label", {htmlFor: queryId, className: "p5-form-label"}, "Ask a question about the cancer models"),
       ui.el("p", {id: hintId, className: "p5-form-hint"},
-        "Answers are put together only from the datasets bundled with this page. Name a cancer type, a cell line, a drug, or a topic such as culture media."),
+        "Type a question to search the public research data saved on this page — everything runs privately in your browser. Try naming a cancer type (like Ewing sarcoma), a cell line (like TC-71), a drug (like Olaparib), or a topic like growth media or mouse spread."),
       ui.el("div", {className: "p5-form-row"},
         queryInput,
         ui.el("button", {type: "submit", className: "cme-btn cme-btn-primary"}, "Ask")

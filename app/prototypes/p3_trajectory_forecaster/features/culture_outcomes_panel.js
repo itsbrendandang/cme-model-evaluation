@@ -87,15 +87,15 @@
     if (row.known > 0 && row.known < LOW_N) {
       notes.push({
         tone: "warning",
-        text: `Small sample: ${plural(row.known, "final outcome", "final outcomes")}`,
-        title: `Fewer than ${LOW_N} records have a final outcome, so this rate can change a lot with one more record.`,
+        text: `Small sample: only ${plural(row.known, "record has a final result", "records have a final result")}`,
+        title: `Fewer than ${LOW_N} records have a final result (a final outcome), so this percentage could change a lot with just one more record.`,
       });
     }
     if (row.outcomeFlags > 0) {
       notes.push({
         tone: "warning",
-        text: `${plural(row.outcomeFlags, "record", "records")} with conflicting outcome fields`,
-        title: "The catalog status and the separate “Pass Expansion?” field disagree for this record. The rate follows the catalog status.",
+        text: `${plural(row.outcomeFlags, "record", "records")} with conflicting outcome fields (the catalog disagrees with itself)`,
+        title: "Two fields in the catalog disagree for this record: its status and the separate “Pass Expansion?” field. The percentage follows the status.",
       });
     }
     return notes;
@@ -187,7 +187,7 @@
         const formats = data?.formats;
         if (!formats || !formats.overall) {
           root.replaceChildren(
-            el("p", { className: "p3-empty-note" }, "Culture outcome data could not be loaded.")
+            el("p", { className: "p3-empty-note" }, "The culture outcome data could not be loaded.")
           );
           return;
         }
@@ -205,7 +205,7 @@
           type: "button",
           className: "cme-btn cme-btn-secondary",
           dataset: { fk: "download" },
-          title: "Every tissue type and culture format, one row each",
+          title: "Download every tissue type and culture format as a spreadsheet file (CSV), one row each",
           onClick: () => {
             const rows = sortAllCatalogRows(formats.rows);
             const ok = ui.downloadText("cme-culture-outcomes.csv", buildCsv(rows, ui), "text/csv;charset=utf-8");
@@ -220,10 +220,10 @@
           el("div", { className: "p3-panel-title-wrap" },
             el("h2", { className: "p3-panel-title" }, "Culture outcomes by format"),
             el("p", { className: "p3-panel-subtitle" },
-              "How often cultures grown directly from patient tissue reached the catalog status “Expansion Complete”, by tissue type and culture format."
+              "A culture is a batch of cancer cells being grown in a lab. This shows how often cultures started straight from patient tissue grew enough to be stored and shared (catalog status “Expansion Complete”), split by tissue type and by how the cells are grown (culture format). Researchers use it to see which ways of growing cells tend to work. It is lab information, not patient outcomes."
             ),
             el("div", { className: "p3-panel-kicker-row" },
-              badge("Verified catalog records", "verified"),
+              badge("Checked catalog records", "verified"),
               el("span", { className: "p3-snapshot-tag" }, `Catalog snapshot: ${overall.snapshot}`)
             )
           ),
@@ -315,29 +315,29 @@
           "aria-label": `Summary for ${scopeName}`,
         },
         el("div", { className: "p3-kpi-card is-lead" },
-          el("span", { className: "p3-kpi-label" }, "Reached “Expansion Complete”"),
+          el("span", { className: "p3-kpi-label" }, "Grew enough to be stored and shared (“Expansion Complete”)"),
           el("strong", { className: "p3-kpi-value p3-num" }, hasKnownTotal ? total.completion : "—"),
           el("span", { className: "p3-kpi-sub p3-num" },
             hasKnownTotal
-              ? `${total.complete} of ${total.known} records with a final outcome`
-              : "No record has a final outcome yet"
+              ? `${total.complete} of ${total.known} records that have a final result`
+              : "No record has a final result yet"
           )
         ),
         el("div", { className: "p3-kpi-card" },
-          el("span", { className: "p3-kpi-label" }, "Catalog records"),
+          el("span", { className: "p3-kpi-label" }, "Records in the catalog"),
           el("strong", { className: "p3-kpi-value p3-num" }, String(total.records)),
           el("span", { className: "p3-kpi-sub p3-num" },
-            `${plural(total.uniqueModels, "unique model ID", "unique model IDs")} · ${scopeName}`)
+            `${plural(total.uniqueModels, "different model ID", "different model IDs")} · ${scopeName}`)
         ),
         el("div", { className: "p3-kpi-card" },
-          el("span", { className: "p3-kpi-label" }, "With a final outcome"),
+          el("span", { className: "p3-kpi-label" }, "With a final result"),
           el("strong", { className: "p3-kpi-value p3-num" }, String(total.known)),
-          el("span", { className: "p3-kpi-sub p3-num" }, `${total.complete} expansion complete · ${terminated} terminated`)
+          el("span", { className: "p3-kpi-sub p3-num" }, `${total.complete} expansion complete (grew enough) · ${terminated} terminated (stopped)`)
         ),
         el("div", { className: "p3-kpi-card" },
-          el("span", { className: "p3-kpi-label" }, "No final outcome yet"),
+          el("span", { className: "p3-kpi-label" }, "No final result yet"),
           el("strong", { className: "p3-kpi-value p3-num" }, String(total.unresolved)),
-          el("span", { className: "p3-kpi-sub" }, "Left out of the rate")
+          el("span", { className: "p3-kpi-sub" }, "Left out of the percentage")
         ));
 
         const lineageRows = sortFormatRows(formats.byLineage.get(selectedLineage) || []);
@@ -357,8 +357,8 @@
             className: "p3-progress-track",
             role: "img",
             "aria-label": hasKnown
-              ? `${name}: ${row.completion} reached Expansion Complete (${row.complete} of ${row.known} records with a final outcome)`
-              : `${name}: no record has a final outcome yet`,
+              ? `${name}: ${row.completion} grew enough to be stored and shared, "Expansion Complete" (${row.complete} of ${row.known} records with a final result)`
+              : `${name}: no record has a final result yet`,
           },
           el("div", {
             className: `p3-progress-fill${!hasKnown ? " is-empty" : lowN ? " is-low-n" : ""}`,
@@ -366,10 +366,10 @@
           })),
           el("span", { className: "p3-format-rate p3-num" }, hasKnown ? row.completion : "—"),
           el("span", { className: "p3-format-count p3-num" },
-            hasKnown ? `${row.complete} of ${row.known}` : "no final outcome yet"),
+            hasKnown ? `${row.complete} of ${row.known}` : "no final result yet"),
           el("div", { className: "p3-format-metrics p3-num" },
             el("span", null,
-              `${plural(row.records, "record", "records")} · ${plural(row.uniqueModels, "unique model ID", "unique model IDs")} · ${row.unresolved} without a final outcome`),
+              `${plural(row.records, "record", "records")} · ${plural(row.uniqueModels, "different model ID", "different model IDs")} · ${row.unresolved} without a final result`),
             ...notes.map((n) => {
               const node = badge(n.text, n.tone);
               node.setAttribute("title", n.title);
@@ -385,32 +385,32 @@
             el("div", { className: "p3-bar-legend" },
               el("span", { className: "p3-legend-item" },
                 el("i", { className: "p3-legend-swatch", "aria-hidden": "true" }),
-                "Share of records with a final outcome that reached “Expansion Complete”"),
+                "Share of records with a final result that grew enough to be stored and shared (“Expansion Complete”)"),
               anyLowN
                 ? el("span", { className: "p3-legend-item" },
                   el("i", { className: "p3-legend-swatch is-low-n", "aria-hidden": "true" }),
-                  `Fewer than ${LOW_N} final outcomes`)
+                  `Fewer than ${LOW_N} final results, so treat with care`)
                 : null
             )
           ),
           rowNodes.length
             ? el("ul", { className: "p3-bars-grid" }, ...rowNodes)
-            : el("p", { className: "p3-empty-note" }, "No culture format rows are recorded for this tissue type.")
+            : el("p", { className: "p3-empty-note" }, "This tissue type has no culture formats recorded.")
         );
 
         const caveat = el("div", { className: "p3-caveat-note" },
-          el("strong", null, "How to read these numbers"),
+          el("strong", null, "How to read these numbers (in plain terms)"),
           el("ul", null,
             el("li", null,
-              "The rate counts records marked “Expansion Complete” out of records with a final outcome (“Expansion Complete” or “Terminated”). Records without a final outcome are left out."),
+              "The percentage is “Expansion Complete” records (the culture grew enough to be stored and shared) out of all records with a final result: either “Expansion Complete” or “Terminated” (the culture was stopped). Records with no final result yet are left out."),
             el("li", null,
-              "The catalog cannot estimate the chance of success when starting from fresh tissue."),
+              "These numbers cannot tell you the chance that a new sample of fresh tissue will grow successfully."),
             el("li", null,
-              "Records carry no stage or passage dates, and one model ID can appear in several records and formats."),
+              "Records have no stage or passage dates (passage means moving cells to fresh growth medium). One model ID can appear in several records and formats."),
             el("li", null,
-              "“Adherent” does not say whether a culture is 2D or 3D."),
+              "Formats: organoid is a tiny 3D cluster that keeps some of the tumour's structure; spheroid is a simple ball of cells; suspension means cells floating in liquid; adherent means cells attached to a surface. In this catalog, “Adherent” does not say whether a culture is 2D or 3D."),
             el("li", null,
-              "These are verified catalog records of direct-from-patient cultures; they are separate from the PedDep cell-line screens shown elsewhere.")
+              "These are checked catalog records of cultures grown directly from patient tissue. They are separate from the PedDep 2021 study (82 childhood-cancer cell lines) shown elsewhere. This is lab information, not patient outcomes or medical advice.")
           )
         );
 

@@ -10,10 +10,10 @@
     id: "p5_local_copilot_hub",
     shortLabel: "Ask & Overview",
     name: "Ask & Overview",
-    tagline: "Ask a question about patient-derived cancer models. Every answer is built from the open datasets bundled with this page and links back to its source.",
+    tagline: "Explore lab-grown cancer models — cancer cells taken from a patient and kept growing in a lab so researchers can study them. Ask a question to get a plain summary built from public research data saved on this page, with links to every source.",
     layout: "stacked",
     evidenceDisclaimer:
-      "Answers are assembled in your browser from the bundled open datasets; nothing is sent over the network. Measured facts, computer predictions and known gaps are kept apart. Drug-sensitivity scores are predictions from a model trained on GDSC2 (release 8.5) cell-line data. They are not laboratory results for these models and not treatment advice.",
+      "Your browser builds every answer from public research data saved on this page, and nothing leaves your device. Measured lab facts, computer estimates, and what is still unknown are kept separate. Predicted drug scores come from a computer model trained on earlier lab-dish tests (GDSC2, release 8.5) — they have not been tested in the lab on these models or in patients. Everything here comes from lab-grown cells or mice, not patients, and is not medical advice.",
     slots: [
       { id: "summary", label: "Data at a glance" },
       { id: "primary", label: "Ask the data" },

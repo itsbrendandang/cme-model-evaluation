@@ -151,50 +151,50 @@
     return [
       {
         id: "repo-stock",
-        title: "1. Repository listing and stock",
+        title: "1. Check the cell bank listing and stock",
         statusText: inScope === 0
           ? "No models in scope"
           : (unchecked.length === 0 ? "Confirm stock" : `${unchecked.length} not checked`),
         tone: inScope === 0 ? "unknown" : "warning",
         severity: unchecked.length > 0 ? "action" : "verify",
         summary: inScope === 0
-          ? "There are no models in scope. Show all cancer types or shortlist a model to see what needs checking."
+          ? "There are no cell lines in this group. Show all cancer types or add a cell line to your shortlist to see what needs checking."
           : (unchecked.length === 0
-            ? `${listedNames} ${listed.length === 1 ? "has" : "have"} a checked catalog listing. Stock and delivery time still need to be confirmed with the repository.`
-            : `No repository catalog has been checked yet for ${unchecked.length} of ${plural(inScope, "model", "models")} in scope.${listed.length > 0 ? ` ${listedNames} ${listed.length === 1 ? "is" : "are"} listed, but stock and delivery time are not confirmed.` : ""}`),
+            ? `${listedNames} ${listed.length === 1 ? "has" : "have"} a checked cell bank catalog page. Ask the cell bank if cells are in stock and how long delivery will take.`
+            : `No cell bank catalog page has been checked for ${unchecked.length} of ${plural(inScope, "cell line", "cell lines")} in this group.${listed.length > 0 ? ` ${listedNames} ${listed.length === 1 ? "has" : "have"} a listing, but stock and delivery time are not confirmed.` : ""}`),
         affectedModels: unchecked.length > 0 ? unchecked : listed,
       },
       {
         id: "growth-pilot",
-        title: "2. Growth in culture",
+        title: "2. Check whether the cells grow in the lab",
         statusText: `${growthInScope.length} of ${inScope} recorded`,
         tone: "unknown",
         severity: "verify",
-        summary: `No growth outcome is recorded for individual PedDep models (${metrics.growthCount} of ${metrics.total} in the cohort; ${growthInScope.length} of ${inScope} in scope). For reference only, a separate patient-derived catalog reports ${culture.complete} of ${culture.known} culture records with a known outcome completing expansion (${culture.pct}; ${culture.unresolved} unresolved; ${culture.records} records for ${culture.uniqueModels} model IDs; snapshot ${culture.snapshot}). That figure does not replace a pilot expansion and doubling-time check for each model.`,
+        summary: `The 2021 PedDep study does not record whether each cell line grew enough to store and share (${growthInScope.length} of ${inScope} in this group; ${metrics.growthCount} of ${metrics.total} overall). For context only, a separate catalog of patient-derived cell cultures reports ${culture.complete} of ${culture.known} cultures with a known result grew enough to store and share (${culture.pct}; ${culture.unresolved} results unclear; ${culture.records} records for ${culture.uniqueModels} cell line IDs; data from ${culture.snapshot}). These totals are not about the PedDep cell lines. Test growth for each cell line before a study; the separate catalog cannot replace that test.`,
         affectedModels: targetModels,
       },
       {
         id: "mapping-26q1",
-        title: "3. DepMap 26Q1 match",
+        title: "3. Match the cell line to DepMap",
         statusText: inScope === 0
           ? "No models in scope"
           : (archival.length > 0 ? `${archival.length} only in 20Q1` : "All matched"),
         tone: inScope === 0 ? "unknown" : (archival.length > 0 ? "warning" : "verified"),
         severity: archival.length > 0 ? "action" : "ok",
         summary: inScope === 0
-          ? "There are no models in scope."
+          ? "There are no cell lines in this group."
           : (archival.length > 0
-            ? `${plural(archival.length, "model", "models")} in scope (${archival.map((m) => m.name).join(", ")}) ${archival.length === 1 ? "appears" : "appear"} only in the archival 20Q1 annotations and ${archival.length === 1 ? "has" : "have"} no match in the bundled 26Q1 model table. Reconcile the model ID before using 26Q1 data.`
-            : `${inScope === 1 ? "The model" : `All ${inScope} models`} in scope ${inScope === 1 ? "matches" : "match"} a model ID in the bundled 26Q1 model table.`),
+            ? `${plural(archival.length, "cell line", "cell lines")} in this group (${archival.map((m) => m.name).join(", ")}) appear only in the older DepMap 20Q1 records, not the early-2026 DepMap 26Q1 release. Check the cell line catalogue number before using 26Q1 data.`
+            : `${inScope === 1 ? "This cell line has" : `All ${inScope} cell lines have`} a match in the early-2026 DepMap release (26Q1). DepMap is a public database of gene-switching experiments on about 1,200 cancer cell lines.`),
         affectedModels: archival,
       },
       {
         id: "crispr-vs-drug",
-        title: "4. Measured CRISPR screen vs. predicted drug response",
-        statusText: `${measuredInScope.length} of ${inScope} CRISPR measured`,
+        title: "4. Separate gene experiments from drug estimates",
+        statusText: `${measuredInScope.length} of ${inScope} gene experiments recorded`,
         tone: "info",
         severity: "verify",
-        summary: `${measuredInScope.length} of ${plural(inScope, "model", "models")} in scope (${metrics.measuredCount} of ${metrics.total} in the cohort) ${measuredInScope.length === 1 ? "has" : "have"} genome-scale CRISPR data from Dharia et al. 2021. The drug scores shown in this workspace are predictions for a cancer type, so drug response still needs to be tested on the model itself.`,
+        summary: `${measuredInScope.length} of ${plural(inScope, "cell line", "cell lines")} in this group (${metrics.measuredCount} of ${metrics.total} overall) have results from the 2021 study's CRISPR screens. A CRISPR screen switches off genes one at a time to find which ones cancer cells need to live. Drug scores here are computer estimates for a cancer type, not results from these cell lines. They have not been tested in the lab or in patients.`,
         affectedModels: [],
       },
       {
@@ -203,7 +203,7 @@
         statusText: allReviewed ? "All reviewed" : `${pendingReviewModels.length} to review`,
         tone: allReviewed ? "verified" : "warning",
         severity: allReviewed ? "ok" : "verify",
-        summary: `Review status saved in this browser for ${plural(inScope, "model", "models")} in scope: ${reviewed.length} reviewed, ${followUp.length} needing follow-up, ${unreviewed.length} unreviewed.`,
+        summary: `Review status for ${plural(inScope, "cell line", "cell lines")} in this group is saved only in this browser: ${reviewed.length} reviewed, ${followUp.length} needing follow-up, ${unreviewed.length} not reviewed.`,
         affectedModels: pendingReviewModels,
       },
     ];
@@ -286,33 +286,33 @@
     const archivalNames = metrics.archivalModels.map((m) => `${m.name} (${m.id})`).join(", ");
     const listedLabel = metrics.listedModels.map((m) => `${m.name} (${m.repository})`).join(", ") || "none";
     const lines = [
-      "# PedDep 2021 cohort audit brief",
+      "# 2021 PedDep childhood cancer cell line review",
       "",
-      "Cancer Model Evaluation research workspace. These records describe published laboratory cell lines, not patients, and are not treatment advice.",
+      "This brief helps researchers check what is known about each cancer model (cell line) before a lab study. A cell line is cancer cells taken from a patient and kept growing in a lab. These are lab records, not information about patients, and this brief is not medical advice.",
       "",
-      `- **Exported (UTC)**: ${exportedAt}`,
+      `- **File created (time shown in UTC)**: ${exportedAt}`,
       `- **Data snapshot**: ${snapshot}`,
-      `- **Cancer type filter**: ${selectedDisease || "None (all cancer types)"}`,
-      `- **Selected model**: ${selectedModel ? `${selectedModel.name} (${selectedModel.id})` : "None"}`,
-      `- **Models in this export**: ${scopeLabel}`,
+      `- **Cancer type filter**: ${selectedDisease || "All cancer types"}`,
+      `- **Selected cell line**: ${selectedModel ? `${selectedModel.name} (${selectedModel.id})` : "None"}`,
+      `- **Cell lines in this file**: ${scopeLabel}`,
       "",
-      `## Cohort coverage (all ${metrics.total} PedDep 2021 models)`,
-      `- **CRISPR screen measured**: ${metrics.measuredCount} of ${metrics.total} (Dharia et al. 2021)`,
-      `- **Matched in DepMap 26Q1**: ${metrics.mappedCount} of ${metrics.total}${metrics.archivalModels.length ? `; ${metrics.archivalModels.length} only in archival 20Q1 (${archivalNames})` : ""}`,
-      `- **Repository listing checked**: ${metrics.listedCount} of ${metrics.total} (${listedLabel}); ${metrics.uncheckedCount} not checked yet`,
-      `- **Growth outcome recorded**: ${metrics.growthCount} of ${metrics.total}`,
+      `## What is known about all ${metrics.total} cell lines in the study`,
+      `- **Gene-switching experiments (CRISPR screens)**: ${metrics.measuredCount} of ${metrics.total} have results from the 2021 study. These experiments switch off genes one at a time to find which genes cancer cells need to live.`,
+      `- **Matched to DepMap**: ${metrics.mappedCount} of ${metrics.total} match the early-2026 release (26Q1)${metrics.archivalModels.length ? `; ${metrics.archivalModels.length} appear only in older 20Q1 records (${archivalNames})` : ""}. DepMap is a public database of gene-switching experiments on about 1,200 cancer cell lines.`,
+      `- **Cell bank catalog page checked**: ${metrics.listedCount} of ${metrics.total} (${listedLabel}); ${metrics.uncheckedCount} not checked yet. A page listing does not confirm that cells are in stock.`,
+      `- **Growth result for these cell lines**: ${metrics.growthCount} of ${metrics.total}. “Expansion complete” means the cells grew enough to store and share.`,
       "",
-      "## Reference: separate patient-derived catalog (totals only, not linked to PedDep models)",
-      `- **Expansion completed**: ${metrics.culture.complete} of ${metrics.culture.known} culture records with a known outcome (${metrics.culture.pct})`,
-      `- **Unresolved outcomes**: ${metrics.culture.unresolved}`,
-      `- **Records**: ${metrics.culture.records} records for ${metrics.culture.uniqueModels} model IDs`,
-      `- **Catalog snapshot**: ${metrics.culture.snapshot}`,
+      "## Separate culture catalog (not linked to individual PedDep cell lines)",
+      `- **Grew enough to store and share**: ${metrics.culture.complete} of ${metrics.culture.known} culture records with a known result (${metrics.culture.pct})`,
+      `- **Results unclear**: ${metrics.culture.unresolved}`,
+      `- **Catalog records**: ${metrics.culture.records} records for ${metrics.culture.uniqueModels} cell line IDs`,
+      `- **Catalog data date**: ${metrics.culture.snapshot}`,
       "",
-      `## Models in this export (${scopeRows.length})`,
+      `## Cell lines in this file (${scopeRows.length})`,
     ];
 
     if (scopeRows.length === 0) {
-      lines.push("- No models in this export.", "");
+      lines.push("- No cell lines in this file.", "");
     } else {
       for (const m of scopeRows) {
         const rev = loadReview(m.id);
@@ -325,20 +325,20 @@
           : `Not in 26Q1 (archival ${m.annotationRelease || "20Q1"} annotations only)`;
         lines.push(
           `### ${m.name} (${m.id})`,
-          `- **Cancer type / lineage**: ${m.disease || "Not recorded"} / ${m.lineage || "Not recorded"}`,
-          `- **CRISPR screen**: ${m.screening === "measured" ? "Measured" : String(m.screening || "Unknown")}`,
-          `- **DepMap 26Q1**: ${mapStr}`,
-          `- **Repository listing**: ${repoStr}`,
-          `- **Growth outcome**: Not recorded for this model`,
-          `- **Top predicted drug**: ${signal ? `${signal.drug} (z = ${signal.z.toFixed(2)}), predicted for the ${signal.cohort} cancer type (GDSC2 v8.5); not measured on this model` : "No prediction (no matching cancer type in the bundled screening table)"}`,
-          `- **Your review**: ${rev.status}${rev.note ? ` — "${rev.note}"` : ""}`,
-          `- **Links**: Study: ${m.studyUrl || sources.study?.url || "N/A"} | Identity: ${identityUrlFor(m, sources)}${m.repositoryUrl ? ` | Repository: ${m.repositoryUrl}` : ""}`,
+          `- **Cancer type / tissue group**: ${m.disease || "Not recorded"} / ${m.lineage || "Not recorded"}`,
+          `- **Gene-switching experiment (CRISPR screen)**: ${m.screening === "measured" ? "Results recorded" : String(m.screening || "Not known")}`,
+          `- **DepMap early-2026 release (26Q1)**: ${mapStr}`,
+          `- **Cell bank catalog page**: ${repoStr}`,
+          `- **Did the cells grow enough to store and share?**: No result recorded for this cell line`,
+          `- **Computer-estimated drug effect (z-score)**: ${signal ? `${signal.drug} (z-score ${signal.z.toFixed(2)}), estimated for the ${signal.cohort} cancer type (GDSC2 v8.5); not tested on this cell line or in patients. Lower, more negative scores mean a stronger predicted effect; below −1 counts as a predicted hit.` : "No estimate because the drug experiment table has no data for this cancer type."}`,
+          `- **Your review**: ${rev.status === "Unreviewed" ? "Not reviewed" : rev.status}${rev.note ? ` — "${rev.note}"` : ""}`,
+          `- **Links**: 2021 study: ${m.studyUrl || sources.study?.url || "No link"} | Cell line catalogue: ${identityUrlFor(m, sources)}${m.repositoryUrl ? ` | Cell bank listing: ${m.repositoryUrl}` : ""}`,
           ""
         );
       }
     }
 
-    lines.push("## What to check before starting a study", `Scope: ${gapScopeLabel}.`, "");
+    lines.push("## What to check before starting a lab study", "These checks help a lab confirm that the cell line and evidence are ready for the planned work.", `Applies to: ${gapScopeLabel}.`, "");
     for (const item of gapItems) {
       lines.push(`- **${item.title}** [${item.statusText}]: ${item.summary}`);
     }
@@ -398,22 +398,22 @@
           ? allModels.filter((m) => matchesDisease(m.disease, selectedDisease, matchDiseaseFn))
           : allModels;
         const cohortLabel = selectedDisease
-          ? `${selectedDisease} models (${filteredCohort.length})`
-          : `All PedDep 2021 models (${filteredCohort.length})`;
+          ? `${selectedDisease} cell lines (${filteredCohort.length})`
+          : `All 2021 PedDep cell lines (${filteredCohort.length})`;
 
         const metrics = computeCohortMetrics(allModels, culture, overallFormat);
         const targetModels = shortlistedModels.length > 0 ? shortlistedModels : filteredCohort;
         const gapScopeLabel = shortlistedModels.length > 0
-          ? `Your ${plural(shortlistedModels.length, "shortlisted model", "shortlisted models")}`
+          ? `Your ${plural(shortlistedModels.length, "shortlisted cell line", "shortlisted cell lines")}`
           : (selectedDisease
-            ? `Shortlist is empty, so this covers the ${plural(filteredCohort.length, `${selectedDisease} model`, `${selectedDisease} models`)}`
-            : `Shortlist is empty, so this covers all ${filteredCohort.length} models`);
+            ? `Your shortlist is empty, so this includes all ${plural(filteredCohort.length, `${selectedDisease} cell line`, `${selectedDisease} cell lines`)}`
+            : `Your shortlist is empty, so this includes all ${filteredCohort.length} cell lines`);
         const gapItems = computeGapItems(targetModels, metrics, metrics.culture);
 
         const scopeRows = exportScope === "filtered" ? filteredCohort : shortlistedModels;
         const scopeLabel = exportScope === "filtered"
           ? cohortLabel
-          : `Shortlisted models (${shortlistedModels.length})`;
+          : `Shortlisted cell lines (${shortlistedModels.length})`;
         const scopeSlug = exportScope === "filtered"
           ? (selectedDisease ? slugify(selectedDisease) : "all-models")
           : "shortlist";
@@ -451,9 +451,9 @@
 
         const readyMessage = nothingToExport
           ? (exportScope === "shortlist"
-            ? "Your shortlist is empty. Add a model, or change “Models to include”. The brief can still be exported with cohort totals only."
-            : "No models match the current cancer type. The brief can still be exported with cohort totals only.")
-          : `Ready to export ${plural(scopeRows.length, "model", "models")} · data snapshot ${snapshot}.`;
+            ? "Your shortlist is empty. Add a cell line or change “Cell lines to include.” You can still export the study totals."
+            : "No cell lines match this cancer type. You can still export the study totals.")
+          : `Ready to export ${plural(scopeRows.length, "cell line", "cell lines")} · data snapshot ${snapshot}.`;
         const statusFeedbackEl = el("p", {
           className: "p1-export-status",
           role: "status",
@@ -476,7 +476,7 @@
           },
         },
         el("option", { value: "shortlist", selected: exportScope === "shortlist" },
-          `Shortlisted models (${shortlistedModels.length})`),
+          `Shortlisted cell lines (${shortlistedModels.length})`),
         el("option", { value: "filtered", selected: exportScope === "filtered" }, cohortLabel));
         scopeSelect.value = exportScope;
 
@@ -489,26 +489,26 @@
             const ok = await copyText(md);
             if (!isMounted) return;
             announce(ok
-              ? "Brief copied to the clipboard as Markdown text."
+              ? "Report copied to the clipboard as formatted text."
               : "Copying is not available in this browser. Use a download button instead.");
             if (ok) {
               copyButton.textContent = "Copied ✓";
               setTimeout(() => {
-                copyButton.textContent = "Copy brief";
+                copyButton.textContent = "Copy report";
               }, 2000);
             }
           },
-        }, "Copy brief");
+        }, "Copy report");
 
         const exportSection = el("section", { className: "p1-brief-summary" },
           el("div", { className: "p1-export-head" },
             el("div", null,
-              el("h2", null, "Export"),
+              el("h2", null, "Download or copy a report"),
               el("p", null,
-                "The CSV has one row per model with the evidence shown in the roster and your review notes. The brief adds the cohort totals, the checklist and the data sources.")
+                "Use these files to share what has been checked. The table file (CSV) has one row per cell line and includes your notes. The report explains study totals, checks to make and data sources.")
             ),
             el("div", { className: "p1-export-scope" },
-              el("label", { htmlFor: scopeSelectId }, "Models to include"),
+              el("label", { htmlFor: scopeSelectId }, "Cell lines to include"),
               scopeSelect
             )
           ),
@@ -522,10 +522,10 @@
                 const { csvName, csv } = buildPayload();
                 const ok = downloadText(csvName, csv, "text/csv;charset=utf-8");
                 announce(ok
-                  ? `Downloaded ${csvName} (${plural(scopeRows.length, "model", "models")}).`
+                  ? `Downloaded ${csvName} (${plural(scopeRows.length, "cell line", "cell lines")}).`
                   : "The download could not start in this browser.");
               },
-            }, "Download CSV"),
+            }, "Download table (CSV)"),
             el("button", {
               type: "button",
               className: "cme-btn cme-btn-secondary",
@@ -535,7 +535,7 @@
                 const ok = downloadText(`${briefName}.md`, md, "text/markdown;charset=utf-8");
                 announce(ok ? `Downloaded ${briefName}.md.` : "The download could not start in this browser.");
               },
-            }, "Download brief (.md)"),
+            }, "Download formatted text report"),
             el("button", {
               type: "button",
               className: "cme-btn cme-btn-secondary",
@@ -545,7 +545,7 @@
                 const ok = downloadText(`${briefName}.txt`, txt, "text/plain;charset=utf-8");
                 announce(ok ? `Downloaded ${briefName}.txt.` : "The download could not start in this browser.");
               },
-            }, "Download brief (.txt)"),
+            }, "Download plain text report"),
             copyButton
           ),
           statusFeedbackEl
@@ -553,13 +553,13 @@
 
         const shortlistSection = el("section", { className: "p1-shortlist-section" },
           el("div", { className: "p1-section-head" },
-            el("h2", null, `Your shortlist (${shortlistedModels.length})`),
-            null
+            el("h2", null, `Cell lines on your shortlist (${shortlistedModels.length})`),
+            el("p", null, "Save cell lines you may want to study, then review the evidence and open questions for each one.")
           ),
           shortlistedModels.length === 0
             ? el("div", { className: "p1-shortlist-list" },
                 el("div", { className: "p1-shortlist-item p1-empty-state" },
-                  el("p", null, "No models are shortlisted yet. Tick models in the roster above, or start with TC-71, the one model with a checked repository listing."),
+                  el("p", null, "No cell lines are on your shortlist yet. Tick a box in the list above, or start with TC-71, the one line with a checked cell bank catalog page. This does not confirm stock."),
                   el("div", null,
                     el("button", {
                       type: "button",
@@ -603,12 +603,12 @@
                 el("div", { className: "p1-shortlist-badges" },
                   m.availability === "listed"
                     ? badge(`Repository: ${m.repository || "listed"}`, "verified")
-                    : badge("Repository: not checked yet", "unknown"),
+                    : badge("Cell bank: not checked", "unknown"),
                   m.mapped
-                    ? badge("DepMap 26Q1: matched", "info")
-                    : badge("DepMap: archival 20Q1 only", "warning"),
-                  badge("Growth: not recorded", "unknown"),
-                  badge(`Review: ${rev.status}`, reviewTone(rev.status))
+                    ? badge("DepMap early-2026: matched", "info")
+                    : badge("DepMap: older release only", "warning"),
+                  badge("Growth result: not recorded", "unknown"),
+                  badge(`Review: ${rev.status === "Unreviewed" ? "Not reviewed" : rev.status}`, reviewTone(rev.status))
                 ),
                 rev.note ? el("p", { className: "p1-shortlist-note" }, `Note: ${rev.note}`) : null);
               }))
@@ -616,7 +616,8 @@
 
         const gapSection = el("section", { className: "p1-gap-section" },
           el("div", { className: "p1-section-head" },
-            el("h2", null, "What to check before starting a study"),
+            el("h2", null, "What to check before a lab study"),
+            el("p", null, "Review these open questions before a lab relies on the selected cell lines. The counts show how many cell lines need each check."),
             el("p", { className: "p1-gap-scope" }, `${gapScopeLabel}.`)
           ),
           el("ul", { className: "p1-gap-checklist" }, ...gapItems.map((item) => {
