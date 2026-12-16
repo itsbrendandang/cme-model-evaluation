@@ -1,0 +1,407 @@
+/* Connection Map view: an interactive graph of cancer types and drugs. */
+
+.proto-p6_connection_map {
+  --p6-ink: #111827;
+  --p6-muted: #5b6472;
+  --p6-border: #e5e7eb;
+  --p6-accent: #0066cc;
+  --p6-cancer: #1d4f91;
+  --p6-drug: #b45309;
+  color: var(--p6-ink);
+  max-width: 1180px;
+  min-width: 0;
+}
+
+.proto-p6_connection_map .p6-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.proto-p6_connection_map .p6-lead {
+  margin: 0 0 16px;
+  max-width: 78ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #374151;
+}
+
+.proto-p6_connection_map .p6-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 18px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border: 1px solid var(--p6-border);
+  border-radius: 10px;
+  background: #f9fafb;
+}
+
+.proto-p6_connection_map .p6-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.proto-p6_connection_map .p6-field select {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+  color: var(--p6-ink);
+}
+
+.proto-p6_connection_map .p6-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  font-size: 14px;
+}
+
+.proto-p6_connection_map .p6-reset,
+.proto-p6_connection_map .p6-action {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--p6-ink);
+  cursor: pointer;
+}
+
+.proto-p6_connection_map .p6-reset {
+  margin-left: auto;
+}
+
+.proto-p6_connection_map .p6-reset:hover,
+.proto-p6_connection_map .p6-action:hover {
+  border-color: var(--p6-accent);
+  color: var(--p6-accent);
+}
+
+.proto-p6_connection_map .p6-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+}
+
+.proto-p6_connection_map .p6-canvas {
+  min-width: 0;
+  border: 1px solid var(--p6-border);
+  border-radius: 10px;
+  background: #fff;
+  padding: 8px 10px 10px;
+}
+
+.proto-p6_connection_map .p6-graph {
+  display: block;
+  width: 100%;
+  aspect-ratio: 840 / 620;
+  touch-action: none;
+  user-select: none;
+}
+
+.proto-p6_connection_map .p6-link {
+  stroke-linecap: round;
+  transition: opacity 0.15s ease;
+}
+
+.proto-p6_connection_map .p6-link-similar {
+  stroke: #1d4f91;
+  stroke-width: 2.2;
+  opacity: 0.5;
+}
+
+.proto-p6_connection_map .p6-link-hit {
+  stroke: #d19a52;
+  stroke-width: 1;
+  opacity: 0.45;
+}
+
+.proto-p6_connection_map .p6-link.is-dim {
+  opacity: 0.06;
+}
+
+.proto-p6_connection_map .p6-link.is-on {
+  opacity: 0.95;
+}
+
+.proto-p6_connection_map .p6-link-hit.is-on {
+  stroke: #b45309;
+  stroke-width: 1.8;
+}
+
+.proto-p6_connection_map .p6-node {
+  cursor: grab;
+  transition: opacity 0.15s ease;
+}
+
+.proto-p6_connection_map .p6-node:focus {
+  outline: none;
+}
+
+.proto-p6_connection_map .p6-node-cancer circle {
+  fill: var(--p6-cancer);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.proto-p6_connection_map .p6-node-drug rect {
+  fill: #fff;
+  stroke: var(--p6-drug);
+  stroke-width: 2;
+}
+
+.proto-p6_connection_map .p6-node:hover circle,
+.proto-p6_connection_map .p6-node:focus-visible circle,
+.proto-p6_connection_map .p6-node.is-selected circle {
+  stroke: #f59e0b;
+  stroke-width: 3.5;
+}
+
+.proto-p6_connection_map .p6-node:hover rect,
+.proto-p6_connection_map .p6-node:focus-visible rect,
+.proto-p6_connection_map .p6-node.is-selected rect {
+  fill: var(--p6-drug);
+  stroke: #111827;
+}
+
+.proto-p6_connection_map .p6-node-label {
+  font-size: 15px;
+  font-weight: 600;
+  fill: #111827;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.proto-p6_connection_map .p6-node-drug .p6-node-label {
+  font-size: 14px;
+  font-weight: 500;
+  fill: #7c3a06;
+}
+
+.proto-p6_connection_map .p6-node.is-unlabelled .p6-node-label {
+  display: none;
+}
+
+.proto-p6_connection_map .p6-node.is-dim {
+  opacity: 0.16;
+}
+
+.proto-p6_connection_map .p6-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 8px 6px 0;
+  border-top: 1px solid #f1f3f5;
+  font-size: 13px;
+  color: #374151;
+}
+
+.proto-p6_connection_map .p6-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.proto-p6_connection_map .p6-key {
+  display: inline-block;
+  flex: none;
+}
+
+.proto-p6_connection_map .p6-key-cancer {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--p6-cancer);
+}
+
+.proto-p6_connection_map .p6-key-drug {
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--p6-drug);
+  transform: rotate(45deg);
+}
+
+.proto-p6_connection_map .p6-key-similar {
+  width: 22px;
+  height: 3px;
+  background: #1d4f91;
+}
+
+.proto-p6_connection_map .p6-key-hit {
+  width: 22px;
+  height: 2px;
+  background: #d19a52;
+}
+
+.proto-p6_connection_map .p6-status {
+  margin: 6px 6px 0;
+  font-size: 13px;
+  color: var(--p6-muted);
+}
+
+.proto-p6_connection_map .p6-detail {
+  border: 1px solid var(--p6-border);
+  border-radius: 10px;
+  background: #fff;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  max-height: 720px;
+  overflow: auto;
+}
+
+.proto-p6_connection_map .p6-detail-kicker {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--p6-accent);
+}
+
+.proto-p6_connection_map .p6-detail-title {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.proto-p6_connection_map .p6-detail h4 {
+  margin: 16px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.proto-p6_connection_map .p6-detail p {
+  margin: 0 0 8px;
+}
+
+.proto-p6_connection_map .p6-note {
+  display: block;
+  font-size: 13px;
+  color: var(--p6-muted);
+}
+
+.proto-p6_connection_map .p6-list,
+.proto-p6_connection_map .p6-help {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.proto-p6_connection_map .p6-help li {
+  padding-left: 12px;
+  border-left: 3px solid #dbeafe;
+}
+
+.proto-p6_connection_map .p6-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.proto-p6_connection_map .p6-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  color: var(--p6-ink);
+  cursor: pointer;
+}
+
+.proto-p6_connection_map .p6-chip[data-kind="cancer"] {
+  border-color: #b6c8e2;
+}
+
+.proto-p6_connection_map .p6-chip[data-kind="drug"] {
+  border-color: #e6c79e;
+}
+
+.proto-p6_connection_map .p6-chip:hover {
+  border-color: var(--p6-accent);
+  background: #eff6ff;
+}
+
+.proto-p6_connection_map .p6-chip-name {
+  font-weight: 600;
+}
+
+.proto-p6_connection_map .p6-chip-extra {
+  font-size: 12.5px;
+  color: var(--p6-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-p6_connection_map .p6-action {
+  margin-top: 16px;
+  width: 100%;
+}
+
+.proto-p6_connection_map .p6-caveat {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-left: 3px solid #f59e0b;
+  border-radius: 0 8px 8px 0;
+  background: #fffbeb;
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 90ch;
+}
+
+@media (max-width: 1100px) {
+  .proto-p6_connection_map .p6-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .proto-p6_connection_map .p6-detail {
+    max-height: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .proto-p6_connection_map .p6-reset {
+    margin-left: 0;
+  }
+
+  .proto-p6_connection_map .p6-field,
+  .proto-p6_connection_map .p6-field select {
+    width: 100%;
+  }
+
+  .proto-p6_connection_map .p6-node-label {
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-p6_connection_map .p6-link,
+  .proto-p6_connection_map .p6-node {
+    transition: none;
+  }
+}

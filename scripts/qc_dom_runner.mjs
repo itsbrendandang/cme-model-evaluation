@@ -9,7 +9,7 @@ import vm from "node:vm";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const prototypes = [
   "p1_audit_workbench", "p2_rare_cancer_navigator", "p3_trajectory_forecaster",
-  "p4_discovery_studio", "p5_local_copilot_hub",
+  "p4_discovery_studio", "p5_local_copilot_hub", "p6_connection_map",
 ];
 const faultSelector = '[data-qc-fault-boundary="true"]';
 

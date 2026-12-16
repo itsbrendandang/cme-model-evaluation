@@ -21,6 +21,7 @@ PROTOTYPES = (
     "p3_trajectory_forecaster",
     "p4_discovery_studio",
     "p5_local_copilot_hub",
+    "p6_connection_map",
 )
 PAGES = {"/": "app/index.html"}
 ASSET_TYPES = {"stylesheet": (".css", "text/css"), "module": (".js", "text/javascript")}
