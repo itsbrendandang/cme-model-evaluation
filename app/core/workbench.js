@@ -8,6 +8,7 @@
   const NAV_ORDER = [
     "p5_local_copilot_hub",
     "p4_discovery_studio",
+    "p6_connection_map",
     "p3_trajectory_forecaster",
     "p1_audit_workbench",
     "p2_rare_cancer_navigator",
@@ -66,6 +67,7 @@
   const TAB_HINTS = {
     p5_local_copilot_hub: "Ask a question and see the big picture",
     p4_discovery_studio: "How cancers spread and respond to drugs in the lab",
+    p6_connection_map: "Which cancers and drugs are linked",
     p3_trajectory_forecaster: "How the cancer cells are grown",
     p1_audit_workbench: "What is known about each cell line",
     p2_rare_cancer_navigator: "For patients and families",
