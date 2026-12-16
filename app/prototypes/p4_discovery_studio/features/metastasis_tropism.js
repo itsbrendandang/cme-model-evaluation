@@ -412,7 +412,7 @@
 
           ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx2d.clearRect(0, 0, cssW, cssH);
-          ctx2d.fillStyle = "#FFFFFF";
+          ctx2d.fillStyle = "#fdfcfa";
           ctx2d.fillRect(0, 0, cssW, cssH);
 
           const bMin = prepared.bounds.min || [-270, -530, -162];
@@ -985,9 +985,10 @@
             className: "cme-btn cme-btn-secondary p4-jump-btn",
             onClick: () => {
               const target = typeof document !== "undefined" ? document.querySelector(".cme-feat-p4-dependency-map") : null;
-              target?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+              if (target) target.scrollIntoView?.({ behavior: "smooth", block: "start" });
+              else CME.workbench?.navigate?.("dependencies");
             },
-          }, "See CRISPR map ↓")
+          }, "Open CRISPR map →")
         );
 
         const scrRows = ctx.data?.screening?.rows || [];
@@ -1022,9 +1023,10 @@
             className: "cme-btn cme-btn-secondary p4-jump-btn",
             onClick: () => {
               const target = typeof document !== "undefined" ? document.querySelector(".cme-feat-p4-drug-heatmap") : null;
-              target?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+              if (target) target.scrollIntoView?.({ behavior: "smooth", block: "start" });
+              else CME.workbench?.navigate?.("drug-response");
             },
-          }, "See drug heatmap ↓")
+          }, "Open drug heatmap →")
         );
 
         sourceGridHost.replaceChildren(metCard, crisprCard, gdscCard);
@@ -1348,8 +1350,13 @@
       rootEl = el("div", { className: "p4-module p4-met-module" });
       container.replaceChildren(rootEl);
       sourceBriefHost = buildSourceBriefShell();
-      rootEl.replaceChildren(sourceBriefHost,
-        el("section", { className: "p4-met-section", tabindex: "-1" }, buildHeader(), buildMatrixShell()));
+      const crossDetails = el("details", { className: "p4-cross-source-details" },
+        el("summary", null, "Compare the focused cancer across mouse spread, CRISPR, and drug estimates"),
+        sourceBriefHost);
+      rootEl.replaceChildren(
+        el("section", { className: "p4-met-section", tabindex: "-1" }, buildHeader(), buildMatrixShell()),
+        crossDetails
+      );
       renderDynamicBody();
 
       return {

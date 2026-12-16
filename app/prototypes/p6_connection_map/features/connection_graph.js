@@ -155,12 +155,16 @@
       let selectedId = null;
       let hoverId = null;
       let groupFilter = "";
+      let searchQuery = "";
       let showDrugNames = false;
+      let zoom = 1;
+      let pan = { x: 0, y: 0 };
       let links = [];
       let neighbours = new Map();
       let linkEls = [];
       const nodeEls = new Map();
       let drag = null;
+      let panDrag = null;
 
       const score = (cancer, drug) => formatNum(cancer.row.scores[drug], 2);
       const actsOn = (drug) => (drug.info ? `acts on ${drug.info.target}` : "what it acts on is not recorded in this project");
@@ -254,9 +258,40 @@
         linkEls = [];
       }
 
+      function applyViewBox() {
+        const vw = W / zoom;
+        const vh = H / zoom;
+        const maxPanX = Math.max(0, (W - vw) / 2);
+        const maxPanY = Math.max(0, (H - vh) / 2);
+        pan.x = Math.max(-maxPanX, Math.min(maxPanX, pan.x));
+        pan.y = Math.max(-maxPanY, Math.min(maxPanY, pan.y));
+        const vx = (W - vw) / 2 + pan.x;
+        const vy = (H - vh) / 2 + pan.y;
+        svg.setAttribute("viewBox", `${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);
+        if (zoomReadoutEl) zoomReadoutEl.textContent = `${Math.round(zoom * 100)}%`;
+        svg.classList.toggle("is-zoomed", zoom > 1);
+      }
+
+      function setZoom(nextZoom) {
+        zoom = Math.max(1, Math.min(3, nextZoom));
+        if (zoom === 1) pan = { x: 0, y: 0 };
+        applyViewBox();
+      }
+
       function activeSet() {
         const focusId = hoverId || selectedId;
         if (focusId) return new Set([focusId, ...(neighbours.get(focusId) || [])]);
+        const q = searchQuery.trim().toLowerCase();
+        if (q) {
+          const hits = new Set();
+          for (const n of nodes) {
+            if (n.name.toLowerCase().includes(q) || (n.info?.target || "").toLowerCase().includes(q)) {
+              hits.add(n.id);
+              for (const nb of (neighbours.get(n.id) || [])) hits.add(nb);
+            }
+          }
+          return hits;
+        }
         if (groupFilter) {
           const set = new Set();
           for (const drug of model.drugNodes) {
@@ -303,14 +338,17 @@
 
       function svgPoint(ev) {
         const box = svg.getBoundingClientRect();
-        const scale = Math.min(box.width / W, box.height / H) || 1;
+        const vb = (svg.getAttribute("viewBox") || `0 0 ${W} ${H}`).split(/\s+/).map(Number);
+        const [vx, vy, vw, vh] = vb.length === 4 ? vb : [0, 0, W, H];
+        const scale = Math.min(box.width / vw, box.height / vh) || 1;
         return {
-          x: (ev.clientX - box.left - (box.width - W * scale) / 2) / scale,
-          y: (ev.clientY - box.top - (box.height - H * scale) / 2) / scale,
+          x: vx + (ev.clientX - box.left - (box.width - vw * scale) / 2) / scale,
+          y: vy + (ev.clientY - box.top - (box.height - vh * scale) / 2) / scale,
         };
       }
 
       function startDrag(ev, node) {
+        ev.stopPropagation();
         drag = { node, moved: false, startX: ev.clientX, startY: ev.clientY };
         try {
           ev.currentTarget.setPointerCapture?.(ev.pointerId);
@@ -319,7 +357,21 @@
         }
       }
 
+      svg.addEventListener("pointerdown", (ev) => {
+        if (zoom <= 1 || ev.button !== 0 || ev.target.closest?.(".p6-node")) return;
+        panDrag = { x: ev.clientX, y: ev.clientY, px: pan.x, py: pan.y };
+        svg.classList.add("is-panning");
+      });
+
       function onPointerMove(ev) {
+        if (panDrag) {
+          const box = svg.getBoundingClientRect();
+          const k = box.width ? (W / zoom) / box.width : 1;
+          pan.x = panDrag.px - (ev.clientX - panDrag.x) * k;
+          pan.y = panDrag.py - (ev.clientY - panDrag.y) * k;
+          applyViewBox();
+          return;
+        }
         if (!drag) return;
         if (!drag.moved && Math.hypot(ev.clientX - drag.startX, ev.clientY - drag.startY) < 4) return;
         drag.moved = true;
@@ -330,15 +382,29 @@
       }
 
       function onPointerUp() {
+        if (panDrag) {
+          panDrag = null;
+          svg.classList.remove("is-panning");
+          return;
+        }
         if (!drag) return;
         const { node, moved } = drag;
         drag = null;
         if (!moved) select(node.id);
       }
 
+      svg.addEventListener("wheel", (ev) => {
+        if (!ev.ctrlKey && !ev.metaKey) return;
+        ev.preventDefault?.();
+        setZoom(zoom + (ev.deltaY < 0 ? 0.3 : -0.3));
+      });
       svg.addEventListener("pointermove", onPointerMove);
       svg.addEventListener("pointerup", onPointerUp);
-      svg.addEventListener("pointercancel", () => { drag = null; });
+      svg.addEventListener("pointercancel", () => {
+        drag = null;
+        panDrag = null;
+        svg.classList.remove("is-panning");
+      });
 
       function nodeButton(node, extra) {
         return el("button", { type: "button", className: "p6-chip", dataset: { kind: node.kind }, onClick: () => select(node.id) },
@@ -464,6 +530,34 @@
         },
       }, el("option", { value: "" }, "Any gene or process"), ...model.groups.map((g) => el("option", { value: g }, g)));
 
+      const searchInput = el("input", {
+        type: "search",
+        id: ctx.uid("search"),
+        className: "p6-search-input",
+        placeholder: "Find cancer, drug, or gene…",
+        "aria-label": "Search cancer types, drugs, or gene targets on the map",
+        onInput: (ev) => {
+          searchQuery = ev.target.value;
+          if (searchQuery.trim()) selectedId = null;
+          paint();
+          renderDetail();
+        },
+        onKeydown: (ev) => {
+          if (ev.key === "Enter" && searchQuery.trim()) {
+            const q = searchQuery.trim().toLowerCase();
+            const first = nodes.find((n) => n.name.toLowerCase().includes(q));
+            if (first) select(first.id);
+          }
+        },
+      });
+
+      const zoomReadoutEl = el("span", { className: "p6-zoom-readout cme-mono" }, "100%");
+      const zoomBar = el("div", { className: "p6-zoom-group", role: "group", "aria-label": "Zoom connection map" },
+        el("button", { type: "button", className: "p6-zoom-btn", "aria-label": "Zoom out", onClick: () => setZoom(zoom - 0.35) }, "−"),
+        zoomReadoutEl,
+        el("button", { type: "button", className: "p6-zoom-btn", "aria-label": "Zoom in", onClick: () => setZoom(zoom + 0.35) }, "+")
+      );
+
       const namesToggle = el("input", {
         type: "checkbox",
         id: ctx.uid("names"),
@@ -471,43 +565,45 @@
       });
 
       const root = el("section", { className: "p6-module" },
-        el("header", { className: "p6-head" },
-          el("h2", { className: "p6-title" }, "How cancer types connect through predicted drug effects"),
-          el("p", { className: "p6-lead" },
-            "This map links cancer types that a computer model expects to respond to drugs in a similar way, and shows which drugs they have in common. Researchers use connections like these to ask whether a drug studied in one cancer is worth testing in another. These are estimates for lab-grown cells, not results in patients.")),
         el("div", { className: "p6-controls" },
-          el("label", { className: "p6-field", for: ctx.uid("threshold") }, "Link two cancer types when their drug patterns are", thresholdSelect),
-          el("label", { className: "p6-field", for: ctx.uid("group") }, "Light up drugs that act on", groupSelect),
-          el("label", { className: "p6-check", for: ctx.uid("names") }, namesToggle, "Show all drug names"),
+          el("label", { className: "p6-field p6-field-search", for: ctx.uid("search") }, "Find on map", searchInput),
+          el("label", { className: "p6-field", for: ctx.uid("threshold") }, "Cancer link cutoff (r)", thresholdSelect),
+          el("label", { className: "p6-field", for: ctx.uid("group") }, "Drug gene / pathway", groupSelect),
+          el("label", { className: "p6-check", for: ctx.uid("names") }, namesToggle, "Show drug labels"),
+          zoomBar,
           el("button", {
             type: "button",
             className: "p6-reset",
             onClick: () => {
               selectedId = null;
               groupFilter = "";
+              searchQuery = "";
+              searchInput.value = "";
               groupSelect.value = "";
+              setZoom(1);
               layout(nodes, links);
               paint();
               renderDetail();
             },
-          }, "Reset map")),
+          }, "Reset view")),
         el("div", { className: "p6-body" },
           el("div", { className: "p6-canvas" },
             svg,
             el("div", { className: "p6-legend" },
               el("span", null, el("i", { className: "p6-key p6-key-cancer" }), "Cancer type"),
               el("span", null, el("i", { className: "p6-key p6-key-drug" }), "Drug"),
-              el("span", null, el("i", { className: "p6-key p6-key-similar" }), "Similar drug pattern"),
-              el("span", null, el("i", { className: "p6-key p6-key-hit" }), "Predicted hit (score below −1)")),
+              el("span", null, el("i", { className: "p6-key p6-key-similar" }), "Similar 25-drug profile (correlation, not causation)"),
+              el("span", null, el("i", { className: "p6-key p6-key-hit" }), "Predicted hit (z < −1)")),
             statusEl),
           detailHost),
         el("p", { className: "p6-caveat" },
-          el("strong", null, "What this map cannot tell you. "),
-          "It does not include any patient's tumour genetics or symptoms, so it cannot say whether a drug would help a particular person. A match between two cancer types is a pattern in computer estimates for lab-grown cells. Only studies in patients and a care team can answer treatment questions."));
+          el("strong", null, "Associations are not causal or clinical proof. "),
+          "This map links cancer types by correlation of computer-estimated lab-dish scores across 25 drugs (not patient tumor genetics or symptoms). Only clinical studies and a care team can answer treatment questions."));
 
       container.replaceChildren(root);
       rebuildLinks();
       buildGraph();
+      applyViewBox();
       const focus = cancerForFocus((ctx.state.get().selectedDisease || "").trim());
       if (focus) selectedId = focus.id;
       paint();

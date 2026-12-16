@@ -89,8 +89,8 @@
         const extCount = Number(t?.externalCalls) || 0;
         const lookups = Number(t?.queryCount) || 0;
         privacyBannerEl.replaceChildren(
-          ui.el("strong", null, "Private by design — everything runs on your own device."),
-          ` Data sent over the internet: ${count(extCount)} · local searches run: ${count(lookups)} · data rows checked: ${count(t?.totalRowsScanned)}`
+          ui.badge(`Local processing · ${count(extCount)} external requests`, "verified"),
+          ui.el("span", null, ` ${count(lookups)} local queries · ${count(t?.totalRowsScanned)} rows checked in browser`)
         );
       }
 
@@ -99,9 +99,7 @@
       const bibListEl = ui.el("ol", {className: "p5-bib-list", tabindex: "0", "aria-label": "Research papers cited by PedDep 2021"});
       renderBibliographyItems(ui, bibListEl, bibStatusEl, refs, "");
 
-      container.replaceChildren(ui.el("section", {className: "p5-tool-inspector", "aria-label": "Data at a glance"},
-        ui.el("p", {className: "p5-section-intro"},
-          "These four numbers show how much public cancer-model data is built into this page, so you can see what evidence is available before asking a question."),
+      container.replaceChildren(ui.el("section", {className: "p5-tool-inspector", "aria-label": "Dataset coverage and citations"},
         ui.el("dl", {className: "p5-kpi-row"},
           buildKpiCard(
             ui,
@@ -134,12 +132,12 @@
         ),
         privacyBannerEl,
         ui.el("details", {className: "p5-bib-details"},
-          ui.el("summary", null, `Research papers cited by the 2021 childhood-cancer study (PedDep 2021, Dharia et al.) · ${refs.length} papers`),
+          ui.el("summary", null, `Publications, privacy, and cited papers (PedDep 2021 · ${refs.length} references)`),
           ui.el("div", {className: "p5-bib-content"},
             ui.el("p", {className: "p5-bib-note"},
-              `Browse or search all ${refs.length} scientific papers cited by PedDep 2021 (a 2021 study of 82 childhood-cancer cell lines) to check the original research. Papers are numbered as in the `,
-              ui.link("Nature Genetics journal article ↗", NATURE_REFS_URL),
-              ". The free PubMed Central (PMC) public copy numbers a few papers differently; we show that number when it differs."
+              `Privacy: everything runs locally in your browser on bundled open_data aggregates with zero uploads. Browse or search all ${refs.length} peer-reviewed papers cited by PedDep 2021 (Dharia et al.), numbered as in the `,
+              ui.link("Nature Genetics article ↗", NATURE_REFS_URL),
+              " (PMC numbers noted when they differ)."
             ),
             ui.el("div", {className: "p5-bib-controls"},
               ui.el("label", {htmlFor: searchId, className: "p5-search-label"}, `Search these ${refs.length} papers`),

@@ -1,0 +1,184 @@
+/* Cancer Types coverage table & side-by-side Comparison view. Strictly scoped under .proto-p7_cohort_explorer / .cme-feat-p7-* */
+
+.cme-feat-p7-cancer-types .p7-module,
+.cme-feat-p7-comparison .p7-module {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.cme-feat-p7-cancer-types .p7-table-host,
+.cme-feat-p7-comparison .p7-cmp-host {
+  min-width: 0;
+}
+
+.cme-feat-p7-cancer-types .p7-summary-bar,
+.cme-feat-p7-comparison .p7-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.cme-feat-p7-cancer-types .p7-stat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cme-feat-p7-cancer-types .p7-stat-pill strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.cme-feat-p7-cancer-types .p7-toolbar,
+.cme-feat-p7-comparison .p7-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.cme-feat-p7-cancer-types .p7-field,
+.cme-feat-p7-comparison .p7-field {
+  display: grid;
+  gap: 4px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  min-width: 190px;
+}
+
+.cme-feat-p7-comparison .p7-field {
+  flex: 1 1 280px;
+}
+
+.cme-feat-p7-cancer-types .p7-field :is(input, select),
+.cme-feat-p7-comparison .p7-field select {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--text);
+}
+
+.cme-feat-p7-cancer-types .p7-disease-btn,
+.cme-feat-p7-comparison .p7-disease-btn {
+  padding: 2px 6px;
+  border-color: transparent;
+  background: transparent;
+  font-weight: 600;
+  text-align: left;
+  color: var(--text);
+}
+
+.cme-feat-p7-cancer-types .p7-disease-btn:hover,
+.cme-feat-p7-comparison .p7-disease-btn:hover {
+  background: var(--hover);
+  border-color: var(--edge);
+}
+
+.cme-feat-p7-cancer-types .p7-disease-btn[aria-pressed="true"],
+.cme-feat-p7-comparison .p7-disease-btn[aria-pressed="true"] {
+  background: var(--brand);
+  border-color: var(--edge-strong);
+}
+
+.cme-feat-p7-cancer-types .p7-row-focused > * {
+  background: var(--brand-soft);
+}
+
+.cme-feat-p7-cancer-types .p7-coverage-table :is(th, td) {
+  white-space: normal;
+  vertical-align: middle;
+}
+
+.cme-feat-p7-cancer-types .p7-coverage-table .cme-cell-num {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.cme-feat-p7-cancer-types .p7-jump-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 120px;
+}
+
+.cme-feat-p7-cancer-types .p7-mini-link,
+.cme-feat-p7-comparison .p7-remove-btn {
+  padding: 2px 8px;
+  font-size: var(--text-xs);
+  border-color: var(--edge);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.cme-feat-p7-comparison .p7-cmp-head-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cme-feat-p7-comparison .p7-id-tag {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.cme-feat-p7-comparison .p7-cmp-table :is(th, td) {
+  white-space: normal;
+  vertical-align: top;
+  min-width: 170px;
+}
+
+.cme-feat-p7-comparison .p7-cmp-table .cme-cell-num {
+  text-align: left;
+}
+
+.cme-feat-p7-comparison .p7-cmp-table tbody th {
+  min-width: 170px;
+  max-width: 220px;
+}
+
+.cme-feat-p7-comparison .p7-cmp-cell {
+  display: table-cell;
+}
+
+.cme-feat-p7-comparison .p7-cmp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.cme-feat-p7-comparison .p7-cmp-detail {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-style: normal;
+  line-height: 1.45;
+}
+
+.cme-feat-p7-comparison .p7-cmp-summary {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.cme-feat-p7-comparison .p7-cmp-actions,
+.cme-feat-p7-comparison .p7-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}

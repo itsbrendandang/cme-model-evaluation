@@ -22,6 +22,8 @@ PROTOTYPES = (
     "p4_discovery_studio",
     "p5_local_copilot_hub",
     "p6_connection_map",
+    "p7_cohort_explorer",
+    "p8_resources",
 )
 PAGES = {"/": "app/index.html"}
 ASSET_TYPES = {"stylesheet": (".css", "text/css"), "module": (".js", "text/javascript")}

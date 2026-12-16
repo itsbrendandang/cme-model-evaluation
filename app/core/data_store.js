@@ -389,7 +389,89 @@
     }
   }
 
+  // The five kinds of evidence the workspace keeps apart. Views use these labels and tones everywhere.
+  const EVIDENCE = {
+    measured: {label: "Measured in cell lines", short: "Cell line"},
+    animal: {label: "Measured in mice", short: "Mouse"},
+    predicted: {label: "Computer prediction", short: "Predicted"},
+    patient: {label: "Patient-derived culture record", short: "Patient-derived"},
+    missing: {label: "Not measured or not recorded", short: "No data"},
+  };
+  const HIT_CUTOFF = -1;
+
+  const predictedHits = (row, drugs) => (row ? drugs.filter((d) => row.scores[d] !== null && row.scores[d] < HIT_CUTOFF) : []);
+
+  // Everything the bundle records about one cell line, with each gap named as a gap.
+  // status: "available" (a record exists), "negative" (checked, nothing found), "missing" (never measured or recorded).
+  function modelFacts(data, modelId) {
+    if (!data || !modelId) return null;
+    const roster = data.audit.models.find((m) => m.id === modelId) || null;
+    const emb = data.embedding.byId.get(modelId) || null;
+    if (!roster && !emb) return null;
+    const src = data.audit.sources;
+    const name = roster?.name || emb.cellLine || modelId;
+    const disease = roster?.disease || emb?.disease || "";
+    const lineage = roster?.lineage || emb?.lineage || "";
+    const metRow = findDiseaseRow(data.metastasis.rows, disease);
+    const drugRow = findDiseaseRow(data.screening.rows, disease);
+    const hits = predictedHits(drugRow, data.screening.drugs);
+    const catalog = roster ? roster.catalogMatch : emb.inCatalog;
+    const m = [];
+    m.push(roster && roster.screening === "measured"
+      ? {key: "crispr", label: "CRISPR gene-dependency screen", category: "measured", status: "available", scope: "This cell line",
+        value: "Screened in the 2021 pediatric study", source: src.study}
+      : {key: "crispr", label: "CRISPR gene-dependency screen", category: "missing", status: "missing", scope: "This cell line",
+        value: "Not part of the 2021 pediatric study"});
+    m.push(emb
+      ? {key: "embedding", label: "Position on the dependency map", category: "measured", status: "available", scope: "This cell line",
+        value: `PCA of DepMap 26Q1 gene effects (x ${emb.x.toFixed(2)}, y ${emb.y.toFixed(2)})`, source: src.embedding}
+      : {key: "embedding", label: "Position on the dependency map", category: "missing", status: "missing", scope: "This cell line",
+        value: `No DepMap 26Q1 record${roster?.annotationRelease ? ` (annotated in ${roster.annotationRelease} only)` : ""}`});
+    m.push(catalog === true
+      ? {key: "catalog", label: "Verified model catalog", category: "measured", status: "available", scope: "This cell line", value: "ID found in the catalog"}
+      : catalog === false
+        ? {key: "catalog", label: "Verified model catalog", category: "measured", status: "negative", scope: "This cell line", value: "Checked: ID not in the catalog"}
+        : {key: "catalog", label: "Verified model catalog", category: "missing", status: "missing", scope: "This cell line", value: "Not checked (no 26Q1 record)"});
+    m.push(roster?.availability === "listed"
+      ? {key: "repository", label: "Cell bank listing", category: "measured", status: "available", scope: "This cell line",
+        value: `${roster.repository}, checked ${roster.repositoryChecked}. Stock and delivery not verified.`,
+        source: {label: roster.repository, url: roster.repositoryUrl}}
+      : {key: "repository", label: "Cell bank listing", category: "missing", status: "missing", scope: "This cell line", value: "Not checked"});
+    m.push({key: "growth", label: "Growth outcome in culture", category: "missing", status: "missing", scope: "This cell line",
+      value: "Not recorded for individual cell lines"});
+    m.push(metRow
+      ? {key: "metastasis", label: "Spread to organs in mice (MetMap 500)", category: "animal", status: "available", scope: `Cancer type: ${metRow.cancerType}`,
+        value: `${metRow.pctMet.all5}% of ${metRow.nLines} tested lines spread to at least one organ. Group result, not this line.`}
+      : {key: "metastasis", label: "Spread to organs in mice (MetMap 500)", category: "missing", status: "missing", scope: "Cancer type",
+        value: disease ? `${disease} is not in the MetMap 500 groups` : "No cancer type recorded"});
+    m.push(drugRow
+      ? {key: "drugs", label: "Predicted drug response", category: "predicted", status: "available", scope: `Cancer type: ${drugRow.cancerType}`,
+        value: `${hits.length} of ${data.screening.drugs.length} drugs are predicted hits (z below ${HIT_CUTOFF}). Estimate for the cancer type, not a test of this line.`}
+      : {key: "drugs", label: "Predicted drug response", category: "missing", status: "missing", scope: "Cancer type",
+        value: disease ? `No estimate for ${disease}` : "No cancer type recorded"});
+    m.push({key: "patient", label: "Patient-derived culture outcomes", category: "missing", status: "missing", scope: "Aggregate catalog",
+      value: "Aggregate records only; none are linked to individual cell lines"});
+    const sources = [];
+    if (roster) sources.push(src.study, src.cohort);
+    if (emb) sources.push(src.embedding);
+    if (roster?.repositoryUrl) sources.push({label: `${roster.repository} catalog listing`, url: roster.repositoryUrl}, src.identity);
+    sources.push({label: `Cellosaurus search for ${modelId}`, url: `https://www.cellosaurus.org/search?input=${encodeURIComponent(modelId)}`});
+    return {
+      id: modelId, name, disease, lineage, inRoster: Boolean(roster), inEmbedding: Boolean(emb),
+      annotationRelease: roster?.annotationRelease || (emb ? "26Q1" : ""),
+      repository: roster?.repository || "",
+      measurements: m,
+      available: m.filter((x) => x.status !== "missing").length,
+      total: m.length,
+      metRow, drugRow, hits, sources,
+    };
+  }
+
   CME.data = {
+    EVIDENCE,
+    HIT_CUTOFF,
+    predictedHits,
+    modelFacts,
     parseCsv,
     loadText,
     loadAll,

@@ -65,8 +65,12 @@
 }
 
 .proto-p5_local_copilot_hub .p5-privacy-banner {
-  margin: 10px 0 2px;
-  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 6px;
+  color: var(--text-muted);
   font-size: 12.5px;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
@@ -210,16 +214,15 @@
   gap: 6px;
   align-items: center;
   padding: 5px;
-  border: 1px solid #D1D5DB;
-  border-radius: 12px;
-  background: var(--surface-subtle);
-  transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .proto-p5_local_copilot_hub .p5-form-row:focus-within {
-  border-color: var(--accent);
-  background: var(--surface);
-  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.18);
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--brand);
 }
 
 .proto-p5_local_copilot_hub .p5-form-row input {
@@ -266,20 +269,20 @@
 }
 
 .proto-p5_local_copilot_hub .p5-preset-chip:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--text);
+  border-color: var(--edge-strong);
+  background: var(--hover);
 }
 
 .proto-p5_local_copilot_hub .p5-preset-chip[aria-pressed="true"] {
-  color: var(--accent-hover);
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--text);
+  border-color: var(--edge-strong);
+  background: var(--brand);
 }
 
 .proto-p5_local_copilot_hub .p5-preset-focus {
   border-style: dashed;
-  border-color: #C4C9D2;
+  border-color: var(--edge-strong);
 }
 
 .proto-p5_local_copilot_hub .p5-copilot-status {
@@ -354,8 +357,8 @@
   padding: 8px 12px;
   border-left: 3px solid var(--dot-warning);
   border-radius: 4px;
-  background: #FFFBEB;
-  color: var(--ink-secondary);
+  background: var(--ev-predicted-bg);
+  color: var(--text);
   font-size: 13.5px;
   line-height: 1.5;
 }
@@ -526,15 +529,15 @@
 }
 
 .proto-p5_local_copilot_hub .p5-brief-table thead th {
-  background: var(--surface-subtle);
-  color: #4B5563;
+  background: var(--surface-sunken);
+  color: var(--text-muted);
   font-size: 12.5px;
   font-weight: 600;
 }
 
 .proto-p5_local_copilot_hub .p5-brief-table thead th[title] {
   cursor: help;
-  text-decoration: underline dotted #9CA3AF;
+  text-decoration: underline dotted var(--edge-strong);
   text-underline-offset: 3px;
 }
 
@@ -566,15 +569,15 @@
   position: relative;
   height: 6px;
   border-radius: 3px;
-  background: #E9ECEF;
+  background: var(--edge-soft);
 }
 
 .proto-p5_local_copilot_hub .p5-result-bar > span {
   position: absolute;
   inset-block: 0;
   border-radius: inherit;
-  background: var(--accent);
-  opacity: 0.7;
+  background: var(--data-5);
+  opacity: 0.85;
 }
 
 .proto-p5_local_copilot_hub .p5-result-diverging::after {
@@ -582,7 +585,7 @@
   position: absolute;
   inset-block: -3px;
   left: 50%;
-  border-left: 1px solid #6B7280;
+  border-left: 1px solid var(--edge-strong);
 }
 
 /* ---- Narrow layouts ---- */

@@ -118,7 +118,11 @@
             cohortHost
           ),
           el("p", { className: "p4-module-sub" },
-            "A CRISPR screen switches off genes one at a time to find which ones cancer cells need to survive. Each dot is one cancer model (cell line): cancer cells taken from a patient and kept growing in a lab for research. DepMap is a public database of these experiments on about 1,200 cell lines; 26Q1 is its early-2026 release. How to read this map: dots close together have more similar gene needs; each colour marks a tissue type. The map compresses many measurements into two directions (principal components), so the axes have no units. These are lab results, not patient results."
+            "Each dot is a cancer cell line in DepMap 26Q1; closer dots share more similar gene dependencies. Colours mark tissue types."),
+          el("details", { className: "p4-method-details" },
+            el("summary", null, "About CRISPR screens and axes"),
+            el("p", { className: "p4-module-sub" },
+              "A CRISPR screen switches off genes one at a time to find which ones cancer cells need to survive (DepMap 26Q1, ~1,200 cell lines). Axes are unitless principal components. Laboratory cell lines only, not patients.")
           )
         );
       }
@@ -742,8 +746,8 @@
           y: String(padT),
           width: String(plotW),
           height: String(plotH),
-          fill: "#FFFFFF",
-          stroke: "#E5E7EB",
+          fill: "#fdfcfa",
+          stroke: "#dedcd4",
           "stroke-width": "1",
           rx: "6",
         }));
@@ -757,14 +761,14 @@
           svgChildren.push(
             svgEl("line", {
               x1: px, y1: String(padT), x2: px, y2: String(height - padB),
-              stroke: vx === 0 ? "#CBD5E1" : "#F1F3F5", "stroke-width": "1",
+              stroke: vx === 0 ? "#8a8983" : "#e9e7e0", "stroke-width": "1",
               "stroke-dasharray": vx === 0 ? "4 4" : null,
             }),
             svgEl("text", {
               x: px,
               y: String(height - padB + 17),
               "text-anchor": "middle",
-              fill: "#4B5563",
+              fill: "#66655f",
               "font-size": "12",
             }, tickText(vx, xAxis.step))
           );
@@ -774,14 +778,14 @@
           svgChildren.push(
             svgEl("line", {
               x1: String(padL), y1: py, x2: String(width - padR), y2: py,
-              stroke: vy === 0 ? "#CBD5E1" : "#F1F3F5", "stroke-width": "1",
+              stroke: vy === 0 ? "#8a8983" : "#e9e7e0", "stroke-width": "1",
               "stroke-dasharray": vy === 0 ? "4 4" : null,
             }),
             svgEl("text", {
               x: String(padL - 8),
               y: String(Number(py) + 4),
               "text-anchor": "end",
-              fill: "#4B5563",
+              fill: "#66655f",
               "font-size": "12",
             }, tickText(vy, yAxis.step))
           );
@@ -792,7 +796,7 @@
             x: String((padL + width - padR) / 2),
             y: String(height - 9),
             "text-anchor": "middle",
-            fill: "#111827",
+            fill: "#242421",
             "font-size": "13",
             "font-weight": "600",
           }, "Direction 1 (principal component; no units)"),
@@ -800,7 +804,7 @@
             x: "15",
             y: String((padT + height - padB) / 2),
             "text-anchor": "middle",
-            fill: "#111827",
+            fill: "#242421",
             "font-size": "13",
             "font-weight": "600",
             transform: `rotate(-90 15 ${(padT + height - padB) / 2})`,

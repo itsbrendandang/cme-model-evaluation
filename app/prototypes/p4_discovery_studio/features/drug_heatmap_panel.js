@@ -107,7 +107,7 @@
             focusControlsHost
           ),
           el("p", { className: "p4-module-sub" },
-            "This chart estimates how strongly each drug could affect cancer cells grown in a lab dish. How to read it: each square is one drug and cancer type; darker blue and lower (more negative) scores mean a stronger predicted effect. A score below −1 counts as a predicted hit. These are computer estimates, not lab test results or results from patients, and are not medical advice."
+            "Darker blue and lower (more negative) z-scores indicate stronger predicted drug effect in lab cells; below −1 is a predicted hit. Computer estimates, not patient tests."
           )
         );
       }
