@@ -162,7 +162,7 @@
   let state = {
     activePrototype: "p5_local_copilot_hub",
     view: "",
-    inspectorOpen: true,
+    inspectorOpen: false,
     sidebarCollapsed: false,
     selectedDisease: "",
     selectedModelId: "ACH-000424",

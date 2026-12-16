@@ -716,7 +716,7 @@
     );
 
     const searchInput = el("input", {
-      type: "search", className: "cme-search-input", placeholder: "Search cell lines, cancer types, drugs, or ask a question",
+      type: "search", className: "cme-search-input", placeholder: "Search cell lines, cancer types, drugs…",
       autocomplete: "off", spellcheck: "false", role: "combobox", "aria-label": "Search everything",
       "aria-expanded": "false", "aria-controls": "cme-search-list", "aria-autocomplete": "list",
       onInput: () => {

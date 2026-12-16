@@ -171,8 +171,11 @@
         steps,
         el("span", { className: "p4-scale-end" }, "Stronger spread →")
       ),
-      el("p", { className: "p4-legend-disclosure" },
-        "How to read this: darker blue means stronger spread in mice. Each colour shows a cancer group's average score on a log scale (log₁₀ metastatic potential). “% high” means the share of tested cell lines with a score above −2, the study's high-spread cutoff. The 3D map uses the same colours. These are mouse results, not a prediction for a patient."
+      el("details", { className: "p4-legend-disclosure" },
+        el("summary", null, "How scores & tiers work"),
+        el("p", null,
+          "Darker blue means stronger spread in mice. Each colour shows a cancer group's average score on a log scale (log₁₀ metastatic potential). “% high” means the share of tested cell lines with a score above −2, the study's high-spread cutoff. The 3D map uses the same colours. These are mouse results, not a prediction for a patient."
+        )
       )
     );
   }
@@ -1044,7 +1047,7 @@
             headerFocusHost
           ),
           el("p", { className: "p4-module-sub" },
-            "This shows how cancer cells spread to five organs in mice, which helps researchers study where cancer cells may grow in this experiment. Darker blue means stronger spread. Scores use a log scale: closer to 0 means stronger spread, and above −2 counts as high spread. Each group includes at least 5 tested cancer cell lines. These results are from mice, not patients."
+            "Log₁₀ metastatic spread across five organs in mice (≥ 5 cell lines per group; above −2 is high spread). Mouse results only, not patients."
           )
         );
       }

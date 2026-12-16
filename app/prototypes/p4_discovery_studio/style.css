@@ -104,7 +104,7 @@
 .cme-feat-p4-drug-heatmap .p4-module {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--p4-space-sm);
+  gap: var(--p4-space-md);
   min-width: 0;
   font-family: var(--p4-font-sans);
   font-size: var(--p4-text-body);
@@ -178,10 +178,10 @@
 .proto-p4_discovery_studio .p4-toolbar {
   display: flex;
   align-items: flex-end;
-  gap: 10px 14px;
+  gap: 12px 16px;
   flex-wrap: wrap;
-  padding: 11px 14px;
-  background: var(--p4-surface-subtle);
+  padding: 12px 16px;
+  background: var(--p4-surface);
   border: 1px solid var(--p4-border);
   border-radius: 10px;
   min-width: 0;
@@ -459,9 +459,9 @@
 .cme-feat-p4-dependency-map .p4-legend,
 .cme-feat-p4-drug-heatmap .p4-legend {
   display: grid;
-  gap: var(--p4-space-xs);
-  padding: 11px 14px;
-  background: var(--p4-surface-subtle);
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--p4-surface);
   border: 1px solid var(--p4-border);
   border-radius: 10px;
   font-size: 12px;
@@ -495,8 +495,20 @@
 
 .proto-p4_discovery_studio .p4-legend-disclosure summary {
   cursor: pointer;
-  font-weight: 600;
-  color: var(--p4-accent);
+  width: fit-content;
+  font-weight: 500;
+  color: var(--p4-muted);
+}
+
+.proto-p4_discovery_studio .p4-legend-disclosure summary:hover {
+  color: var(--p4-ink);
+}
+
+.proto-p4_discovery_studio .p4-legend-disclosure p {
+  margin: 6px 0 0;
+  max-width: 104ch;
+  line-height: 1.5;
+  color: var(--text-muted);
 }
 
 .proto-p4_discovery_studio .p4-scale {
@@ -606,7 +618,7 @@
 .proto-p4_discovery_studio .p4-met-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(280px, var(--p4-inspector-width));
-  gap: var(--p4-space-md);
+  gap: 20px;
   align-items: start;
   min-width: 0;
 }
@@ -619,7 +631,7 @@
 .proto-p4_discovery_studio .p4-drug-matrix-shell,
 .proto-p4_discovery_studio .p4-umap-shell {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -1588,7 +1600,7 @@ Pure var(--surface) SVG Canvas & Interactive Points */
 .proto-p4_discovery_studio .p4-drug-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(280px, var(--p4-inspector-width));
-  gap: var(--p4-space-md);
+  gap: 20px;
   align-items: start;
   min-width: 0;
 }

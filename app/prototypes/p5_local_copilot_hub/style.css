@@ -182,9 +182,9 @@
 .proto-p5_local_copilot_hub .p5-prompt {
   display: grid;
   justify-items: center;
-  gap: 12px;
+  gap: 16px;
   max-width: 780px;
-  margin: 6px auto 8px;
+  margin: 12px auto 16px;
 }
 
 .proto-p5_local_copilot_hub .p5-copilot-form {
@@ -202,7 +202,7 @@
 
 .proto-p5_local_copilot_hub .p5-form-hint {
   max-width: 62ch;
-  margin: 6px auto 14px;
+  margin: 8px auto 18px;
   color: var(--muted);
   font-size: 13.5px;
   line-height: 1.5;
